@@ -150,7 +150,7 @@ This will launch all containers and apply configuration templates from `_setup` 
 - [Bazarr](https://wiki.servarr.com/bazarr)
 - [Bazarr](https://www.bazarr.media/)
 - [Homarr](https://github.com/ajnart/homarr)
-- [Maintainerr](https://github.com/jorenn92/maintainerr)
+- [Maintainerr](https://github.com/Maintainerr/Maintainerr)
 - [Qbittorrent](https://www.qbittorrent.org/)
 - [Flaresolverr](https://github.com/FlareSolverr/FlareSolverr)
 - [Gluetun](https://github.com/qdm12/gluetun)
