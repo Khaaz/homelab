@@ -18,6 +18,7 @@ usage() {
 
 ## Input verification
 AUTO=false
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--auto)
@@ -26,6 +27,10 @@ while [ $# -gt 0 ]; do
 			;;
 		--help)
 			usage
+			;;
+		*)
+			EXTRA_ARGS="$EXTRA_ARGS $1"
+			shift
 			;;
 	esac
 done
@@ -40,8 +45,8 @@ fi
 # Execute the command
 if [ "$AUTO" = true ]; then
 	# Execute with appropriate arguments
-	$ROOT_DIR/iac/0.pull_jump_config.sh --pull-mode reset
+	$ROOT_DIR/iac/0.pull_jump_config.sh --pull-mode reset $EXTRA_ARGS
 else
 	# Pass through all parameters
-	$ROOT_DIR/iac/0.pull_jump_config.sh "$@"
+	$ROOT_DIR/iac/0.pull_jump_config.sh $EXTRA_ARGS
 fi

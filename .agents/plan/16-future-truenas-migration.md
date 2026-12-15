@@ -10,11 +10,11 @@ Currently, the server has **one** 8 TB Seagate IronWolf SATA HDD passed through 
 
 1. **Preserve the Exact NFSv4 Export Contract (Zero Downstream Breakage)**:
    - Keep the exact same VM IP (`10.10.32.30`, `INTERN` VLAN `32`, `order_tier: 2`), NFSv4 exports, and Samba shares so **zero** downstream app VMs (`cloud`, `media-management`, `media-server`, `home-automation`, `personal`) need mount changes:
-     - `/mnt/<pool>/media` -> exported as `/media` (`all_squash` `nobody:nogroup` `65534:65533`)
-     - `/mnt/<pool>/cloud` -> exported as `/cloud`
-     - `/mnt/<pool>/apps` -> exported as `/apps`
-     - `/mnt/<pool>/backups/<app>` -> exported as `/backups/<app>` (scoped per VM)
-     - `/mnt/<pool>/share` -> Samba `[share]` + `[media]`
+     - `/mnt/<pool>/media` -> exported as `/media` (scoped to `media-server`, `media-management`, and LAN; `all_squash` `nobody:nogroup` `65534:65533`)
+     - `/mnt/<pool>/cloud` -> exported as `/cloud` (scoped strictly to `cloud` VM)
+     - `/mnt/<pool>/apps/{extern,intern}` -> exported as `/apps/{extern,intern}` (zone-isolated; `<app>` subfolders managed by each app VM)
+     - `/mnt/<pool>/backups/{extern,intern}` -> exported as `/backups/{extern,intern}` (zone-isolated; `<app>` subfolders managed by each app VM)
+     - `/mnt/<pool>/share` -> general LAN NAS share (NFS + Samba `[share]`/`[media]`)
 2. **Proxmox Host & VM Changes**:
    - Pass through either an **HBA controller** (ideal) or multiple `pci_sata_mapping` / VirtIO-SCSI raw disks to the `truenas` VM (`kernel: standard`, `8`–`16` GB RAM recommended for ZFS ARC).
    - Boot/manage TrueNAS SCALE declaratively via Terraform VM creation + TrueNAS REST/WebSocket API or config backup restore (`truenas-config.tar` saved off-box / gitignored secrets) to preserve the zero-manual-setup philosophy as much as possible.

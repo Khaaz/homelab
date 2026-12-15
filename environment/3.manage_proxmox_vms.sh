@@ -23,6 +23,7 @@ usage() {
 DEV=false
 DESTROY=false
 AUTO=false
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dev)
@@ -39,6 +40,10 @@ while [ $# -gt 0 ]; do
 			;;
 		--help)
 			usage
+			;;
+		*)
+			EXTRA_ARGS="$EXTRA_ARGS $1"
+			shift
 			;;
 	esac
 done
@@ -62,4 +67,4 @@ fi
 # --auto is intentionally a no-op in this script to keep behavior unchanged
 
 # Execute the command
-$ROOT_DIR/iac/3.manage_proxmox_vms.sh "$DEV_ARGS" "$DESTROY_ARGS" "$@"
+$ROOT_DIR/iac/3.manage_proxmox_vms.sh $DEV_ARGS $DESTROY_ARGS $EXTRA_ARGS

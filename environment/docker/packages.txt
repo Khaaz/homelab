@@ -1,5 +1,5 @@
 net-tools
-dnsutils
+bind9-dnsutils
 iproute2
 iputils-ping
 nmap

@@ -26,10 +26,10 @@ locals {
 
   ordered_enabled_vms = sort(keys(local.enabled_vms_to_infra_config))
 
-  # Map each VM name -> deterministic VMID
+  # Map each VM name -> explicit vm_id from proxmox.yml (fallback to deterministic index if unset)
   vms_to_vmid = {
     for name in local.ordered_enabled_vms :
-    name => 100 + index(local.ordered_enabled_vms, name)
+    name => try(local.enabled_vms_to_infra_config[name].vm_id, 100 + index(local.ordered_enabled_vms, name))
   }
 }
 
@@ -47,7 +47,7 @@ locals {
 module "vm_tier0" {
   source   = "./modules/vm-tier"
   
-  tier_vms    = local.vms_by_tier[0]
+  tier_vms    = lookup(local.vms_by_tier, 0, {})
   vms_to_vmid = local.vms_to_vmid
   
   ## proxmox conf
@@ -60,7 +60,7 @@ module "vm_tier0" {
 module "vm_tier1" {
   source   = "./modules/vm-tier"
   
-  tier_vms    = local.vms_by_tier[1]
+  tier_vms    = lookup(local.vms_by_tier, 1, {})
   vms_to_vmid = local.vms_to_vmid
 
   ## proxmox conf
@@ -75,7 +75,7 @@ module "vm_tier1" {
 module "vm_tier2" {
   source   = "./modules/vm-tier"
   
-  tier_vms    = local.vms_by_tier[2]
+  tier_vms    = lookup(local.vms_by_tier, 2, {})
   vms_to_vmid = local.vms_to_vmid
   
   ## proxmox conf
@@ -90,7 +90,7 @@ module "vm_tier2" {
 module "vm_tier3" {
   source   = "./modules/vm-tier"
   
-  tier_vms    = local.vms_by_tier[3]
+  tier_vms    = lookup(local.vms_by_tier, 3, {})
   vms_to_vmid = local.vms_to_vmid
   
   ## proxmox conf

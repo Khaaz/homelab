@@ -33,19 +33,19 @@
         url: https://cdimage.debian.org/cdimage/archive/12.9.0/amd64/iso-cd/debian-12.9.0-amd64-netinst.iso
         dest: /var/lib/vz/template/iso/debian-12.9.0-amd64-netinst.iso
         mode: "0644"
-        force: yes
+        force: no
         checksum: sha512:9ebe405c3404a005ce926e483bc6c6841b405c4d85e0c8a7b1707a7fe4957c617ae44bd807a57ec3e5c2d3e99f2101dfb26ef36b3720896906bdc3aaeec4cd80
     - name: Download Alpine ISO (virt)
       ansible.builtin.get_url:
-        url: https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-virt-3.22.2-x86_64.iso
-        dest: /var/lib/vz/template/iso/alpine-virt-3.22.2-x86_64.iso
+        url: https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-virt-3.25.0-x86_64.iso
+        dest: /var/lib/vz/template/iso/alpine-virt-3.25.0-x86_64.iso
         mode: "0644"
-        force: yes
-        checksum: sha256:b6c45d69829b1b0416ada798353805099d57b8bef9093b85a8319fe5373595d5
+        force: no
+        checksum: sha256:185c413aa9120a3a44caa6a63f8591fd4780f20a551fd3f9a7c96851f3c83360
     - name: Download Alpine ISO (standard)
       ansible.builtin.get_url:
-        url: https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-standard-3.22.2-x86_64.iso
-        dest: /var/lib/vz/template/iso/alpine-standard-3.22.2-x86_64.iso
+        url: https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-standard-3.25.0-x86_64.iso
+        dest: /var/lib/vz/template/iso/alpine-standard-3.25.0-x86_64.iso
         mode: "0644"
-        force: yes
-        checksum: sha256:f6a265f0696d328c8f87814a0d6bfa362d1434e500cb80a48796b1c9d204cee0
+        force: no
+        checksum: sha256:41e0182e9059c9732806a3ce648f9a39146ac30924d9bc87e187be87c052fa11

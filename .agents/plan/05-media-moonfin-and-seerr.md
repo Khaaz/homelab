@@ -86,7 +86,7 @@ Plan a dedicated, step-by-step section in `apps/media-server/README.md` (and cle
 
 - **Media Files (Tier B)**: Already stored safely on NAS `/data/media`.
 - **Jellyfin, Moonfin & Seerr Configs (Tier A)**: Reseeded automatically via `_setup/templates/` and `_setup/bash/init*.sh`.
-- **User State (Tier C — Opt-In Scoped Backup/Restore via `backup_restore.sh`, Locked)**: Mount scoped NAS `/backups/media-server` -> `/mnt/backups` in `apps/media-server/infra/proxmox.yml`:
+- **User State (Tier C — Opt-In Zone-Isolated Backup/Restore via `backup_restore.sh`, Locked)**: Mount NAS `/backups/extern` -> `/mnt/backups` in `apps/media-server/infra/proxmox.yml` and create `/mnt/backups/{jellyfin,seerr,yamtrack}` in `apps/media-server/infra/init.sh`:
   - **Weekly**: `Jellyfin` (`jellyfin.db`), `Seerr` (`db.sqlite3`).
   - **Daily**: `Yamtrack` (`db.sqlite3`).
   - First-boot hook auto-restores the latest backup if present (disabled by default via `BACKUP_ENABLED=false` unless opted in).

@@ -1,4 +1,6 @@
-# Track 1: Tooling, IaC Dependencies & Alpine VM Template Upgrade
+# Phase 1A: Tooling, IaC Dependencies & Alpine VM Template Upgrade
+
+> **Status**: **Completed** *(static files, pins, scripts, `vm_id`s, and bug fixes applied & syntax-checked; Docker/Packer/Terraform runtime execution verified during Phase 1B/1D)*
 
 **Goal**: Upgrade all control-plane packages, Python libraries, Ansible/Terraform/Packer dependencies, Go CA build, and Alpine VM templates (`3.22.2 -> 3.25.0`), while fixing blocking IaC bugs uncovered during the audit.
 
@@ -23,7 +25,7 @@
 | **Terraform `bpg/proxmox`** | `iac/terraform/terraform.tf:5-6`, `modules/vm/terraform.tf:4-5`, `.terraform.lock.hcl` | `>= 0.83.0` (locked `0.87.0`) | `~> 0.125.2` | **CRITICAL**: `0.125.2` targets **Proxmox VE 9** and drops obsolete `VM.Monitor` requirement. |
 | **Terraform `hashicorp/random`** | `iac/terraform/terraform.tf:13-14`, `modules/random-string/terraform.tf`, `.terraform.lock.hcl` | `>= 3.7.2` (locked `3.7.2`) | `~> 3.9.1` | Latest `3.9.1`. Add explicit version constraint to `modules/random-string/terraform.tf`. |
 | **Terraform `Tobotimus/toml`** | `iac/terraform/terraform.tf:9-10`, `.terraform.lock.hcl` | `~> 0.3` (locked `0.3.0`) | `~> 0.3.0` | Latest is `0.3.0` (no newer release). |
-| **Go & `minica` CA** | `apps/reverse-proxy/apps/ca/Dockerfile` & `minica/go.mod` | `golang:latest` / `go 1.15` | `golang:1.26-alpine` (or `1.27-alpine`) / `go 1.26` | Pin base image; optionally use multi-stage build to keep runtime image tiny while retaining `/bin/sh`. |
+| **Go & `minica` CA** | `apps/reverse-proxy/apps/ca/Dockerfile` & `minica/go.mod` | `golang:latest` / `go 1.15` | `golang:1.27-alpine3.25` multi-stage -> `alpine:3.25` / `go 1.26` | Pin base image and use multi-stage build keeping runtime image minimal. |
 | **Alpine VM ISOs & Templates** | `iac/ansible/playbooks/proxmox/5.additional-setup.playbook.yml`, `iac/packer/source.pkr.hcl` | `3.22.2` (`virt` & `standard`) | `3.25.0` (`virt` & `standard`) | Released Dec 3, 2026: Linux 7.3 LTS kernel, GRUB 2.16, Docker 29.10, `cdn.alpinelinux.org/v3.25`. |
 
 ---
@@ -73,11 +75,11 @@ Alpine 3.25.0 (Dec 2026) ships **Linux 7.3 LTS**, **GRUB 2.16**, **Docker 29.10*
    - `iac/packer/ansible/setup.playbook.yml:87-93`: Replace `ChallengeResponseAuthentication no` with `KbdInteractiveAuthentication no`. Move `PermitRootLogin no` reload to the final shell cleanup (or skip `sshd` reload inside Ansible before the remaining root shell provisioners).
    - `apps/vpn/infra/init.sh:1`: Add `#!/bin/sh` shebang.
    - `apps/media-server/infra/init.sh:7-8`: Replace `gpasswd --add <user> video` with Alpine's `addgroup <user> video`.
-   - `apps/media-server/infra/proxmox.yml:296`: Fix second NAS IP `10.10.32.31` -> `10.10.32.30`.
+   - `apps/media-server/infra/proxmox.yml:34`: Fix second NAS IP `10.10.32.31` -> `10.10.32.30`.
    - `apps/jump/infra/init.sh`: Verify `ansible` package on Alpine 3.25 works with `iac/ansible/playbooks/vm/`.
-   - Add **`environment/redeploy_app.sh <vm> [service]`** on `jump` for fast human-admin pull & recreate outside `sandbox`, and update `apps/nas/infra/init.sh` to create scoped `/data/backups/<app>` exports (opt-in `backup_restore.sh` helper).
+   - Add **`environment/redeploy_app.sh <vm> [service]`** (and `apps/jump/redeploy_app.sh`) for fast human-admin pull & recreate outside `sandbox`, and update `apps/nas/infra/init.sh` to create zone-isolated `/data/{apps,backups}/{extern,intern}` exports (with per-app `<app>` subfolders managed by each app stack), scope `/media` (`media-server`, `media-management`, LAN) and `/cloud` (`cloud` VM only), and keep `/share` as the LAN NAS share (updating `apps/media-server/infra/proxmox.yml` to `/apps/extern`).
 
 ### 2.4 Go & `minica` CA (`apps/reverse-proxy/apps/ca/`)
-1. Pin `apps/reverse-proxy/apps/ca/Dockerfile` from `FROM golang:latest` to `FROM golang:1.26-alpine` (or `1.27-alpine`).
-2. Bump `apps/reverse-proxy/apps/ca/minica/go.mod` from `go 1.15` to `go 1.26` (verify `io/ioutil` in `minica/main.go` builds cleanly or modernize to `os`/`io`).
-3. Verify `entrypoint.sh` runs cleanly on Alpine-based Go image (or multi-stage `golang:1.26-alpine` -> `alpine:3.25` runtime) and produces `/swag/www/root.crt` + `/swag/keys-private/cert.{crt,key}`.
+1. Pin `apps/reverse-proxy/apps/ca/Dockerfile` as a multi-stage `FROM golang:1.27-alpine3.25 AS builder` -> `FROM alpine:3.25` build.
+2. Bump `apps/reverse-proxy/apps/ca/minica/go.mod` from `go 1.15` to `go 1.26` and modernize `io/ioutil` -> `os.ReadFile` in `minica/main.go`.
+3. Verify `entrypoint.sh` runs cleanly on Alpine 3.25 and produces `/swag/www/root.crt` + `/swag/keys-private/cert.{crt,key}`.

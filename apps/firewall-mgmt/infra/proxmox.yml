@@ -1,3 +1,4 @@
+vm_id: 101
 kernel: virt
 specs:
   cores: 1

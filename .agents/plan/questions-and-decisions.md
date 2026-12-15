@@ -52,7 +52,7 @@ Once an item is decided, remove it from here (or move it to `README.md` Confirme
 ### `Q11` — Notes & Todo List
 - **Options** *(all Authelia-compliant & Config-as-Code)*:
   1. **Notes**:
-     - **SilverBullet** (plain `.md` files on Safe HDD `/data/apps/notes`, zero DB, Obsidian-style links, Space Lua, ForwardAuth).
+     - **SilverBullet** (plain `.md` files on Safe HDD `/data/apps/extern/notes`, zero DB, Obsidian-style links, Space Lua, ForwardAuth).
      - **Memos** (timeline quick-capture, SQLite, declarative `MEMOS_CONFIG_DIR` YAML for Authelia OIDC).
      - **Outline** (Notion-like wiki, `OIDC_*` env vars, heavier Postgres + Redis + MinIO).
      - **Flatnotes** (`FLATNOTES_AUTH_TYPE=none` + ForwardAuth) / **BookStack** (`OIDC_*`) / **TriliumNext** (auth-disabled env OR OIDC env) / custom self-coded app.

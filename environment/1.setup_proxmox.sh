@@ -23,6 +23,7 @@ usage() {
 DEV=false
 AUTO=false
 PLAYBOOK_ARGS=""
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dev)
@@ -37,7 +38,11 @@ while [ $# -gt 0 ]; do
 			usage
 			;;
 		*)
-			PLAYBOOK_ARGS=$1
+			if [ -z "$PLAYBOOK_ARGS" ]; then
+				PLAYBOOK_ARGS="$1"
+			else
+				EXTRA_ARGS="$EXTRA_ARGS $1"
+			fi
 			shift
 			;;
 	esac
@@ -66,4 +71,4 @@ if [ "$AUTO" = true ]; then
 fi
 
 # Execute the command
-$ROOT_DIR/iac/1.setup_proxmox.sh "$PLAYBOOK_ARGS" $DEV_ARGS "$@"
+$ROOT_DIR/iac/1.setup_proxmox.sh "$PLAYBOOK_ARGS" $DEV_ARGS $EXTRA_ARGS

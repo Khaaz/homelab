@@ -19,13 +19,6 @@
         owner: admin
         group: admin
 
-    - name: Assign entire homelab directory to admin user
-      ansible.builtin.file:
-        path: "{{ work_dir }}"
-        owner: admin
-        group: admin
-        recurse: yes
-    
     - name: Mark homelab repo as safe
       ansible.builtin.command:
         cmd: git config --global --add safe.directory {{ work_dir }}

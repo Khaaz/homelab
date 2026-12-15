@@ -72,7 +72,7 @@ source "proxmox-iso" "template-alpine" {
   boot_wait = "10s"
   boot_iso {
     type     = "ide"
-    iso_file = "local:iso/alpine-${var.proxmox_vm_template_type}-3.22.2-x86_64.iso"
+    iso_file = "local:iso/alpine-${var.proxmox_vm_template_type}-3.25.0-x86_64.iso"
     unmount  = true
   }
 

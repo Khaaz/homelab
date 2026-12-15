@@ -37,11 +37,14 @@ sh "$SCRIPT_DIR/lib/install_dependencies.sh" curl ca-certificates
 # Build URL: use as-is if scheme present, otherwise default to https://
 # Use 5000 port for internal traffic as it is allowed and allow to fetch CA
 base="${DOMAIN%/}"
-if [[ "$base" == *"://"* ]]; then
-  URL="${base}/ca"
-else
-  URL="https://${base}/ca"
-fi
+case "$base" in
+	*"://"*)
+		URL="${base}/ca"
+		;;
+	*)
+		URL="https://${base}/ca"
+		;;
+esac
 
 # Accept untrusted (self-signed) TLS with -k
 curl -k -fsSL "$URL" -o "$DEFAULT_OUT_FOLDER/$OUT_FILE"

@@ -84,14 +84,20 @@ fi
 # Mount
 mountpoint -q "$MOUNT_POINT" || mount "$MOUNT_POINT"
 
-# private share for app data (data to keep overall)
+# zone-isolated shares for persistent app files (each app stack creates its own subfolder inside /mnt/apps-data)
 create_export_dir "$MOUNT_POINT/apps"
-# semi private share for medias (mm, ms)
+create_export_dir "$MOUNT_POINT/apps/extern"
+create_export_dir "$MOUNT_POINT/apps/intern"
+# private share for media (scoped to media-management, media-server, and LAN)
 create_export_dir "$MOUNT_POINT/media"
-# private share for cloud (cld)
+# private share for cloud (scoped strictly to cloud VM)
 create_export_dir "$MOUNT_POINT/cloud"
-# public share for easy LAN file sharing 
+# real LAN NAS share (NFS + Samba)
 create_export_dir "$MOUNT_POINT/share"
+# zone-isolated Tier C backup roots (each app stack creates its own subfolder inside /mnt/backups)
+create_export_dir "$MOUNT_POINT/backups"
+create_export_dir "$MOUNT_POINT/backups/extern"
+create_export_dir "$MOUNT_POINT/backups/intern"
 
 ## CONFIGURE NFS
 # Force NFSv4-only server configuration
@@ -105,14 +111,20 @@ vers4.2=y
 EOF
 
 # Configure NFSv4 exports with v4 root (fsid=0)
-# Allow extern, intern and local networks
 cat > /etc/exports <<EOF
 # NFSv4 exports for NAS
 $MOUNT_POINT 10.10.31.0/24(rw,fsid=0,crossmnt,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 10.10.32.0/24(rw,fsid=0,crossmnt,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 192.168.1.0/24(rw,fsid=0,crossmnt,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
-$MOUNT_POINT/apps 10.10.31.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 10.10.32.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
-$MOUNT_POINT/media 10.10.31.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 10.10.32.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 192.168.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
-$MOUNT_POINT/cloud 10.10.31.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 10.10.32.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+# Zone-isolated persistent app-data exports (subfolders managed by each app stack)
+$MOUNT_POINT/apps/extern 10.10.31.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+$MOUNT_POINT/apps/intern 10.10.32.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+# Scoped private exports (media-server .31.11, media-management .32.11, LAN; cloud .32.12)
+$MOUNT_POINT/media 10.10.31.11/32(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 10.10.32.11/32(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533) 192.168.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+$MOUNT_POINT/cloud 10.10.32.12/32(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+# Real LAN NAS share
 $MOUNT_POINT/share 192.168.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+# Zone-isolated opt-in Tier C backup exports (subfolders managed by each app stack)
+$MOUNT_POINT/backups/extern 10.10.31.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
+$MOUNT_POINT/backups/intern 10.10.32.0/24(rw,sync,no_subtree_check,all_squash,anonuid=65534,anongid=65533)
 EOF
 
 ## CONFIGURE SAMBA

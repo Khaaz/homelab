@@ -26,7 +26,7 @@ NTPOPTS=none
 APKREPOSOPTS="-c -1" # pick first mirror (CDN)
 
 # User
-// USEROPTS="none"
+# USEROPTS="none"
 # -a create an admin user (added to wheel + doas)
 USEROPTS="-a admin"
 
@@ -36,7 +36,7 @@ ROOTSSHKEY="http://${control_node_ip}:8098/root-key"
 
 # Disk: install to virtio disk, 'sys' mode (regular install)
 DISKOPTS="-m sys /dev/sda"
-// DISKOPTS=none
+# DISKOPTS=none
 
 # config storage
 LBUOPTS=none

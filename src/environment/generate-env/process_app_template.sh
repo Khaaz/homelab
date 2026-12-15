@@ -41,41 +41,36 @@ replace_placeholders() {
 	done
 }
 
-# Detect and replace function() calls in the line (password_sha512(), password_argon(), password_bcrypt())
+# Detect and replace function() calls in the line (password_sha512(), password_argon(), password_bcrypt(), hash_argon())
 replace_encoding_functions() {
 	local -n current_line="$1"
 
+	# Helper: replace literal $match in current_line with $replacement without sed or &/\ expansion
+	local match=""
+	local replacement=""
+
 	# password_sha512()
 	if [[ "$current_line" =~ password_sha512\(\$?\{?([^\)]*)\}?\) ]]; then
-		local password_value="${BASH_REMATCH[1]}"
-
-		local hashed_password=$("$SCRIPT_DIR/../../utils/encrypt_sha512.sh" "$password_value")
-
-		local hashed_password_escaped="${hashed_password//\//\\/}"
-		current_line="$(echo "$current_line" | sed "s|password_sha512($password_value)|$hashed_password_escaped|")"
+		match="${BASH_REMATCH[0]}"
+		replacement=$("$SCRIPT_DIR/../../utils/encrypt_sha512.sh" "${BASH_REMATCH[1]}")
 	# password_argon()
 	elif [[ "$current_line" =~ password_argon\(\$?\{?([^\)]*)\}?\) ]]; then
-		local password_value="${BASH_REMATCH[1]}"
-
-		local hashed_password=$("$SCRIPT_DIR/../../utils/encrypt_argon.sh" "$password_value")
-
-		local hashed_password_escaped="${hashed_password//\//\\/}"
-		current_line="$(echo "$current_line" | sed "s|password_argon($password_value)|$hashed_password_escaped|")"
+		match="${BASH_REMATCH[0]}"
+		replacement=$("$SCRIPT_DIR/../../utils/encrypt_argon.sh" "${BASH_REMATCH[1]}")
 	# password_bcrypt()
 	elif [[ "$current_line" =~ password_bcrypt\(\$?\{?([^\)]*)\}?\) ]]; then
-		local password_value="${BASH_REMATCH[1]}"
-
-		local hashed_password=$("$SCRIPT_DIR/../../utils/encrypt_bcrypt.sh" "$password_value")
-
-		local hashed_password_escaped="${hashed_password//\//\\/}"
-		current_line="$(echo "$current_line" | sed "s|password_bcrypt($password_value)|$hashed_password_escaped|")"
+		match="${BASH_REMATCH[0]}"
+		replacement=$("$SCRIPT_DIR/../../utils/encrypt_bcrypt.sh" "${BASH_REMATCH[1]}")
+	# hash_argon()
 	elif [[ "$current_line" =~ hash_argon\(\$?\{?([^\)]*)\}?\) ]]; then
-		local value="${BASH_REMATCH[1]}"
+		match="${BASH_REMATCH[0]}"
+		replacement=$("$SCRIPT_DIR/../../utils/hash_argon.sh" "${BASH_REMATCH[1]}")
+	fi
 
-		local hashed=$("$SCRIPT_DIR/../../utils/hash_argon.sh" "$value")
-
-		local hashed_escaped="${hashed//\//\\/}"
-		current_line="$(echo "$current_line" | sed "s|hash_argon($value)|$hashed_escaped|")"
+	if [[ -n "$match" ]]; then
+		local prefix="${current_line%%"$match"*}"
+		local suffix="${current_line#*"$match"}"
+		current_line="${prefix}${replacement}${suffix}"
 	fi
 }
 

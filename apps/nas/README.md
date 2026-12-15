@@ -8,11 +8,11 @@ Single-HDD Alpine NFSv4 / Samba storage VM (`INTERN` VLAN `32`, `10.10.32.30`, `
 
 The passed-through 8 TB SATA HDD (`/data`) is the **only durable storage** across full bare-metal reinstalls (`apps/nas/infra/init.sh` uses `blkid` to skip formatting an existing `ext4` filesystem):
 
-- `/data/media` — Media library & torrent/cross-seed hardlinks (`media-management`, `media-server`)
-- `/data/cloud` — File-native user storage (`nextcloud/data`, `immich`)
-- `/data/apps` — Durable app files (e.g., `yamtrack`)
-- `/data/share` — LAN Samba/NFS shares
-- `/data/backups/<app>` *(Planned — Phase 1C)* — Scoped exports for **opt-in Tier C** database backups (`BACKUP_ENABLED=false` default; e.g., `jellyfin`, `seerr`, `yamtrack`, `cloud`, `home-automation`), mounted only to the owning VM.
+- `/data/media` — Private media library & torrent/cross-seed hardlinks (scoped strictly to `media-server` `10.10.31.11`, `media-management` `10.10.32.11`, and LAN `192.168.1.0/24`)
+- `/data/cloud` — Private file-native cloud storage (`nextcloud/data`, `immich`; scoped strictly to `cloud` `10.10.32.12`)
+- `/data/apps/{extern,intern}` — Zone-isolated persistent app files (`EXTERN` `10.10.31.0/24` vs `INTERN` `10.10.32.0/24`; each app stack manages its own `<app>` subfolder inside `/mnt/apps-data`)
+- `/data/share` — General LAN NAS share (NFSv4 `192.168.1.0/24` + Samba `[share]`)
+- `/data/backups/{extern,intern}` — Zone-isolated exports for **opt-in Tier C** database backups (`BACKUP_ENABLED=false` default; each app stack manages its own `<app>` subfolder inside `/mnt/backups`)
 
 ## Configuration
 

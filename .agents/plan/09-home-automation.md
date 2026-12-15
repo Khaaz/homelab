@@ -75,7 +75,7 @@
 ## 5. Safe-HDD Persistence & Full-Reset Alignment (Tier C)
 
 Home Assistant stores user dashboards, device pairings, automations created via UI, and entity registries in `/config/.storage/` and `home-assistant_v2.db`:
-1. Add scoped NAS `/backups/home-automation` mount (`10.10.32.30:/backups/home-automation` -> `/mnt/backups`) in `apps/home-automation/infra/proxmox.yml`.
+1. Add zone-isolated NAS `/backups/intern` mount (`10.10.32.30:/backups/intern` -> `/mnt/backups`) in `apps/home-automation/infra/proxmox.yml` and create `/mnt/backups/home-automation` in `apps/home-automation/infra/init.sh`.
 2. Keep live HA `/config` and `home-assistant_v2.db` on local VM NVMe for speed and safe SQLite locking.
-3. Enable opt-in **Daily** backups (`BACKUP_ENABLED=true` via shared `src/app-bootstrap/backup_restore.sh`) archiving `/config/.storage/`, YAML configs (`automations.yaml`, `scripts.yaml`, `scenes.yaml`), and `sqlite3 home-assistant_v2.db ".backup ..."` to `/mnt/backups/latest.tar.gz` on the Safe NAS HDD.
-4. On first boot after a server wipe, `backup_restore.sh` automatically restores `/mnt/backups/latest.tar.gz` if present; otherwise HA seeds fresh from `_setup/templates/` + `hass-oidc-auth` + `/api/onboarding/*`.
+3. Enable opt-in **Daily** backups (`BACKUP_ENABLED=true` via shared `src/app-bootstrap/backup_restore.sh`) archiving `/config/.storage/`, YAML configs (`automations.yaml`, `scripts.yaml`, `scenes.yaml`), and `sqlite3 home-assistant_v2.db ".backup ..."` to `/mnt/backups/home-automation/latest.tar.gz` on the Safe NAS HDD.
+4. On first boot after a server wipe, `backup_restore.sh` automatically restores `/mnt/backups/home-automation/latest.tar.gz` if present; otherwise HA seeds fresh from `_setup/templates/` + `hass-oidc-auth` + `/api/onboarding/*`.

@@ -40,7 +40,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
   # Additional disks (regular or passthrough)
   dynamic "disk" {
-    for_each = try(var.vm_cfg.specs.additional_disks, [])
+    for_each = coalesce(try(var.vm_cfg.specs.additional_disks, null), [])
     iterator = additional_disk
     content {
       interface    = "scsi${additional_disk.key + 1}"  # scsi1, scsi2, etc.
@@ -63,7 +63,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
   # PCI Device Passthrough (SATA controllers, GPUs, etc.)
   # Supports either direct PCI ID (requires root) or resource mapping (non-root)
   dynamic "hostpci" {
-    for_each = try(var.vm_cfg.specs.pci_devices, [])
+    for_each = coalesce(try(var.vm_cfg.specs.pci_devices, null), [])
     iterator = pci
     content {
       device  = "hostpci${pci.key}"

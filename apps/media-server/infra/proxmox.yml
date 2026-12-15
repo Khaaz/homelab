@@ -1,3 +1,4 @@
+vm_id: 121
 kernel: standard
 specs:
   cores: 2
@@ -31,6 +32,6 @@ nas:
   - ip: "10.10.32.30"
     mount_path: "/mnt/data"
     nfs_export: "/media"
-  - ip: "10.10.32.31"
+  - ip: "10.10.32.30"
     mount_path: "/mnt/apps-data"
-    nfs_export: "/apps"
+    nfs_export: "/apps/extern"

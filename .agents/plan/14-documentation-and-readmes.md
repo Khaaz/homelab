@@ -15,7 +15,7 @@
 | `apps/dns/README.md` | Update Unbound docs from `mvance/unbound` to **`madnuttah/unbound-docker`** + AdGuard Home v1.0.2. |
 | `apps/management/README.md` | Replace Portainer docs with **Dozzle (+ MCP)** + Homarr v2 + Phase 5 observability/watchers roadmap. |
 | `apps/media-server/README.md` | Update Jellyfin 12.4 + `Buco7854/jellyfin-plugin-sso` + Seerr v3.5.2 + Yamtrack + frozen Plex note *(and add the **Smart TV Moonfin install guide** placeholder/section finished in Phase 3A)*. |
-| `apps/cloud/README.md` | Document unified `apps/cloud` (`INTERN` VLAN 32): Nextcloud 35 + Collabora Online + Immich v3.4.2 + scoped `/data/backups/cloud`. |
+| `apps/cloud/README.md` | Document unified `apps/cloud` (`INTERN` VLAN 32): Nextcloud 35 + Collabora Online + Immich v3.4.2 + `/data/backups/intern/cloud`. |
 | `apps/{vpn,home-automation,harness,ops,sandbox,personal,sharing,nas}/README.md` | Standardize setup, auth mode (`Authelia OIDC` / `ForwardAuth`), persistence tier (`Tier A/B/C`), and activation status (`Active` / `Planned` / `Future`). |
 
 ---

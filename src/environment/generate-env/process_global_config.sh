@@ -155,7 +155,7 @@ process_global_config() {
 
 	# If no previous generated file, just output the new result
 	if [[ ! -f "$output_file" ]]; then
-		cp "$file_generated_base" "$output_file"
+		mv "$file_generated_base" "$output_file"
 		echo "LOG: Generated $output_file from default with computed values"
 		return 0
 	fi
@@ -171,6 +171,7 @@ process_global_config() {
 	merge_new_with_old "$file_generated_base" "$output_file" "$file_generated_merged" old_line_by_section
 
 	mv "$file_generated_merged" "$output_file"
+	rm -f "$file_generated_base"
 
 	echo "LOG: Updated $output_file with preserved values where applicable"
 }

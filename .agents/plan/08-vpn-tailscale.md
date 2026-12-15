@@ -49,4 +49,4 @@ Document in `apps/vpn/README.md` so fresh reinstalls remain 100% zero-touch:
 
 ## 4. Safe-HDD Persistence & Full-Reset Alignment
 
-- **Tier A — 100% Auto-Rejoinable**: With an OAuth client secret + `autoApprovers.routes` in Tailscale ACLs, a full bare-metal reinstall automatically registers and authorizes the subnet router with zero manual steps. *(Optionally back up `/var/lib/tailscale` to `/mnt/apps-data/vpn/` if you want to preserve the exact tailnet node ID/IP across wipes).*
+- **Tier A — 100% Auto-Rejoinable**: With an OAuth client secret + `autoApprovers.routes` in Tailscale ACLs, a full bare-metal reinstall automatically registers and authorizes the subnet router with zero manual steps (no NAS mount needed).

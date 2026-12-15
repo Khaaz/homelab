@@ -1,4 +1,4 @@
-FROM debian:latest
+FROM debian:13.8-slim
 
 ARG ENV_PATH=/tmp/environment
 RUN mkdir -p ${ENV_PATH}
@@ -34,7 +34,7 @@ ENV PATH="/sbin:/usr/sbin:${PATH}"
 RUN python3 -m venv /venv \
 	&& /venv/bin/pip install --upgrade pip
 
-# Install python libs into the venv from requirement.txt
+# Install python libs into the venv from requirements.txt
 RUN if [ -s ${ENV_PATH}/requirements.txt ]; then \
 		/venv/bin/pip install -r ${ENV_PATH}/requirements.txt ; \
 	fi
@@ -44,8 +44,11 @@ ENV PATH="/venv/bin:$PATH"
 
 ### Ansible
 
-# Install Ansible
-RUN pipx install --include-deps ansible 
+# Install Ansible and inject Python dependencies (proxmoxer, requests) into its pipx venv
+RUN pipx install --include-deps ansible && \
+	if [ -s ${ENV_PATH}/requirements.txt ]; then \
+		pipx inject ansible -r ${ENV_PATH}/requirements.txt ; \
+	fi
 RUN pipx ensurepath
 # Make pipx-installed apps available
 ENV PATH="/root/.local/bin:$PATH"

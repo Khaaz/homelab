@@ -4,8 +4,8 @@
 apk add linux-firmware-intel intel-media-driver libva-utils
 
 # Add users to video group for transcoding
-gpasswd --add admin video
-gpasswd --add app video
+addgroup admin video
+addgroup app video
 
 # Create dl directories
 mkdir -p /mnt/data/media/anime

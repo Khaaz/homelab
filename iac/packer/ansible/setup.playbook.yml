@@ -86,8 +86,8 @@
     - name: SSH - Disable SSH challenge/keyboard-interactive auth
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
-        regexp: '^#?\s*ChallengeResponseAuthentication\s+.*$'
-        line: 'ChallengeResponseAuthentication no'
+        regexp: '^#?\s*KbdInteractiveAuthentication\s+.*$'
+        line: 'KbdInteractiveAuthentication no'
         create: false
         backrefs: false
       notify: Reload sshd

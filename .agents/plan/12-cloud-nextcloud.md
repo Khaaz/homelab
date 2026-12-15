@@ -1,6 +1,6 @@
 # Phase 4E: Unified Cloud & Photos Setup (`apps/cloud` — `INTERN` VLAN `32`)
 
-**Goal**: Enable a unified **`apps/cloud`** VM hosting **Nextcloud 35 + Collabora Online (Docs/Sheets/Slides)** (`cloud.<domain>`) and **Immich v3.4.2 + VectorChord** (`photos.<domain>`), with zero-touch `occ`/config seeding, **native Authelia OIDC SSO** (password login disabled), **Safe NAS HDD file/photo storage** (`/data/cloud/{nextcloud,immich}`), and **opt-in daily DB backup + first-boot auto-restore** via scoped `/data/backups/cloud`.
+**Goal**: Enable a unified **`apps/cloud`** VM hosting **Nextcloud 35 + Collabora Online (Docs/Sheets/Slides)** (`cloud.<domain>`) and **Immich v3.4.2 + VectorChord** (`photos.<domain>`), with zero-touch `occ`/config seeding, **native Authelia OIDC SSO** (password login disabled), **Safe NAS HDD file/photo storage** (`/data/cloud/{nextcloud,immich}`), and **opt-in daily DB backup + first-boot auto-restore** via `/data/backups/intern/cloud`.
 
 ---
 
@@ -16,10 +16,10 @@
          nfs_export: "/cloud"
          mount_path: "/mnt/data"
        - ip: "10.10.32.30"
-         nfs_export: "/backups/cloud"
+         nfs_export: "/backups/intern"
          mount_path: "/mnt/backups"
      ```
-   - Update `apps/nas/infra/init.sh` to create `/data/backups/cloud` alongside `/data/cloud/{nextcloud/data,immich/library}` with `nobody:nogroup` / `2777`.
+   - Update `apps/cloud/infra/init.sh` to create `/mnt/backups/cloud/{nextcloud,immich}` alongside `/mnt/data/{nextcloud/data,immich/library}` with `nobody:nogroup` / `2777` (relying on the `/backups/intern` export from `apps/nas/infra/init.sh`).
    - Create `apps/cloud/config/proxmox.env` (`DATA_FOLDER=/mnt/data`, `BACKUPS_FOLDER=/mnt/backups`).
 2. **User Files & Photos on Safe HDD (Tier B)**:
    - Mount `${DATA_FOLDER:?err}/nextcloud/data:/var/www/html/data` onto NAS `/data/cloud/nextcloud/data`.
@@ -27,9 +27,9 @@
    - Because `apps/nas/infra/init.sh` exports `/data/cloud` with NFSv4 `all_squash,anonuid=65534,anongid=65533`, Nextcloud's strict data-directory ownership check will fail unless configured: set `'check_data_directory_permissions' => false` via `occ` during bootstrap (or switch `/cloud` export to UID-mapped `33:33` if strict ownership is preferred).
 3. **Local NVMe DBs + Opt-In Daily NAS Backup/Restore (Tier C)**:
    - Keep live MariaDB (`mariadb:11.8.10` LTS) and Immich Postgres (`ghcr.io/immich-app/postgres:16-vectorchord0.4.3`) on fast local VM NVMe (`${APPS_FOLDER}/mariadb` and `${APPS_FOLDER}/immich-postgres`) to avoid corruption/locking over NFS.
-   - **Scheduled Daily Backup (`BACKUP_ENABLED=true`, opt-in)**: Use the shared `src/app-bootstrap/backup_restore.sh` helper to run daily `mariadb-dump` (Nextcloud) and `pg_dump` (Immich albums, face recognition, favorites, shared links) into `/mnt/backups/{nextcloud,immich}/latest.sql.gz` on the Safe NAS HDD.
+   - **Scheduled Daily Backup (`BACKUP_ENABLED=true`, opt-in)**: Use the shared `src/app-bootstrap/backup_restore.sh` helper to run daily `mariadb-dump` (Nextcloud) and `pg_dump` (Immich albums, face recognition, favorites, shared links) into `/mnt/backups/cloud/{nextcloud,immich}/latest.sql.gz` on the Safe NAS HDD.
    - **First-Boot Auto-Restore (`_setup/bash/restore_or_seed.sh`)**:
-     - On clean reinstall, check `/mnt/backups/{nextcloud,immich}/latest.sql.gz` when databases are freshly initialized.
+     - On clean reinstall, check `/mnt/backups/cloud/{nextcloud,immich}/latest.sql.gz` when databases are freshly initialized.
      - If backup exists: restore SQL dumps automatically, run `occ upgrade` (Nextcloud), and start cleanly without losing albums/shares/calendars.
      - If no backup exists (brand-new install): initialize fresh, seed settings/OIDC via `occ` / Immich config, and run `occ files:scan --all` / Immich library scan on `/mnt/data`.
 

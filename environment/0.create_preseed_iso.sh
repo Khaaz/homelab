@@ -19,6 +19,7 @@ usage() {
 ## Input verification
 AUTO=false
 DEV=false
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--auto)
@@ -29,6 +30,9 @@ while [ $# -gt 0 ]; do
 			;;
 		--help)
 			usage
+			;;
+		*)
+			EXTRA_ARGS="$EXTRA_ARGS $1"
 			;;
 	esac
 	shift
@@ -53,8 +57,8 @@ fi
 # Execute with appropriate arguments
 if [ "$AUTO" = true ]; then
 	# Execute with predefined arguments for automated mode
-	$ROOT_DIR/preseed/create_preseed_iso.sh --preseed-cfg $DEV_ARGS
+	$ROOT_DIR/preseed/create_preseed_iso.sh --preseed-cfg $DEV_ARGS $EXTRA_ARGS
 else
 	# Pass through all parameters plus any additional flags
-	$ROOT_DIR/preseed/create_preseed_iso.sh $DEV_ARGS "$@"
+	$ROOT_DIR/preseed/create_preseed_iso.sh $DEV_ARGS $EXTRA_ARGS
 fi

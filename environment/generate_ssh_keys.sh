@@ -21,6 +21,7 @@ usage() {
 ## Input verification
 AUTO=false
 RESET=false
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--auto)
@@ -33,6 +34,10 @@ while [ $# -gt 0 ]; do
 			;;
 		--help)
 			usage
+			;;
+		*)
+			EXTRA_ARGS="$EXTRA_ARGS $1"
+			shift
 			;;
 	esac
 done
@@ -52,17 +57,18 @@ fi
 # Execute the command
 if [ "$AUTO" = true ]; then
 	# Execute with predefined arguments for automated mode
-	$ROOT_DIR/src/environment/generate_ssh_keys.sh proxmox --root "$@"
-	$ROOT_DIR/src/environment/generate_ssh_keys.sh vm --root $RESET_ARGS "$@"
+	# Note: proxmox intentionally omits $RESET_ARGS so --reset does not wipe host keys
+	$ROOT_DIR/src/environment/generate_ssh_keys.sh proxmox --root $EXTRA_ARGS
+	$ROOT_DIR/src/environment/generate_ssh_keys.sh vm --root $RESET_ARGS $EXTRA_ARGS
 
 	# Generate keys for each app stack
 	for dir in "$ROOT_DIR"/apps/*/; do
 		if [ -d "$dir" ]; then
 			folder_name=$(basename "$dir")
-			$ROOT_DIR/src/environment/generate_ssh_keys.sh "$folder_name" $RESET_ARGS "$@"
+			$ROOT_DIR/src/environment/generate_ssh_keys.sh "$folder_name" $RESET_ARGS $EXTRA_ARGS
 		fi
 	done
 else
 	# Pass through all parameters
-	$ROOT_DIR/src/environment/generate_ssh_keys.sh $RESET_ARGS "$@"
+	$ROOT_DIR/src/environment/generate_ssh_keys.sh $RESET_ARGS $EXTRA_ARGS
 fi

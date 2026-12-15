@@ -82,10 +82,10 @@
         - st_controller_ssh.stat.exists
         - refresh_ssh in ['new','full','generate','reset']
 
-    - name: Ensure ssh *_key files mode is 0700
+    - name: Ensure ssh *_key files mode is 0600
       ansible.builtin.file:
         path: "{{ item }}"
-        mode: "0700"
+        mode: "0600"
         owner: admin
         group: admin
       loop: "{{ ssh_key_files.files | map(attribute='path') | list }}"

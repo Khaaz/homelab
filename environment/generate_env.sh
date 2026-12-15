@@ -19,6 +19,7 @@ usage() {
 
 ## Input verification
 AUTO=false
+EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--auto)
@@ -27,6 +28,10 @@ while [ $# -gt 0 ]; do
 			;;
 		--help)
 			usage
+			;;
+		*)
+			EXTRA_ARGS="$EXTRA_ARGS $1"
+			shift
 			;;
 	esac
 done
@@ -41,8 +46,8 @@ fi
 ## Execute the command
 if [ "$AUTO" = true ]; then
 	# Execute with predefined arguments for automated mode
-	$ROOT_DIR/src/environment/generate_env.sh
+	$ROOT_DIR/src/environment/generate_env.sh $EXTRA_ARGS
 else
 	# Pass through all parameters
-	$ROOT_DIR/src/environment/generate_env.sh "$@"
+	$ROOT_DIR/src/environment/generate_env.sh $EXTRA_ARGS
 fi

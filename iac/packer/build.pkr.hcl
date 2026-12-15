@@ -31,7 +31,7 @@ build {
     inline = [
       "cloud-init clean || true",
       "rm -rf /var/lib/cloud/* || true",
-      "reset machine-id",
+      "# reset machine-id",
       ": > /etc/machine-id || true",
       "apk cache clean || true",
       "sync"

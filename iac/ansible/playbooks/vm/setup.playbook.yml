@@ -62,7 +62,7 @@
         src: "{{ clone_dir }}/src/app-bootstrap/"
         dest: "{{ work_dir }}/src/app-bootstrap/"
         remote_src: true
-        mode: "0644"
+        mode: preserve
         owner: "{{ app_user }}"
         group: "{{ app_user }}"
 
@@ -71,7 +71,7 @@
         src: "{{ clone_dir }}/apps/{{ app_name }}/"
         dest: "{{ work_dir }}/apps/{{ app_name }}/"
         remote_src: true
-        mode: "0644"
+        mode: preserve
         owner: "{{ app_user }}"
         group: "{{ app_user }}"
     
@@ -224,7 +224,6 @@
       rescue:
         - name: Retry 5 times down/up sequence (first launch)
           ansible.builtin.shell: |
-            set -o pipefail
             ./compose.sh --proxmox down --remove-orphans || true
             ./compose.sh --proxmox up -d --wait
           args:

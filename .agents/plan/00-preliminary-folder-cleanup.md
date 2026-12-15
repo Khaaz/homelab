@@ -1,5 +1,7 @@
 # Phase 0 (Preliminary): Repo & App Folder Cleanup and Blueprinting
 
+> **Status**: **Completed**
+
 **Goal**: Reorganize `apps/` directories, pre-folders, and per-group `README.md` files **before** starting heavy dependency upgrades or bare-metal reinstall work, so every planned VM, network zone, persistence tier, and app is cleanly mapped upfront.
 
 ---
@@ -37,7 +39,7 @@
    - Update `apps/sandbox/README.md` to document the planned `sbx` CLI mini-PaaS + Traefik `*.sandbox.<domain>` auto-routing.
 8. **Update `apps/management/README.md` & Remaining Group READMEs**:
    - Document `apps/management` as **Observability, Monitoring, Watchers & Notifications**: **Dozzle (+ MCP)** *(replacing Portainer)*, **Homarr v2**, plus Phase 5 planned additions (**Gatus**, optional **Beszel**, Simple Release Watcher, Simple Security Feed Watcher, Notification Hub), marking each `Active` / `Planned` / `Future`.
-   - Update `apps/nas/README.md` (planned scoped `/data/backups/<app>` + future Phase 6 TrueNAS migration note).
+   - Update `apps/nas/README.md` (zone-isolated `/data/backups/{extern,intern}` + future Phase 6 TrueNAS migration note).
 
 ---
 
