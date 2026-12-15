@@ -42,7 +42,7 @@ fi
 echo "New USB boot entry created: $USB_BOOT_ENTRY"
 
 # Reboot on USB boot entry
-sudo efibootmgr --bootnext "$USB_ENTRY"
+sudo efibootmgr --bootnext "$USB_BOOT_ENTRY"
 echo "Rebooting now to boot from USB..."
 sudo reboot
 

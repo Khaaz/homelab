@@ -26,7 +26,7 @@ INPUT_FILE="$SCRIPT_DIR/templates/preseed.cfg"
 #
 # Source environment variables from ./config/.env (standard env file)
 GENERATED_ENV_FILE="$SCRIPT_DIR/../config/.env.generated"
-ENV_FILE="$SCRIPT_DIR/config/../.env"
+ENV_FILE="$SCRIPT_DIR/../config/.env"
 ENV_LOADED=false
 if [ -f "$GENERATED_ENV_FILE" ]; then
 	set -a

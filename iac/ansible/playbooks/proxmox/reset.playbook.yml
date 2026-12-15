@@ -3,9 +3,11 @@
   hosts: homelab
   become: true
   gather_facts: false
+  vars:
+    usb_disk: "{{ lookup('env', 'RESET_USB_DISK') | default('/dev/sdb', true) }}"
   tasks:
     - name: Execute /root/bin/reset_server.sh
-      ansible.builtin.command: /root/bin/reset_server.sh
+      ansible.builtin.command: "/root/bin/reset_server.sh {{ usb_disk }}"
       register: reset_script_result
       changed_when: true
 

@@ -41,7 +41,6 @@
         - vfio              # Virtual Function I/O framework
         - vfio_iommu_type1  # IOMMU support for VFIO
         - vfio_pci          # PCI device passthrough support
-        - vfio_virqfd       # Virtual IRQ file descriptor (interrupt handling)
       register: modules_updated
 
     - name: Update initramfs with new kernel modules
@@ -51,6 +50,7 @@
     - name: Restart system to apply IOMMU
       import_role:
         name: restart
+      when: grub_updated.changed or modules_updated.changed
 
     - name: Verify IOMMU is enabled after reboot
       ansible.builtin.shell: dmesg | grep -E "DMAR.*IOMMU enabled|AMD-Vi.*loaded"

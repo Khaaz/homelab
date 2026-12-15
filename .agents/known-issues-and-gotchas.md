@@ -16,20 +16,9 @@ These behaviors are intentional or expected constraints under normal usage (not 
 
 ---
 
-## 2. Confirmed Bugs Scheduled for Fix (Remaining in Phase 1B / 1C)
+## 2. Confirmed Bugs Scheduled for Fix (Remaining in Phase 1C)
 
-*(Phase 1A bugs in `environment/`, `src/`, `iac/packer/`, `iac/terraform/`, `iac/ansible/playbooks/{jump,vm}/`, `apps/{vpn,media-server}/infra/` have been fixed.)*
-
-### Preseed (`preseed/` — Phase 1B)
-1. **`preseed/preseed-config/custom/scripts/reset_server.sh:35,45` & `iac/ansible/playbooks/proxmox/reset.playbook.yml:8`**: Defines `USB_BOOT_ENTRY` on line 35 but references undefined `$USB_ENTRY` on line 45; `reset.playbook.yml` invokes the script with no disk argument.
-2. **`preseed/src/generate_preseed_cfg.sh:29`**: `$SCRIPT_DIR/config/../.env` resolves to `preseed/src/.env` instead of `preseed/config/.env`.
-3. **`preseed/src/create_preseed_iso.sh:75-78`**: Runs `rm -rf /mnt/iso` before `umount /mnt/iso`.
-
-### Proxmox Host Ansible (`iac/ansible/playbooks/proxmox/` — Phase 1B)
-1. **`iac/ansible/playbooks/proxmox/3.hardening.playbook.yml`**: Never reverts `PermitEmptyPasswords yes` or PAM `nullok` added by preseed; uses `pveum aclmod` (use `pveum acl modify`) and `ChallengeResponseAuthentication` (replaced by `KbdInteractiveAuthentication` on Debian 13).
-2. **`iac/ansible/playbooks/proxmox/4.prepare-resource-mapping.playbook.yml:44,51-53`**: Adds obsolete `vfio_virqfd` (merged into `vfio` in Linux 6.2+) and reboots unconditionally on every run.
-3. **`iac/ansible/playbooks/proxmox/5.additional-setup.playbook.yml:13-19`**: Removes legacy `.list` enterprise repos (PVE 9 uses `.sources` deb822 files); `proxmoxlib.js` regex is fragile. *(Alpine 3.25 ISOs + `force: no` already updated in Phase 1A.)*
-4. **`iac/ansible/playbooks/proxmox/6.setup-user.playbook.yml:62,85,173,184`**: Grants **`VM.Monitor`**, which was **removed in Proxmox VE 9** (replace with `VM.GuestAgent.Audit`); writes `packer.env` and `terraform.env` with mode `0755` instead of `0600`.
+*(Phase 1A & 1B bugs in `environment/`, `src/`, `preseed/`, `iac/`, `apps/{vpn,media-server}/infra/` have been fixed.)*
 
 ### App Stacks, Compose & Seeding (`apps/` — Phase 1C)
 1. **`apps/management/apps/homarr/_setup/sql/init.sql:18`**: Missing `DELETE FROM "user"` before `INSERT` (causes PK error on restart; replaced in Phase 1C Homarr v2).

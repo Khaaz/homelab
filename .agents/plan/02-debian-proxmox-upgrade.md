@@ -1,4 +1,6 @@
-# Track 2: Debian 13 (Trixie) Preseed & Proxmox VE 9 Upgrade Plan
+# Phase 1B: Debian 13 (Trixie) Preseed & Proxmox VE 9 Upgrade
+
+> **Status**: **Completed** *(Preseed & PVE 9 playbooks updated; live bare-metal reinstall & Vagrant box refresh execute during Phase 1D)*
 
 **Goal**: Migrate the base host OS from **Debian 12.9 (`bookworm`)** to **Debian 13.8 (`trixie`)** and the hypervisor from **Proxmox VE 8** to **Proxmox VE 9** via a **full bare-metal reinstall** (confirmed strategy), updating the unattended Preseed ISO builder and all Proxmox Ansible provisioning playbooks (`1..6`).
 
@@ -9,7 +11,7 @@
 ### 1.1 ISO Download & Build Scripts
 | File | Current | Required Change |
 |---|---|---|
-| `preseed/src/download_debian_iso.sh:14-16` | `debian-12.9.0-amd64-netinst.iso` + Bookworm SHA-512 | Update URL to Debian `13.8.0` (`https://cdimage.debian.org/cdimage/archive/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso` or `current` mirror) and update `EXPECTED_SHA512` from official `SHA512SUMS` at implementation time. |
+| `preseed/src/download_debian_iso.sh:14-16` | `debian-12.9.0-amd64-netinst.iso` + Bookworm SHA-512 | Updated to Debian `13.8.0` (`https://cdimage.debian.org/cdimage/release/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso` primary + `archive/13.8.0` fallback) with verified `EXPECTED_SHA512`. |
 | `preseed/src/create_preseed_iso.sh:18` | `ISO="debian-12.9.0-amd64-netinst"` | Update default to `debian-13.8.0-amd64-netinst`. |
 | `preseed/src/create_preseed_iso.sh:75-78` | `rm -rf /mnt/iso` before `umount /mnt/iso` | Move `umount /mnt/iso` **before** `rm -rf /mnt/iso` (`|| true`). |
 | `preseed/src/create_preseed_iso.sh:135-142` | `xorriso` with `isolinux/` + `boot/grub/efi.img` | Verify `isolinux/` & `boot/grub/efi.img` paths on Debian 13.8 netinst ISO (hybrid BIOS + UEFI boot). |

@@ -15,7 +15,7 @@ usage() {
 }
 
 ## Input verification
-ISO="debian-12.9.0-amd64-netinst"
+ISO="debian-13.8.0-amd64-netinst"
 GENERATE_PRESEED_CFG=
 DEV_MODE=
 while [ $# -gt 0 ]; do
@@ -72,10 +72,10 @@ apt-get install -y xorriso
 ### cleanup
 
 echo "LOG: Cleanup"
-chmod +w -R /mnt/iso 2>/dev/null
+umount /mnt/iso 2>/dev/null || true
+chmod +w -R /mnt/iso 2>/dev/null || true
 rm -rf /mnt/iso
 rm -rf $EXTRACTED_PATH
-umount /mnt/iso 2>/dev/null
 
 ### mount
 

@@ -32,7 +32,7 @@
       failed_when: false
 
     - name: Ensure '{{ homelab_user }}@pam' has Administrator role at /
-      ansible.builtin.command: "pveum aclmod / -user {{ homelab_user }}@pam -role Administrator"
+      ansible.builtin.command: "pveum acl modify / -user {{ homelab_user }}@pam -role Administrator"
       register: pam_acl
       changed_when: "'acl' in pam_acl.stdout | lower or pam_acl.rc == 0"
       failed_when: false
@@ -46,7 +46,7 @@
       failed_when: false
 
     - name: Ensure '{{ pve_admin_user }}@pve' has Administrator role at /
-      ansible.builtin.command: "pveum aclmod / -user {{ pve_admin_user }}@pve -role Administrator"
+      ansible.builtin.command: "pveum acl modify / -user {{ pve_admin_user }}@pve -role Administrator"
       register: pve_acl
       changed_when: "'acl' in pve_acl.stdout | lower or pve_acl.rc == 0"
       failed_when: false
@@ -85,11 +85,32 @@
     - name: SSH - Disable SSH challenge/keyboard-interactive auth
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
-        regexp: '^#?\s*ChallengeResponseAuthentication\s+.*$'
-        line: 'ChallengeResponseAuthentication no'
+        regexp: '^#?\s*KbdInteractiveAuthentication\s+.*$'
+        line: 'KbdInteractiveAuthentication no'
         create: false
         backrefs: false
       notify: Reload sshd
+
+    - name: SSH - Enforce PermitEmptyPasswords no
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?\s*PermitEmptyPasswords\s+.*$'
+        line: 'PermitEmptyPasswords no'
+        create: false
+        backrefs: false
+      notify: Reload sshd
+
+    - name: SSH - Remove preseed bootstrap drop-in config
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d/99-preseed-bootstrap.conf
+        state: absent
+      notify: Reload sshd
+
+    - name: PAM - Ensure bare nullok is replaced with nullok_secure in common-auth
+      ansible.builtin.replace:
+        path: /etc/pam.d/common-auth
+        regexp: '(?<=\s)nullok(?=\s|$)'
+        replace: 'nullok_secure'
 
     - name: SSH - Ensure PubkeyAuthentication is explicitly enabled
       ansible.builtin.lineinfile:

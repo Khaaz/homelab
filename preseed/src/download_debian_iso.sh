@@ -11,9 +11,10 @@ SCRIPT_DIR=$(get_script_dir)
 #
 ## Core
 #
-URL="https://cdimage.debian.org/cdimage/archive/12.9.0/amd64/iso-cd/debian-12.9.0-amd64-netinst.iso"
-ISO_NAME="debian-12.9.0-amd64-netinst.iso"
-EXPECTED_SHA512="9ebe405c3404a005ce926e483bc6c6841b405c4d85e0c8a7b1707a7fe4957c617ae44bd807a57ec3e5c2d3e99f2101dfb26ef36b3720896906bdc3aaeec4cd80"
+URL="https://cdimage.debian.org/cdimage/release/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso"
+FALLBACK_URL="https://cdimage.debian.org/cdimage/archive/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso"
+ISO_NAME="debian-13.8.0-amd64-netinst.iso"
+EXPECTED_SHA512="825d85a068532854f81c2d99a1890d8dfa969beeafd2ace976d86fb22ca5a3b0e4012f8b681682e668db3b883bd5f4e3dcdbdb2685f945a27aef0230558eaadb"
 
 # Paths
 ROOT_PATH="$SCRIPT_DIR/.."
@@ -61,15 +62,21 @@ rm -f "$TMP_FILE"
 echo "LOG: Downloading ISO from $URL"
 if command -v curl >/dev/null 2>&1; then
 	download_with_curl "$TMP_FILE" "$URL" || {
-		echo "Error: curl download failed"
-		rm -f "$TMP_FILE"
-		exit 1
+		echo "WARN: Primary URL failed, trying archive fallback: $FALLBACK_URL"
+		download_with_curl "$TMP_FILE" "$FALLBACK_URL" || {
+			echo "Error: curl download failed"
+			rm -f "$TMP_FILE"
+			exit 1
+		}
 	}
 elif command -v wget >/dev/null 2>&1; then
 	download_with_wget "$TMP_FILE" "$URL" || {
-		echo "Error: wget download failed"
-		rm -f "$TMP_FILE"
-		exit 1
+		echo "WARN: Primary URL failed, trying archive fallback: $FALLBACK_URL"
+		download_with_wget "$TMP_FILE" "$FALLBACK_URL" || {
+			echo "Error: wget download failed"
+			rm -f "$TMP_FILE"
+			exit 1
+		}
 	}
 else
 	echo "Error: Neither curl nor wget is installed"

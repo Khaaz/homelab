@@ -3,20 +3,27 @@
   hosts: homelab
   become: true
   tasks:
-    # Cleanup enterprise specifics
+    # Cleanup enterprise specifics (PVE 9 deb822 .sources + legacy .list)
     - name: Remove enterprise repositories
-      ansible.builtin.apt_repository:
-        repo: '{{ item }}'
-        update_cache: false
+      ansible.builtin.file:
+        path: '{{ item }}'
         state: absent
       loop:
-        - deb https://enterprise.proxmox.com/debian/pve bookworm pve-enterprise
-        - deb https://enterprise.proxmox.com/debian/ceph-quincy bookworm enterprise
+        - /etc/apt/sources.list.d/pve-enterprise.sources
+        - /etc/apt/sources.list.d/ceph.sources
+        - /etc/apt/sources.list.d/pve-enterprise.list
+        - /etc/apt/sources.list.d/ceph.list
     - name: Disable proxmox subscription popup
       ansible.builtin.replace:
         path: /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
-        regexp: ^(.*)Ext\.Msg\.show\(\{(.*)$\n^(.*)No valid subscription(.*)$
-        replace: \1void({\2\n\3No valid subscription\4
+        regexp: '^([ \t]*checked_command:\s*function\s*\(orig_cmd\)\s*\{)[ \t]*$'
+        replace: '\1 orig_cmd(); return;'
+      notify: Restart pveproxy
+  handlers:
+    - name: Restart pveproxy
+      ansible.builtin.service:
+        name: pveproxy
+        state: restarted
 
 - name: Download base ISOs for template VMs (Debian, Alpine)
   hosts: homelab
@@ -28,13 +35,13 @@
         path: /var/lib/vz/template/iso
         state: directory
         mode: "0755"
-    - name: Download Debian 12.9 netinst ISO
+    - name: Download Debian 13.8 netinst ISO
       ansible.builtin.get_url:
-        url: https://cdimage.debian.org/cdimage/archive/12.9.0/amd64/iso-cd/debian-12.9.0-amd64-netinst.iso
-        dest: /var/lib/vz/template/iso/debian-12.9.0-amd64-netinst.iso
+        url: https://cdimage.debian.org/cdimage/release/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso
+        dest: /var/lib/vz/template/iso/debian-13.8.0-amd64-netinst.iso
         mode: "0644"
         force: no
-        checksum: sha512:9ebe405c3404a005ce926e483bc6c6841b405c4d85e0c8a7b1707a7fe4957c617ae44bd807a57ec3e5c2d3e99f2101dfb26ef36b3720896906bdc3aaeec4cd80
+        checksum: sha512:825d85a068532854f81c2d99a1890d8dfa969beeafd2ace976d86fb22ca5a3b0e4012f8b681682e668db3b883bd5f4e3dcdbdb2685f945a27aef0230558eaadb
     - name: Download Alpine ISO (virt)
       ansible.builtin.get_url:
         url: https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-virt-3.25.0-x86_64.iso
