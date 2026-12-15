@@ -74,12 +74,8 @@ services:
           - PORT_UI_PLEX=${PORT_UI_PLEX:?err}
           - PORT_UI_JELLYFIN=${PORT_UI_JELLYFIN:?err}
           - PORT_UI_YAMTRACK=${PORT_UI_YAMTRACK:?err}
-          # - NC
+          # - NC / CLD
           - PORT_UI_NEXTCLOUD=${PORT_UI_NEXTCLOUD:?err}
-          # - VW
-          - PORT_UI_VAULTWARDEN=${PORT_UI_VAULTWARDEN:?err}
-          # - VSC
-          - PORT_UI_VSCODE_SERVER=${PORT_UI_VSCODE_SERVER:?err}
   
   # Minica - Generate self signed certificat
   minica:

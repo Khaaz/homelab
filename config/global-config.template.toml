@@ -52,6 +52,7 @@
 	NEXTCLOUD_ADMIN_PASSWORD=""
 	MYSQL_USER=""
 	MYSQL_PASSWORD=""
+	IMMICH_DB_PASSWORD=""
 
 [dns] # apps/dns
 	enabled=true
@@ -65,13 +66,11 @@
 [firewall-srv] # apps/firewall-srv
 	enabled=true
 
+[harness] # apps/harness
+	enabled=false
+
 [home-automation] # apps/home-automation
 	enabled=false
-
-[immich] # apps/immich
-	enabled=false
-
-	DB_PASSWORD=""
 
 [jump] # apps/jump
 	enabled=true
@@ -119,7 +118,10 @@
 [nas] # apps/nas
 	enabled=true
 
-[notes] # apps/notes
+[ops] # apps/ops
+	enabled=false
+
+[personal] # apps/personal
 	enabled=false
 
 [reverse-proxy] # apps/reverse-proxy
@@ -144,18 +146,8 @@
 [sandbox] # apps/sandbox
 	enabled=true
 
-[vault] # apps/vault
+[sharing] # apps/sharing
 	enabled=false
-
-	VAULTWARDEN_ADMIN_TOKEN=""
 
 [vpn] # apps/vpn
 	enabled=true
-
-[vscode-server] # apps/vscode-server
-	enabled=false
-
-	VSCODE_SERVER_PASSWORD=""
-
-[whiteboard] # apps/whiteboard
-	enabled=false

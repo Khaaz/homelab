@@ -67,8 +67,6 @@ CLOUD_NETWORKING_ENV_FILE="$SCRIPT_DIR/../cloud/config/networking.env.default"
 CLOUD_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../cloud/config/networking.env"
 HA_NETWORKING_ENV_FILE="$SCRIPT_DIR/../home-automation/config/networking.env.default"
 HA_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../home-automation/config/networking.env"
-IM_NETWORKING_ENV_FILE="$SCRIPT_DIR/../immich/config/networking.env.default"
-IM_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../immich/config/networking.env"
 MGMT_NETWORKING_ENV_FILE="$SCRIPT_DIR/../management/config/networking.env.default"
 MGMT_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../management/config/networking.env"
 MM_NETWORKING_ENV_FILE="$SCRIPT_DIR/../media-management/config/networking.env.default"
@@ -77,16 +75,14 @@ MS_NETWORKING_ENV_FILE="$SCRIPT_DIR/../media-server/config/networking.env.defaul
 MS_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../media-server/config/networking.env"
 # NAS_NETWORKING_ENV_FILE="$SCRIPT_DIR/../nas/config/networking.env.default"
 # NAS_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../nas/config/networking.env"
-NOTES_NETWORKING_ENV_FILE="$SCRIPT_DIR/../notes/config/networking.env.default"
-NOTES_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../notes/config/networking.env"
-VAULT_NETWORKING_ENV_FILE="$SCRIPT_DIR/../vault/config/networking.env.default"
-VAULT_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../vault/config/networking.env"
+OPS_NETWORKING_ENV_FILE="$SCRIPT_DIR/../ops/config/networking.env.default"
+OPS_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../ops/config/networking.env"
+PERSONAL_NETWORKING_ENV_FILE="$SCRIPT_DIR/../personal/config/networking.env.default"
+PERSONAL_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../personal/config/networking.env"
+SHARING_NETWORKING_ENV_FILE="$SCRIPT_DIR/../sharing/config/networking.env.default"
+SHARING_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../sharing/config/networking.env"
 VPN_NETWORKING_ENV_FILE="$SCRIPT_DIR/../vpn/config/networking.env.default"
 VPN_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../vpn/config/networking.env"
-VSC_NETWORKING_ENV_FILE="$SCRIPT_DIR/../vscode-server/config/networking.env.default"
-VSC_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../vscode-server/config/networking.env"
-WB_NETWORKING_ENV_FILE="$SCRIPT_DIR/../whiteboard/config/networking.env.default"
-WB_NETWORKING_OVERRIDE_ENV_FILE="$SCRIPT_DIR/../whiteboard/config/networking.env"
 
 # Environment specific env files
 PROXMOX_ENV_FILE="$SCRIPT_DIR/config/proxmox.env"
@@ -121,15 +117,13 @@ docker compose $COMPOSE_FILE \
 	--env-file $DNS_NETWORKING_ENV_FILE $(add_env_file "$DNS_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $CLOUD_NETWORKING_ENV_FILE $(add_env_file "$CLOUD_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $HA_NETWORKING_ENV_FILE $(add_env_file "$HA_NETWORKING_OVERRIDE_ENV_FILE") \
-	--env-file $IM_NETWORKING_ENV_FILE $(add_env_file "$IM_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $MGMT_NETWORKING_ENV_FILE $(add_env_file "$MGMT_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $MM_NETWORKING_ENV_FILE $(add_env_file "$MM_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $MS_NETWORKING_ENV_FILE $(add_env_file "$MS_NETWORKING_OVERRIDE_ENV_FILE") \
-	--env-file $NOTES_NETWORKING_ENV_FILE $(add_env_file "$NOTES_NETWORKING_OVERRIDE_ENV_FILE") \
-	--env-file $VAULT_NETWORKING_ENV_FILE $(add_env_file "$VAULT_NETWORKING_OVERRIDE_ENV_FILE") \
+	--env-file $OPS_NETWORKING_ENV_FILE $(add_env_file "$OPS_NETWORKING_OVERRIDE_ENV_FILE") \
+	--env-file $PERSONAL_NETWORKING_ENV_FILE $(add_env_file "$PERSONAL_NETWORKING_OVERRIDE_ENV_FILE") \
+	--env-file $SHARING_NETWORKING_ENV_FILE $(add_env_file "$SHARING_NETWORKING_OVERRIDE_ENV_FILE") \
 	--env-file $VPN_NETWORKING_ENV_FILE $(add_env_file "$VPN_NETWORKING_OVERRIDE_ENV_FILE") \
-	--env-file $VSC_NETWORKING_ENV_FILE $(add_env_file "$VSC_NETWORKING_OVERRIDE_ENV_FILE") \
-	--env-file $WB_NETWORKING_ENV_FILE $(add_env_file "$WB_NETWORKING_OVERRIDE_ENV_FILE") \
 	$PROXMOX_ENV_ARG \
 	$(add_env_file "$GENERATED_ENV_FILE") $(add_env_file "$OVERRIDE_ENV_FILE") \
 	$LOCAL_ENV_ARG \

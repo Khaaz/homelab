@@ -1,0 +1,19 @@
+networks:
+  harness:
+    name: harness
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${HARNESS_DOCKER_SUBNET:?err}.0/24
+          gateway: ${HARNESS_DOCKER_SUBNET:?err}.1
+services:
+  # Placeholder base compose; Dozzle agent & Phase 4B gateway added in later phases
+  harness-placeholder:
+    image: alpine:latest
+    container_name: hrs-placeholder
+    restart: "no"
+    command: ["true"]
+    networks:
+      harness:
+        ipv4_address: ${HARNESS_DOCKER_SUBNET:?err}.9

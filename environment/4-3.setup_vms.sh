@@ -142,16 +142,15 @@ setup_vm_if_enabled "reverse-proxy"
 # setup_vm_if_enabled "nas" # no need to setup NAS vm: simple nfs server (no software) for now
 
 # Application VMs
+setup_vm_if_enabled "ops"
+setup_vm_if_enabled "harness"
 setup_vm_if_enabled "cloud"
 setup_vm_if_enabled "home-automation"
-setup_vm_if_enabled "immich"
 setup_vm_if_enabled "media-management"
 setup_vm_if_enabled "media-server"
-setup_vm_if_enabled "notes"
+setup_vm_if_enabled "personal"
+setup_vm_if_enabled "sharing"
 setup_vm_if_enabled "sandbox"
-setup_vm_if_enabled "vault"
-setup_vm_if_enabled "vscode-server"
-setup_vm_if_enabled "whiteboard"
 
 # Other infra VMs / VPN
 setup_vm_if_enabled "vpn"

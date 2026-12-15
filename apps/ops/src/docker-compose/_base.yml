@@ -1,0 +1,19 @@
+networks:
+  ops:
+    name: ops
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${OPS_DOCKER_SUBNET:?err}.0/24
+          gateway: ${OPS_DOCKER_SUBNET:?err}.1
+services:
+  # Placeholder base compose; Dozzle agent & Phase 4C services added in later phases
+  ops-placeholder:
+    image: alpine:latest
+    container_name: ops-placeholder
+    restart: "no"
+    command: ["true"]
+    networks:
+      ops:
+        ipv4_address: ${OPS_DOCKER_SUBNET:?err}.9

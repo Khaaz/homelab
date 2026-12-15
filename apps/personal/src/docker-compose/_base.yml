@@ -1,0 +1,19 @@
+networks:
+  personal:
+    name: personal
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${PERSONAL_DOCKER_SUBNET:?err}.0/24
+          gateway: ${PERSONAL_DOCKER_SUBNET:?err}.1
+services:
+  # Placeholder base compose; Dozzle agent & Phase 5B services added in later phases
+  personal-placeholder:
+    image: alpine:latest
+    container_name: prs-placeholder
+    restart: "no"
+    command: ["true"]
+    networks:
+      personal:
+        ipv4_address: ${PERSONAL_DOCKER_SUBNET:?err}.9

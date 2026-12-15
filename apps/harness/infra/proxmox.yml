@@ -1,0 +1,19 @@
+kernel: virt
+specs:
+  cores: 4
+  ram_size: 8192 # MB
+  disk_size: 40 # GB
+  additional_disks: []
+  pci_devices: []
+order_tier: 3
+config:
+  docker: true
+  router: false
+  routes: []
+  dns_servers: [10.10.1.200, 1.1.1.1, 8.8.8.8]
+nics:
+  - bridge: vmbr3 # srv
+    vlan: 33 # jail
+    ipv4: 10.10.33.10/24
+    gateway: 10.10.33.1
+nas: null
