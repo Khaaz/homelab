@@ -1,0 +1,30 @@
+# Phase 6 (Future / Hardware-Gated): TrueNAS Migration & Long-Term Expansions
+
+**Goal**: Document future upgrades gated by extra hardware or later milestones — specifically migrating storage from the single-disk Alpine `nas` VM (`apps/nas`) to **TrueNAS SCALE** when multiple HDDs are added for ZFS redundancy.
+
+---
+
+## 1. Future Multi-HDD TrueNAS SCALE Migration (Replacing `apps/nas`)
+
+Currently, the server has **one** 8 TB Seagate IronWolf SATA HDD passed through (`pci_sata_mapping`) to the lightweight Alpine `apps/nas` VM. When multiple HDDs are installed:
+
+1. **Preserve the Exact NFSv4 Export Contract (Zero Downstream Breakage)**:
+   - Keep the exact same VM IP (`10.10.32.30`, `INTERN` VLAN `32`, `order_tier: 2`), NFSv4 exports, and Samba shares so **zero** downstream app VMs (`cloud`, `media-management`, `media-server`, `home-automation`, `personal`) need mount changes:
+     - `/mnt/<pool>/media` -> exported as `/media` (`all_squash` `nobody:nogroup` `65534:65533`)
+     - `/mnt/<pool>/cloud` -> exported as `/cloud`
+     - `/mnt/<pool>/apps` -> exported as `/apps`
+     - `/mnt/<pool>/backups/<app>` -> exported as `/backups/<app>` (scoped per VM)
+     - `/mnt/<pool>/share` -> Samba `[share]` + `[media]`
+2. **Proxmox Host & VM Changes**:
+   - Pass through either an **HBA controller** (ideal) or multiple `pci_sata_mapping` / VirtIO-SCSI raw disks to the `truenas` VM (`kernel: standard`, `8`–`16` GB RAM recommended for ZFS ARC).
+   - Boot/manage TrueNAS SCALE declaratively via Terraform VM creation + TrueNAS REST/WebSocket API or config backup restore (`truenas-config.tar` saved off-box / gitignored secrets) to preserve the zero-manual-setup philosophy as much as possible.
+3. **Data Migration**:
+   - Replicate data from the single 8 TB `ext4` disk -> new ZFS pool (mirror / RAIDZ) -> verify mounts on all consumer VMs -> retire `apps/nas/infra/init.sh`.
+
+---
+
+## 2. Other Deferred Phase 6 Items
+
+- **Home Assistant Advanced IoT**: Wall-mounted management kiosk mode tablet/screen, **ESPHome** nodes, and optional Zigbee/Thread USB coordinator + **Zigbee2MQTT** / **Mosquitto** (`apps/home-automation`).
+- **Autonomous Monitoring Agents (`apps/harness` Stage 2)**: Scheduled autonomous health/log-triage agents inside `apps/harness` using the read-only Dozzle `/api/mcp` + `homelab-debug` boundary to summarize anomalies and send alerts.
+- **Additional Storage Hardware**: Update Proxmox memory allocation across VMs if RAM is expanded beyond 32 GB to accommodate TrueNAS ZFS ARC alongside `apps/cloud` and `apps/harness`.

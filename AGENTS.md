@@ -1,0 +1,85 @@
+# Homelab Agent Guide
+
+This repository contains a fully automated, reproducible homelab built on **Debian + Proxmox VE**, **Packer**, **Terraform**, **Ansible**, and **Docker Compose** (running inside isolated **Alpine Linux** VMs).
+
+---
+
+## 1. Core Principles & Vigilance Rules
+
+1. **Config-as-Code & Zero Manual UI Setup (Mandatory)**: Every component and application—from bare-metal Debian preseed to Proxmox setup, VM provisioning, firewalling, DNS, TLS, SSO/OIDC, integrations, watchlists, database seeding, and container startup—MUST be declared in code (env vars, templated config files, CLI commands, or idempotent `_setup/` seeds) so a full server reset requires **zero manual UI clicks**. Prefer software with native declarative/env-var configuration; penalize or disqualify tools whose setup or OIDC/auth can only be clicked manually in a web UI.
+2. **Seeding & Bootstrap Vigilance (Critical)**:
+   - Whenever upgrading an application, database, or base image, **always** inspect and verify its seeding pipeline (`apps/<stack>/apps/<app>/_setup/`, `src/app-bootstrap/`, `compose.sh`, `post_start` hooks, and `infra/init.sh`).
+   - Many apps seed directly into **SQLite** on every startup (`execute_sql.sh` using destructive `DELETE`/`INSERT`, some with positional `VALUES(...)`) or call **REST APIs** (`portainer`, `jellyfin`) or render **config templates** (`authelia`, `adguard`, `unbound`, `swag`, `seerr`). Schema, API auth, or config key changes across major versions will silently or fatally break automation.
+3. **Security & Network Isolation**:
+   - Traffic is segmented across Proxmox bridges (`vmbr0`–`vmbr4`) and VLANs (`30`–`33`), enforced by dedicated firewall VMs (`firewall-gw`, `firewall-mgmt`, `firewall-srv`) and per-VM `nftables` (`apps/*/infra/nftable.conf`).
+   - Single external HTTPS ingress via `reverse-proxy` (SWAG + Authelia ForwardAuth/OIDC + internal `minica` CA).
+   - SSH is key-only (`config/ssh/`), with `jump` acting as the bastion for VM administration.
+4. **Secret Hygiene**:
+   - **Never commit** secrets or generated environment files. Gitignored files include `.env`, `.env.generated`, `local.env.generated`, `config/global-config.toml`, `config/global-config.generated.toml`, `config/users-config.toml`, `config/ssh/**/*_key` (except `*.dev`), and `iac/config/{packer,terraform}.env`.
+5. **Persistence & Full-Reset Philosophy ("Safe HDD + Reseed Everything Else")**:
+   - **Ephemeral NVMe (Cattle)**: The 256 GB NVMe boot SSD (Proxmox host + VM root disks) is disposable—we must be able to wipe and automatically reinstall the entire server from scratch (`preseed` -> Proxmox -> Packer -> Terraform -> Ansible -> `_setup/`).
+   - **Durable NAS HDD ("Safe" Storage)**: Only what truly needs to be saved lives on the 8 TB Seagate IronWolf HDD (`/data/{apps,media,cloud,share}`), which `apps/nas/infra/init.sh` preserves across wipes (`blkid` skips formatting existing `ext4`).
+   - **3-Tier App Persistence Standard** (enforced when choosing software or designing `_setup/`):
+     - **Tier A — Purely Reseedable / Stateless (Preferred)**: 100% recreated from git + `global-config.toml` + `_setup/` (zero HDD state).
+     - **Tier B — File-Native on NAS HDD**: User files stored directly as plain files on `/data/{media,cloud,apps/<app>}` (survives resets natively).
+     - **Tier C — Local NVMe DB + Automated NAS Backup/Restore**: Never run live MariaDB/Postgres/heavy SQLite directly over NFS `all_squash` (risks file-locking/corruption). Keep live DBs on local VM NVMe, schedule automated dumps (`mariadb-dump`, `pg_dump`, `sqlite3 .backup`) to `/data/{apps,cloud}/<app>/backups/`, and auto-restore the latest dump on first boot if present (otherwise seed fresh).
+6. **Single Auth Gate — Native OIDC or Disable-Auth Only (Mandatory)**:
+   - Every web-facing service MUST either (a) support **native OIDC** integrated with Authelia (with local password login disabled/hidden when supported), or (b) have **no built-in auth / allow disabling auth** (or trust ForwardAuth headers like `Remote-User`) so SWAG + Authelia is the sole authentication gate.
+   - **Any software that forces its own non-OIDC login is disqualified.**
+
+---
+
+## 2. Hardware & Application Landscape
+
+- **Host Hardware**: MSI PRO B760M-P, Intel i5-14400 (iGPU passed through via `pci_igpu_mapping` to `media-server`), 32 GB DDR4, 256 GB NVMe, 8 TB Seagate IronWolf SATA HDD (`pci_sata_mapping` to `nas`).
+- **Infrastructure VMs (non-Docker Alpine VMs, `docker: false`)**:
+  - `firewall-gw` (Tier 0), `firewall-mgmt` (Tier 1), `firewall-srv` (Tier 1), `jump` (Tier 2), `nas` (Tier 2).
+- **Active Docker Stacks** (`enabled=true` in [global-config.default.toml](config/global-config.default.toml)):
+  - `dns` (Tier 1): AdGuard Home, Unbound
+  - `reverse-proxy` (Tier 2): SWAG, Authelia, Homer, ddns-updater, `minica` (custom Go CA)
+  - `management` (Tier 2): Portainer CE, Homarr
+  - `vpn` (Tier 2): Tailscale *(WIP authkey)*
+  - `media-management` (Tier 3): Gluetun, qBittorrent, Prowlarr, FlareSolverr, Radarr, Radarr4k, Sonarr, Sonarr4k, Bazarr *(Maintainerr `.disabled`; SABnzbd/Tdarr/Unpackerr commented out)*
+  - `media-server` (Tier 3, `kernel: standard` for QSV): Jellyfin, Seerr (Jellyseerr), Yamtrack + Redis *(Plex `.disabled`)*
+  - `sandbox` (Tier 3): Traefik, Nginx, zone2
+- **Disabled / WIP Stacks** (`enabled=false` in [global-config.default.toml](config/global-config.default.toml)):
+  - `cloud` (Nextcloud, MariaDB, Redis), `home-automation` (Home Assistant), `immich` (Immich, ML, Redis, pgvecto-rs), `vault` (Vaultwarden), `vscode-server` (code-server), `notes` (placeholder), `whiteboard` (placeholder).
+
+---
+
+## 3. Repository Map & Lifecycle Order
+
+| Path | Purpose |
+|---|---|
+| `config/` | Master TOML schemas/templates (`global-config.{default,template}.toml`, `users-config.template.toml`) and generated SSH keys (`config/ssh/`). |
+| `src/` | Shared bash libraries: `environment/` (`generate_env.sh`, `generate_ssh_keys.sh`), `app-bootstrap/` (`parse_file.sh`, `parse_folder.sh`, `execute_sql.sh`, `trust_certificate.sh`), `utils/` (password/token/hash generators). |
+| `preseed/` | Unattended Debian netinst ISO builder (`download_debian_iso.sh`, `generate_preseed_cfg.sh`, `create_preseed_iso.sh`). |
+| `environment/` | Control-plane Debian Docker container (`docker/`), local dev Vagrant VM (`vagrant/`), and top-level orchestration wrappers (`_.initialise.sh`, `0..4*.sh`). |
+| `iac/` | Step-by-step IaC: `1.setup_proxmox.sh` (Ansible host setup) -> `2.create_proxmox_vm_template.sh` (Packer Alpine `virt` 9000 & `standard` 9001 templates) -> `3.manage_proxmox_vms.sh` (Terraform 4-tier VMs) -> `4.setup_vm_jump.sh` -> `5.setup_vm.sh` (app deploy). |
+| `apps/` | Per-VM stacks: `infra/` (`proxmox.yml`, `nftable.conf`, `init.sh`, `local.env*`), `config/` (`app-config.template.toml`, `.env*`, `networking.env*`), `src/docker-compose/` (`_base.yml` + service files), `apps/<svc>/_setup/` (SQL/bash/templates), and `compose.sh`. |
+
+---
+
+## 4. Operational Conventions & Guardrails
+
+- **Compose Execution (`apps/*/compose.sh`)**: Always merges `_base.yml` and all active `*.yml` files (plus `*.override` when `--proxmox` is passed), layering `.env.default` -> `.env.generated` -> `.env` and `networking.env*`.
+- **First-Boot Double Cycle (`iac/ansible/playbooks/vm/setup.playbook.yml`)**: On initial VM deployment (when `/root/.init` is absent), Ansible runs `compose.sh --proxmox up -d --wait`, pauses 60s, and runs `down`/`up` again so `post_start` DB/API/config seeds take effect cleanly.
+- **Line Endings**: All `.sh` scripts, templates, and Linux configs **must** use **LF** line endings (watch out for Windows CRLF conversions).
+- **Code Over Docs**: Several sub-READMEs (`preseed/README.md`, `iac/README.md`, `src/README.md`, `apps/{dns,management,media-server}/README.md`) have drifted from the actual implementation. Always verify against the scripts, playbooks, and compose files directly.
+- **Working Tree Caution**: Verify `git status` before making edits; do not overwrite unrelated uncommitted changes or commit credentials.
+
+---
+
+## 5. On-Demand Context & Plans
+
+Load these `.agents/` files only when your task touches those domains:
+
+- **Networking, Proxmox Bridges, VLANs, DNS, TLS, SSO**: [.agents/architecture-and-networking.md](.agents/architecture-and-networking.md)
+- **End-to-End IaC Pipeline (Preseed, Ansible, Packer, Terraform, Env/SSH Gen)**: [.agents/automation-and-iac.md](.agents/automation-and-iac.md)
+- **Per-App Docker Stacks & Database/API/Template Seeding**: [.agents/apps-and-seeding.md](.agents/apps-and-seeding.md)
+- **Known Bugs, Version Traps & Hardcoded Gotchas**: [.agents/known-issues-and-gotchas.md](.agents/known-issues-and-gotchas.md)
+
+Active implementation plans live under `.agents/plan/`:
+
+- **Homelab Master Plan (Phases 1–4 Roadmap)**: [.agents/plan/README.md](.agents/plan/README.md)
+- **Points of Attention & Open Decisions Tracker**: [.agents/plan/questions-and-decisions.md](.agents/plan/questions-and-decisions.md)
