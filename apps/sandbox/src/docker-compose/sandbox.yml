@@ -1,6 +1,6 @@
 services:
   sandbox1:
-    image: nginx:alpine
+    image: nginx:1.28-alpine
     container_name: sandbox1
     networks:
       sandbox:
@@ -17,7 +17,7 @@ services:
       - "traefik.http.routers.sandbox1-internal.service=sandbox1"
 
   sandbox2:
-    image: nginx:alpine
+    image: nginx:1.28-alpine
     container_name: sandbox2
     networks:
       sandbox:

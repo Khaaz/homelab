@@ -8,12 +8,16 @@ networks:
         - subnet: ${SHARING_DOCKER_SUBNET:?err}.0/24
           gateway: ${SHARING_DOCKER_SUBNET:?err}.1
 services:
-  # Placeholder base compose; Dozzle agent & Phase 5C services added in later phases
-  sharing-placeholder:
-    image: alpine:latest
-    container_name: shr-placeholder
-    restart: "no"
-    command: ["true"]
+  # Dozzle Agent - for remote log streaming & container actions
+  dozzle-agent:
+    image: amir20/dozzle:v11.6.3
+    container_name: shr-dozzle-agent
+    command: agent
+    restart: unless-stopped
     networks:
       sharing:
         ipv4_address: ${SHARING_DOCKER_SUBNET:?err}.9
+    ports:
+      - "${DOZZLE_AGENT_PORT:-7007}:7007"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

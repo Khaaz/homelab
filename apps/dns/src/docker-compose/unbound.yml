@@ -1,6 +1,6 @@
 services:
   unbound-pre-start:
-    image: alpine:3.22
+    image: alpine:3.25.0
     container_name: unbound-pre-start
     networks:
       dns:
@@ -8,9 +8,9 @@ services:
     command:
       - /bin/sh
       - -c
-      - /scripts/parse_file.sh /_setup/templates/unbound.conf /opt/unbound/etc/unbound/unbound.conf
+      - /scripts/parse_file.sh /_setup/templates/unbound.conf /usr/local/unbound/unbound.conf
     volumes:
-      - ${APPS_FOLDER:?err}/unbound:/opt/unbound/etc/unbound # config
+      - ${APPS_FOLDER:?err}/unbound:/usr/local/unbound # config
       - ${APPS_FOLDER:?err}/unbound/_setup:/_setup # setup
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
     environment:
@@ -39,7 +39,7 @@ services:
   
   # Unbound - DNS server for local resolution
   unbound:
-    image: mvance/unbound:1.22.0
+    image: madnuttah/unbound:1.26.3-0
     container_name: unbound
     restart: unless-stopped
     networks:
@@ -49,7 +49,7 @@ services:
       unbound-pre-start:
         condition: service_completed_successfully
     ports:
-      - ${PORT_DNS_UNBOUND:?err}:53/tcp
-      - ${PORT_DNS_UNBOUND:?err}:53/udp
+      - ${PORT_DNS_UNBOUND:?err}:5335/tcp
+      - ${PORT_DNS_UNBOUND:?err}:5335/udp
     volumes:
-      - ${APPS_FOLDER:?err}/unbound:/opt/unbound/etc/unbound # config
+      - ${APPS_FOLDER:?err}/unbound:/usr/local/unbound # config

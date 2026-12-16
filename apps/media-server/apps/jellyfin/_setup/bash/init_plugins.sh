@@ -11,7 +11,7 @@ JELLYFIN_PASSWORD="${JELLYFIN_ADMIN_PASSWORD:?err}"
 CLIENT="SetupWizard"
 DEVICE="DockerScript"
 DEVICE_ID="setup-wizard-script"
-VERSION="10.11.4"
+VERSION="12.4.0"
 AUTH_HEADER="MediaBrowser Client=\"$CLIENT\", Device=\"$DEVICE\", DeviceId=\"$DEVICE_ID\", Version=\"$VERSION\""
 
 # Plugins to install (Package Name)
@@ -34,7 +34,7 @@ REPOS=(
 	"InPlayerEpisodePreview|https://raw.githubusercontent.com/Namo2/InPlayerEpisodePreview/master/manifest.json"
 	"jellyfin-plugin-home-sections|https://www.iamparadox.dev/jellyfin/plugins/manifest.json"
 	"Skin manager|https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json"
-	"Jellyfin SSO|https://raw.githubusercontent.com/9p4/jellyfin-plugin-sso/manifest-release/manifest.json"
+	"Jellyfin SSO|https://raw.githubusercontent.com/Buco7854/jellyfin-plugin-sso/manifest-release/manifest.json"
 )
 
 # Wait for Jellyfin to be ready
@@ -53,7 +53,7 @@ wait_for_jellyfin
 echo "INFO: Authenticating as $JELLYFIN_USER..."
 AUTH_RESPONSE=$(curl -s -X POST "$JELLYFIN_URL/Users/AuthenticateByName" \
     -H "Content-Type: application/json" \
-    -H "X-Emby-Authorization: $AUTH_HEADER" \
+    -H "Authorization: $AUTH_HEADER" \
     -d "{
         \"Username\": \"$JELLYFIN_USER\",
         \"Pw\": \"$JELLYFIN_PASSWORD\"
@@ -82,7 +82,7 @@ done
 # Sets the entire list of repositories (replacing existing ones or updating them)
 # Endpoint: /Repositories -> https://api.jellyfin.org/#tag/Package/operation/SetRepositories
 REPO_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$JELLYFIN_URL/Repositories" \
-    -H "X-Emby-Token: $TOKEN" \
+    -H "Authorization: $AUTH_HEADER, Token=\"$TOKEN\"" \
     -H "Content-Type: application/json" \
     -d "$REPO_JSON")
 
@@ -108,7 +108,7 @@ echo "INFO: Installing plugins..."
 # Check installed plugins
 # Endpoint: /Plugins -> https://api.jellyfin.org/#tag/Plugins/operation/GetPlugins
 INSTALLED_PLUGINS_JSON=$(curl -s -X GET "$JELLYFIN_URL/Plugins" \
-    -H "X-Emby-Token: $TOKEN")
+    -H "Authorization: $AUTH_HEADER, Token=\"$TOKEN\"")
 
 INSTALLED_PLUGINS=$(echo "$INSTALLED_PLUGINS_JSON" | jq -r '.[].Name')
 
@@ -135,7 +135,7 @@ for plugin in "${PLUGINS[@]}"; do
     # Install package by name (server attempts to resolve latest)
     # Endpoint: /Packages/Installed/{Name} -> https://api.jellyfin.org/#tag/Package/operation/InstallPackage
     RESPONSE=$(curl -s -w "%{http_code}" -X POST "$JELLYFIN_URL/Packages/Installed/$ENCODED_PLUGIN" \
-        -H "X-Emby-Token: $TOKEN" \
+        -H "Authorization: $AUTH_HEADER, Token=\"$TOKEN\"" \
         -H "Content-Type: application/json")
 
     if [[ "$RESPONSE" == "204" || "$RESPONSE" == "200" ]]; then
@@ -151,7 +151,7 @@ echo "INFO: Plugin installation requests completed."
 # Endpoint: /System/Restart -> https://api.jellyfin.org/#tag/System/operation/RestartApplication
 echo "INFO: Restarting Jellyfin..."
 RESTART_RESPONSE=$(curl -s -w "%{http_code}" -X POST "$JELLYFIN_URL/System/Restart" \
-    -H "X-Emby-Token: $TOKEN" \
+    -H "Authorization: $AUTH_HEADER, Token=\"$TOKEN\"" \
     -H "Content-Type: application/json")
 
 if [[ "$RESTART_RESPONSE" == "204" || "$RESTART_RESPONSE" == "200" ]]; then

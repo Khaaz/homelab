@@ -2,7 +2,7 @@ services:
   # Qbittorrent - Torrent client
   # default user/password: admin/admin!
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.1.2
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent
     restart: unless-stopped
     network_mode: service:gluetun

@@ -135,6 +135,7 @@ access_control:
 ## Session Provider Configuration
 ##
 session:
+  secret: '${AUTHELIA_SESSION_SECRET}'
   cookies:
     # internal domain cookie
     - name: 'authelia_session'
@@ -153,11 +154,6 @@ session:
       inactivity: '5 minutes'
       expiration: '1 hour'
       remember_me: '1 month'
-
-  name: 'authelia_session'
-  inactivity: '5m'
-  expiration: '1h'
-  remember_me: '1M'
 
 ##
 ## Storage Provider Configuration
@@ -185,6 +181,14 @@ identity_providers:
         use: 'sig'
         key: {{ "${AUTHELIA_OIDC_JWKS_KEY}" | b64dec | mindent 10 "|" | msquote }}
 
+    claims_policies:
+      default_id_token:
+        id_token:
+          - 'email'
+          - 'name'
+          - 'groups'
+          - 'preferred_username'
+
     clients:
       - client_id: 'homarr'
         client_name: 'homarr'
@@ -197,26 +201,8 @@ identity_providers:
           - 'groups'
           - 'profile'
         authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
         userinfo_signed_response_alg: 'none'
-        consent_mode: implicit
-
-      - client_id: 'portainer'
-        client_name: 'portainer'
-        client_secret: '${PORTAINER_OIDC_CLIENT_SECRET}'
-        redirect_uris:
-          - 'https://portainer.${INTERNAL_DOMAIN}'
-        scopes:
-          - 'openid'
-          - 'email'
-          - 'groups'
-          - 'profile'
-        response_types:
-          - 'code'
-        grant_types:
-          - 'authorization_code'
-        authorization_policy: 'one_factor'
-        userinfo_signed_response_alg: 'none'
-        token_endpoint_auth_method: 'client_secret_post'
         consent_mode: implicit
       
       - client_id: 'jellyfin'
@@ -230,6 +216,7 @@ identity_providers:
           - 'groups'
           - 'profile'
         authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
         token_endpoint_auth_method: 'client_secret_post'
         consent_mode: implicit
 
@@ -244,6 +231,7 @@ identity_providers:
           - 'groups'
           - 'profile'
         authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
         token_endpoint_auth_method: 'client_secret_post'
         consent_mode: implicit
 
@@ -258,6 +246,7 @@ identity_providers:
           - 'groups'
           - 'profile'
         authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
         consent_mode: implicit
 
       - client_id: 'yamtrack-external'
@@ -271,4 +260,5 @@ identity_providers:
           - 'groups'
           - 'profile'
         authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
         consent_mode: implicit

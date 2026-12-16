@@ -3,7 +3,7 @@
   "vapidPrivate": "k4iuJufGiLGV8PYw_dNlm7hikUF7V3odv9sNLHI_jsA",
   "vapidPublic": "BBRinaqEKy2m65QEUl-iAJUvd2aNYYX5IhJLXXwcWjPuz7Vv7Ie16LDybZ74-B4-zqkBtH0P63u2pTOIGim70Xw",
   "main": {
-   "apiKey": "${API_KEY_OVERSEERR}",
+   "apiKey": "${API_KEY_SEERR}",
    "applicationTitle": "Seerr",
    "applicationUrl": "",
    "csrfProtection": false,
@@ -23,13 +23,13 @@
    "hideBlacklisted": true,
    "localLogin": true,
    "mediaServerLogin": true,
-   "newPlexLogin": true,
+   "newPlexLogin": false,
    "discoverRegion": "",
    "streamingRegion": "",
    "originalLanguage": "",
    "blacklistedTags": "",
    "blacklistedTagsLimit": 50,
-   "mediaServerType": 1,
+   "mediaServerType": 2,
    "partialRequestsEnabled": true,
    "enableSpecialEpisodes": false,
    "locale": "en",
@@ -38,7 +38,7 @@
   "plex": {
    "name": "media-server",
    "ip": "${DOCKER_SUBNET}.10",
-   "port": "${PORT_UI_PLEX}",
+   "port": 32400,
    "useSsl": false,
    "libraries": [
     {
@@ -63,23 +63,23 @@
    "machineId": "7bfda260416223f2fce42cb16b338b23372065ff"
   },
   "jellyfin": {
-   "name": "",
-   "ip": "",
-   "port": 8096,
+   "name": "${MEDIA_SERVER_NAME}",
+   "ip": "${DOCKER_SUBNET}.11",
+   "port": ${PORT_UI_JELLYFIN},
    "useSsl": false,
    "urlBase": "",
-   "externalHostname": "",
+   "externalHostname": "https://jellyfin.${INTERNAL_DOMAIN}",
    "jellyfinForgotPasswordUrl": "",
    "libraries": [],
    "serverId": "",
-   "apiKey": ""
+   "apiKey": "${API_KEY_JELLYFIN}"
   },
   "tautulli": {},
   "radarr": [
    {
     "name": "Radarr 4K",
     "hostname": "${MM_HOST_IP}",
-    "port": "${PORT_UI_RADARR4K}",
+    "port": ${PORT_UI_RADARR4K},
     "apiKey": "${API_KEY_RADARR4K}",
     "useSsl": false,
     "activeProfileId": 5,
@@ -99,7 +99,7 @@
    {
     "name": "Radarr",
     "hostname": "${MM_HOST_IP}",
-    "port": "${PORT_UI_RADARR}",
+    "port": ${PORT_UI_RADARR},
     "apiKey": "${API_KEY_RADARR}",
     "useSsl": false,
     "activeProfileId": 4,
@@ -121,7 +121,7 @@
    {
     "name": "Sonarr 4K",
     "hostname": "${MM_HOST_IP}",
-    "port": "${PORT_UI_SONARR4K}",
+    "port": ${PORT_UI_SONARR4K},
     "apiKey": "${API_KEY_SONARR4K}",
     "useSsl": false,
     "activeProfileId": 5,
@@ -149,7 +149,7 @@
    {
     "name": "Sonarr",
     "hostname": "${MM_HOST_IP}",
-    "port": "${PORT_UI_SONARR}",
+    "port": ${PORT_UI_SONARR},
     "apiKey": "${API_KEY_SONARR}",
     "useSsl": false,
     "activeProfileId": 4,
@@ -196,7 +196,7 @@
      "enabled": false,
      "types": 152,
      "options": {
-      "webhookUrl": "${WEBHOOK_OVERSERRR_DISCORD}",
+      "webhookUrl": "${WEBHOOK_SEERR_DISCORD}",
       "enableMentions": true
      }
     },

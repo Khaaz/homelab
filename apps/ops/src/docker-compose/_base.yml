@@ -8,12 +8,16 @@ networks:
         - subnet: ${OPS_DOCKER_SUBNET:?err}.0/24
           gateway: ${OPS_DOCKER_SUBNET:?err}.1
 services:
-  # Placeholder base compose; Dozzle agent & Phase 4C services added in later phases
-  ops-placeholder:
-    image: alpine:latest
-    container_name: ops-placeholder
-    restart: "no"
-    command: ["true"]
+  # Dozzle Agent - for remote log streaming & container actions
+  dozzle-agent:
+    image: amir20/dozzle:v11.6.3
+    container_name: ops-dozzle-agent
+    command: agent
+    restart: unless-stopped
     networks:
       ops:
         ipv4_address: ${OPS_DOCKER_SUBNET:?err}.9
+    ports:
+      - "${DOZZLE_AGENT_PORT:-7007}:7007"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

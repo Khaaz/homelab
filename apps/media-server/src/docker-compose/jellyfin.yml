@@ -1,6 +1,6 @@
 services:
   jellyfin-pre-start:
-    image: alpine:3.22
+    image: alpine:3.25.0
     container_name: jellyfin-pre-start
     networks:
       media-server:
@@ -29,7 +29,7 @@ services:
       
   # Jellyfin - Media Server
   jellyfin:
-    image: jellyfin/jellyfin:10.11
+    image: jellyfin/jellyfin:12.4
     container_name: jellyfin
     restart: unless-stopped
     networks:
@@ -70,3 +70,7 @@ services:
         user: root
         environment:
           - JELLYFIN_ADMIN_PASSWORD=${JELLYFIN_ADMIN_PASSWORD:?err}
+      - command: /scripts/execute_sql.sh /config/data/data/jellyfin.db
+        user: root
+        environment:
+          - API_KEY_JELLYFIN=${API_KEY_JELLYFIN:?err}

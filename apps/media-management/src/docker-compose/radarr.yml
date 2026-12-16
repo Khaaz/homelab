@@ -1,7 +1,7 @@
 services:
   # Radarr - Movie library
   radarr:
-    image: lscr.io/linuxserver/radarr:5.27.5
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr
     restart: unless-stopped
     networks:

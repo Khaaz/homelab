@@ -16,15 +16,6 @@ These behaviors are intentional or expected constraints under normal usage (not 
 
 ---
 
-## 2. Confirmed Bugs Scheduled for Fix (Remaining in Phase 1C)
+## 2. Confirmed Bugs Scheduled for Fix
 
-*(Phase 1A & 1B bugs in `environment/`, `src/`, `preseed/`, `iac/`, `apps/{vpn,media-server}/infra/` have been fixed.)*
-
-### App Stacks, Compose & Seeding (`apps/` — Phase 1C)
-1. **`apps/management/apps/homarr/_setup/sql/init.sql:18`**: Missing `DELETE FROM "user"` before `INSERT` (causes PK error on restart; replaced in Phase 1C Homarr v2).
-2. **`apps/media-management/apps/prowlarr/_setup/sql/init.sql:107`**: `Sonarr 4K` points to `.23` (Radarr 4K's IP) instead of `.25`.
-3. **`apps/media-management/apps/{radarr,radarr4k,sonarr,sonarr4k}/_setup/sql/init.sql`**: Positional `INSERT INTO QualityProfiles/CustomFormats/QualityDefinitions VALUES(...)` without column lists; `radarr/init.sql` deletes/inserts `QualityDefinitions` twice.
-4. **`apps/media-server/apps/seerr/_setup/templates/settings.json`**: Uses `${API_KEY_OVERSEERR}` / `${WEBHOOK_OVERSERRR_DISCORD}` instead of `API_KEY_SEERR` / `WEBHOOK_SEERR_DISCORD`; ports are quoted strings; configures Plex (`mediaServerType: 1`) instead of Jellyfin.
-5. **`apps/media-server/apps/jellyfin/_setup/templates/plugins/open-subtitles.xml`**: Invalid XML `<Username ${...}/>` and `<Password ${...}/>`.
-6. **`apps/dns/apps/adguard/_setup/templates/conf.yml:113-116`**: Filter `id: 3` named `OISD Full` points to `adaway.org/hosts.txt`.
-7. **`apps/reverse-proxy/apps/homer/_setup/templates/config.yml:209`**: Uses `${EXTERNAL_DOMAIN}` which is not passed by `homer.yml`.
+*All confirmed bugs from Phases 1A, 1B, and 1C (across `environment/`, `src/`, `preseed/`, `iac/`, and `apps/`) have been resolved. Live runtime verification & smoke tests are scheduled for Phase 1D.*

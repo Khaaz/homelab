@@ -63,4 +63,5 @@ source_app_ip() {
 }
 
 echo "Sourcing environment variables:"
+source_app_ip media-management vmbr3
 source_app_ip media-server vmbr3

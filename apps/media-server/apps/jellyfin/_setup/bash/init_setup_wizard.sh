@@ -11,7 +11,7 @@ JELLYFIN_PASSWORD="${JELLYFIN_ADMIN_PASSWORD:?err}"
 CLIENT="SetupWizard"
 DEVICE="DockerScript"
 DEVICE_ID="setup-wizard-script"
-VERSION="10.11.4"
+VERSION="12.4.0"
 AUTH_HEADER="MediaBrowser Client=\"$CLIENT\", Device=\"$DEVICE\", DeviceId=\"$DEVICE_ID\", Version=\"$VERSION\""
 
 # Wait for Jellyfin to be ready
@@ -41,7 +41,7 @@ echo "INFO: Startup wizard is active. Proceeding with setup..."
 # Endpoint: /Startup/User -> https://api.jellyfin.org/#tag/Startup/operation/GetFirstUser
 echo "INFO: Fetching startup user info..."
 HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X GET "$JELLYFIN_URL/Startup/User" \
-    -H "X-Emby-Authorization: $AUTH_HEADER")
+    -H "Authorization: $AUTH_HEADER")
 
 if [[ "$HTTP_STATUS" == "200" ]]; then
     echo "LOG: Successfully fetched startup user info."
@@ -54,7 +54,7 @@ fi
 echo "INFO: Creating admin user '$JELLYFIN_USER'..."
 HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$JELLYFIN_URL/Startup/User" \
     -H "Content-Type: application/json" \
-    -H "X-Emby-Authorization: $AUTH_HEADER" \
+    -H "Authorization: $AUTH_HEADER" \
     -d "{ \"Name\": \"$JELLYFIN_USER\", \"Password\": \"$JELLYFIN_PASSWORD\" }")
 
 if [[ "$HTTP_STATUS" == "204" ]]; then
@@ -69,7 +69,7 @@ fi
 echo "INFO: Completing the startup wizard..."
 HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$JELLYFIN_URL/Startup/Complete" \
     -H "Content-Type: application/json" \
-    -H "X-Emby-Authorization: $AUTH_HEADER" \
+    -H "Authorization: $AUTH_HEADER" \
     -d '[]')
 
 if [[ "$HTTP_STATUS" == "200" || "$HTTP_STATUS" == "204" ]]; then

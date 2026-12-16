@@ -66,6 +66,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 - **First-Boot Double Cycle (`iac/ansible/playbooks/vm/setup.playbook.yml`)**: On initial VM deployment (when `/root/.init` is absent), Ansible runs `compose.sh --proxmox up -d --wait`, pauses 60s, and runs `down`/`up` again so `post_start` DB/API/config seeds take effect cleanly.
 - **Line Endings**: All `.sh` scripts, templates, and Linux configs **must** use **LF** line endings (watch out for Windows CRLF conversions).
 - **Code Over Docs**: Several sub-READMEs (`preseed/README.md`, `iac/README.md`, `src/README.md`, `apps/{dns,management,media-server}/README.md`) have drifted from the actual implementation. Always verify against the scripts, playbooks, and compose files directly.
+- **Documentation Style (Mandatory)**: Keep all documentation (`README.md`, `docs/*.md`, sub-READMEs) professional, concise, clear, and strictly factual. Avoid AI filler, conversational framing, hype adjectives, and marketing catchphrases.
 - **Working Tree Caution**: Verify `git status` before making edits; do not overwrite unrelated uncommitted changes or commit credentials.
 
 ---

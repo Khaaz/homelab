@@ -87,10 +87,6 @@
 [management] # apps/management
 	enabled=true
 
-	## Portainer
-	# Authelia OIDC client secret
-	PORTAINER_OIDC_CLIENT_SECRET="generate_token(64)"
-	
 	## Homarr
 	HOMARR_SECRET_ENCRYPTION_KEY="generate_hex(64)" # need to be exactly 64 characters and hex format
 	# Authelia OIDC client secret
@@ -143,6 +139,8 @@
 	# PLEX_EMAIL=""
 
 	## Jellyfin
+	# Static API key for internal automation (Seerr, Maintainerr)
+	API_KEY_JELLYFIN="generate_hex(32)"
 	# Authelia OIDC client secret
 	JELLYFIN_OIDC_CLIENT_SECRET="generate_token(64)"
 	JELLYFIN_EXTERNAL_OIDC_CLIENT_SECRET="generate_token(64)"
@@ -186,6 +184,8 @@
 	# Generator:  https://it-tools.tech/token-generator
 	# The secret key used to sign and verify the JWT.
 	AUTHELIA_JWT_SECRET="generate_token(64)"
+	# The secret used to sign session cookies.
+	AUTHELIA_SESSION_SECRET="generate_token(64)"
 	# The encryption key that is used to encrypt sensitive information in the database. 
 	AUTHELIA_ENCRYPTION_KEY="generate_token(32)" # Min length: 20
 	# OIDC secret

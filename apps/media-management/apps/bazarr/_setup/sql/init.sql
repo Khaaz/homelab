@@ -18,7 +18,7 @@ VALUES (
     1,
     NULL,
     0,
-    '[{"id": 1, "language": "en", "audio_exclude": "False", "hi": "False", "forced": "False"}, {"id": 2, "language": "fr", "audio_exclude": "True", "hi": "False", "forced": "False"}]',
+    '[{"id": 1, "language": "en", "audio_exclude": "False", "hi": "False", "forced": "False"}, {"id": 2, "language": "fr", "audio_exclude": "False", "hi": "False", "forced": "False"}]',
     'Main',
     '[]',
     '[]',

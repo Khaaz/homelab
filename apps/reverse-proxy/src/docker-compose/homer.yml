@@ -3,7 +3,7 @@ services:
   # generic service name for internal.conf to work out of the box
   # generic port 8080 for internal.conf to work out of the box
   dashboard:
-    image: b4bz/homer:v25.10.1
+    image: b4bz/homer:v26.12.1
     container_name: homer
     restart: unless-stopped
     networks:
@@ -25,3 +25,4 @@ services:
           - PUID=${PUID:?err}
           - PGID=${PGID:?err}
           - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+          - EXTERNAL_DOMAIN=${EXTERNAL_DOMAIN:?err}

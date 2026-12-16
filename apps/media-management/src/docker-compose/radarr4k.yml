@@ -1,7 +1,7 @@
 services:
   # Radarr - Movie library (4k)
   radarr4k:
-    image: lscr.io/linuxserver/radarr:5.27.5
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr4k
     restart: unless-stopped
     networks:

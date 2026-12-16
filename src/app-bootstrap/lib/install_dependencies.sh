@@ -29,16 +29,28 @@ install_dependencies() {
 
 	# Check if each dependency is installed
 	for dep in $dependencies; do
-		if ! is_command_installed "$dep"; then
+		local bin_name="$dep"
+		local pkg_name="$dep"
 
-		if [ "$dep" = "sqlite" ]; then
-			# Mark the appropriate package name for installation
-			if [ "$OS" = "debian" ] || [ "$OS" = "ubuntu" ]; then
-			dep="sqlite3"
-			fi
-		fi
+		case "$dep" in
+			sqlite|sqlite3)
+				bin_name="sqlite3"
+				if [ "$OS" = "debian" ] || [ "$OS" = "ubuntu" ]; then
+					pkg_name="sqlite3"
+				else
+					pkg_name="sqlite"
+				fi
+				;;
+			gettext)
+				bin_name="envsubst"
+				;;
+			ca-certificates)
+				bin_name="update-ca-certificates"
+				;;
+		esac
 
-		missing_dependencies="$missing_dependencies $dep"
+		if ! is_command_installed "$bin_name"; then
+			missing_dependencies="$missing_dependencies $pkg_name"
 		fi
 	done
 

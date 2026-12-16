@@ -53,6 +53,10 @@ source_ips() {
 	. "$SCRIPT_DIR/src/source_apps_ip.sh"
 }
 
+source_dozzle_agents() {
+	. "$SCRIPT_DIR/src/source_dozzle_agents.sh"
+}
+
 # compose envs
 DEFAULT_ENV_FILE="$SCRIPT_DIR/config/.env.default"
 GENERATED_ENV_FILE="$SCRIPT_DIR/config/.env.generated"
@@ -83,6 +87,9 @@ if [ "$LOCAL_FLAG" = "true" ]; then
 fi
 echo "Sourcing IPs"
 source_ips $LOCAL_ARG
+
+echo "Sourcing Dozzle remote agents"
+source_dozzle_agents
 
 # If present, includes proxmox.env or local.env depending on the environment
 PROXMOX_ENV_ARG=""

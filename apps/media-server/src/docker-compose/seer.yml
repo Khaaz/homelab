@@ -1,8 +1,9 @@
 services:
-  # Overseer - Media Management
+  # Seerr - Media Requests
   seerr:
-    image: ghcr.io/fallenbagel/jellyseerr:latest
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     container_name: seerr
+    init: true
     restart: unless-stopped
     networks:
       media-server:
@@ -24,8 +25,6 @@ services:
       - LOG_LEVEL=debug
       - UMASK=${UMASK:?err}
       - TZ=${TIMEZONE:?err}
-      - DOCKER_MODS=ghcr.io/themepark-dev/theme.park:readarr
-      - TP_THEME=${TP_THEME:?err}
     post_start:
       - command: /scripts/parse_file.sh /_setup/templates/settings.json /app/config/settings.json
         user: root
@@ -35,7 +34,10 @@ services:
           - API_KEY_SEERR=${API_KEY_SEERR:?err}
           - DOCKER_SUBNET=${MEDIA_SERVER_DOCKER_SUBNET:?err}
           - MM_HOST_IP=${MEDIA_MANAGEMENT_IP:?err}
-          - PORT_UI_PLEX=${PORT_UI_PLEX:?err}
+          - MEDIA_SERVER_NAME=${MEDIA_SERVER_NAME:?err}
+          - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+          - PORT_UI_JELLYFIN=${PORT_UI_JELLYFIN:?err}
+          - API_KEY_JELLYFIN=${API_KEY_JELLYFIN:?err}
           - PORT_UI_RADARR4K=${PORT_UI_RADARR4K:?err}
           - API_KEY_RADARR4K=${API_KEY_RADARR4K:?err}
           - PORT_UI_RADARR=${PORT_UI_RADARR:?err}
@@ -44,4 +46,4 @@ services:
           - API_KEY_SONARR=${API_KEY_SONARR:?err}
           - PORT_UI_SONARR4K=${PORT_UI_SONARR4K:?err}
           - API_KEY_SONARR4K=${API_KEY_SONARR4K:?err}
-          - WEBHOOK_SERRR_DISCORD=${WEBHOOK_SERRR_DISCORD} # optional
+          - WEBHOOK_SEERR_DISCORD=${WEBHOOK_SEERR_DISCORD:-} # optional

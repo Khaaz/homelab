@@ -4,6 +4,14 @@
 
 ---
 
+## 0. Pre-Rollout Code & Diff Review Checkpoint (Next Session First Step)
+
+Before running any clean-room build or live rollout:
+1. Review `git status` and `git diff` across all **Phase 0, 1A, 1B, and 1C** changes (`environment/`, `src/`, `preseed/`, `iac/`, `config/`, `apps/`).
+2. Double-check any final tweaks, pin adjustments, or naming/firewall details and commit the Phase 0–1C changes cleanly before proceeding to Section 1 below.
+
+---
+
 ## 1. Clean-Room End-to-End Verification (Dev / Sandbox First)
 
 Execute in order using `--dev` (`environment/local_vm.sh` + local dev keys) or an isolated test target:

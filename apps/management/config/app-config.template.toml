@@ -1,10 +1,19 @@
 ### [!] GLOBAL
 INTERNAL_DOMAIN="${INTERNAL_DOMAIN}"
 
-### [!] PORTAINER
-PORTAINER_ADMIN_PASSWORD_ENCRYPTED='password_bcrypt(${users.ADMIN_PASSWORD})'
-PORTAINER_ADMIN_PASSWORD='${users.ADMIN_PASSWORD}'
-PORTAINER_OIDC_CLIENT_SECRET="${PORTAINER_OIDC_CLIENT_SECRET}"
+### [!] DOZZLE
+ENABLED_CLOUD="${cloud.enabled}"
+ENABLED_DNS="${dns.enabled}"
+ENABLED_HARNESS="${harness.enabled}"
+ENABLED_HOME_AUTOMATION="${home-automation.enabled}"
+ENABLED_MEDIA_MANAGEMENT="${media-management.enabled}"
+ENABLED_MEDIA_SERVER="${media-server.enabled}"
+ENABLED_OPS="${ops.enabled}"
+ENABLED_PERSONAL="${personal.enabled}"
+ENABLED_REVERSE_PROXY="${reverse-proxy.enabled}"
+ENABLED_SANDBOX="${sandbox.enabled}"
+ENABLED_SHARING="${sharing.enabled}"
+ENABLED_VPN="${vpn.enabled}"
 
 ### [!] HOMARR
 HOMARR_SECRET_ENCRYPTION_KEY="${HOMARR_SECRET_ENCRYPTION_KEY}"

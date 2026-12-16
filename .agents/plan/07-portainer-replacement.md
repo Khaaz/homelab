@@ -1,5 +1,7 @@
 # Phase 1C (Addendum): Replace Portainer with Dozzle (`amir20/dozzle`) + MCP
 
+> **Status**: **Done (Executed in Phase 1C — `amir20/dozzle:v11.6.3`)**
+
 **Goal**: Ditch `portainer-ce` and `portainer/agent` across all VMs in favor of a minimal, stateless, zero-brittle-seeding alternative that provides **agent-per-VM container log reading** and **start / stop / restart** controls from `management`.
 
 ---

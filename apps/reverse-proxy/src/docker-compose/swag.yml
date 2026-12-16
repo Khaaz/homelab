@@ -1,7 +1,7 @@
 services:
   # SWAG - Reverse proxy with Certbot, for Let's Encrypt / ZeroSSL
   swag:
-    image: lscr.io/linuxserver/swag:5.1.0
+    image: lscr.io/linuxserver/swag:5.11.0
     container_name: swag
     restart: unless-stopped
     networks:
@@ -58,7 +58,7 @@ services:
           # - IM
           - PORT_UI_IMMICH=${PORT_UI_IMMICH:?err}
           # MGMT
-          - PORT_UI_PORTAINER=${PORT_UI_PORTAINER:?err}
+          - PORT_UI_DOZZLE=${PORT_UI_DOZZLE:?err}
           - PORT_UI_HOMARR=${PORT_UI_HOMARR:?err}
           # - MM
           - PORT_UI_PROWLARR=${PORT_UI_PROWLARR:?err}

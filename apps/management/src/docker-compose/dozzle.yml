@@ -1,0 +1,23 @@
+services:
+  # Dozzle - Lightweight Docker log viewer & container manager
+  dozzle:
+    image: amir20/dozzle:v11.6.3
+    container_name: dozzle
+    restart: unless-stopped
+    networks:
+      management:
+        ipv4_address: ${MANAGEMENT_DOCKER_SUBNET:?err}.12
+    ports:
+      - ${PORT_UI_DOZZLE:?err}:8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - DOZZLE_ENABLE_ACTIONS=true
+      - DOZZLE_ENABLE_SHELL=true
+      - DOZZLE_ENABLE_MCP=true
+      - DOZZLE_AUTH_PROVIDER=forward-proxy
+      - DOZZLE_AUTH_HEADER_USER=Remote-User
+      - DOZZLE_AUTH_HEADER_EMAIL=Remote-Email
+      - DOZZLE_AUTH_HEADER_NAME=Remote-Name
+      - DOZZLE_REMOTE_AGENT=${DOZZLE_REMOTE_AGENT:-}

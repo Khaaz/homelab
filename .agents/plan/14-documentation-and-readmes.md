@@ -8,7 +8,7 @@
 
 | File | Known Drift / Updates Required |
 |---|---|
-| `README.md` (root) | Replace legacy Plex/Portainer/Overserr references and old TODOs with the real Proxmox 9 + Debian 13.8 + Jellyfin 12.4 + Dozzle + `apps/cloud` + Phase 3–6 architecture using your target layout. |
+| `README.md` (root) | Replace legacy Plex/Portainer/Overserr references and old TODOs with the real Proxmox 9 + Debian 13.8 + Jellyfin 12.4 + Dozzle + `apps/cloud` + Phase 3–6 architecture using your target layout, and link the `docs/` architecture docs ([network-and-ports.md](../../docs/network-and-ports.md), [authentication-and-sso.md](../../docs/authentication-and-sso.md), [persistence-and-backups.md](../../docs/persistence-and-backups.md), [bootstrap-and-recovery.md](../../docs/bootstrap-and-recovery.md), [dns-and-tls.md](../../docs/dns-and-tls.md)). |
 | `preseed/README.md` | Align with Debian `13.8.0 (trixie)`, updated preseed template, and control-container workflow. |
 | `iac/README.md` | Align with Proxmox VE 9 playbooks, Packer Alpine `3.25.0` templates (`9000` / `9001`), Terraform explicit `vm_id`, and `4-3.setup_vms.sh` flow. |
 | `src/README.md` | Align with actual `src/app-bootstrap/` (`backup_restore.sh`, `execute_sql.sh`, `parse_file.sh`, `trust_certificate.sh`), `src/environment/`, and `src/utils/` helpers. |
@@ -25,3 +25,4 @@
 1. Wait for your preferred **README layout/template** ([questions-and-decisions.md](questions-and-decisions.md) `Q1`) before generating the rewritten docs.
 2. Verify every documented command, file path, script flag, and port matches the live Phase 1 codebase (`Code Over Docs` check).
 3. Ensure all updated Markdown files keep LF line endings and valid relative links.
+4. **Documentation Style**: Maintain a professional, concise, factual tone across all docs (`README.md`, `docs/*.md`, sub-READMEs); avoid conversational filler, hype adjectives, and marketing catchphrases.

@@ -1,7 +1,7 @@
 services:
   # DDNS-Updater - Pre-start
   ddns-updater-pre-start:
-    image: alpine:3.20
+    image: alpine:3.25.0
     container_name: ddns-updater-pre-start
     networks:
       reverse-proxy:
@@ -24,7 +24,7 @@ services:
 
   # DDNS-Updater - Dynamically update registrar (CF / google etc) with the host ip address to correctly map domain -> ip
   ddns-updater:
-    image: qmcgaw/ddns-updater:2
+    image: qmcgaw/ddns-updater:v2.10.0
     container_name: ddns-updater
     restart: unless-stopped
     networks:

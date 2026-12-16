@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <Username ${JELLYFIN_OPENSUBTITLES_USERNAME}/>
-  <Password ${JELLYFIN_OPENSUBTITLES_PASSWORD}/>
+  <Username>${JELLYFIN_OPENSUBTITLES_USERNAME}</Username>
+  <Password>${JELLYFIN_OPENSUBTITLES_PASSWORD}</Password>
   <CredentialsInvalid>false</CredentialsInvalid>
 </PluginConfiguration>

@@ -1,6 +1,6 @@
 # Homelab Master Plan
 
-> **Status**: **In Progress** — **Phase 0, 1A & 1B complete**; **Phase 1C (Docker Apps, Seeding & Dozzle Replacement)** is next.
+> **Status**: **In Progress** — **Phase 0, 1A, 1B & 1C complete**; **next session starts with a full code/diff review of Phases 0–1C**, then proceeds to **Phase 1D (`04-verification-and-rollout.md`)**.
 > **Context**: Load [AGENTS.md](../../AGENTS.md) and `.agents/*.md` before executing any phase.
 > **Open Questions & Decisions**: Resolve remaining open choices (`Q1` in Phase 2; `Q7`–`Q16` in Phase 5) in [questions-and-decisions.md](questions-and-decisions.md) as we reach each phase.
 
@@ -32,11 +32,12 @@ Every sub-plan and software choice follows three strict rules:
 | **Phase 0 (Preliminary)** | **Done** | [00-preliminary-folder-cleanup.md](00-preliminary-folder-cleanup.md) | Reorganize `apps/` folders upfront: drop `vault` & `vscode-server`, merge `immich` -> `cloud`, consolidate `notes` + `whiteboard` -> `personal`, scaffold `ops`/`harness`/`sharing`, add pre-folders & group READMEs. |
 | **Phase 1A** | **Done** *(runtime tested in 1B/1D)* | [01-tooling-and-iac-deps.md](01-tooling-and-iac-deps.md) | Control container (`debian:13.8-slim`, fix `requirements.txt` & `pipx`), Ansible/Packer/Terraform (`bpg/proxmox 0.125.2`), Go `minica`, Alpine `3.25.0`, explicit `vm_id`, `redeploy_app.sh` on `jump`, zone-isolated `/data/{apps,backups}/{extern,intern}` + scoped `/media`/`/cloud`, and confirmed bug fixes from [known-issues-and-gotchas.md](../known-issues-and-gotchas.md). |
 | **Phase 1B** | **Done** *(bare-metal reinstall in 1D)* | [02-debian-proxmox-upgrade.md](02-debian-proxmox-upgrade.md) | **Full bare-metal reinstall** setup with Debian `13.8.0 (trixie)` Preseed + Proxmox VE `9` playbooks. |
-| **Phase 1C** | **Next** | [03-docker-apps-and-seeding.md](03-docker-apps-and-seeding.md) + [07-portainer-replacement.md](07-portainer-replacement.md) | Bump all active Docker stacks to Dec 2026 releases (`Authelia 4.39.28`, `Homarr v2.16.0`, `Jellyfin 12.4` + `Buco7854` SSO, `Seerr v3.5.2`, `madnuttah/unbound`, `Maintainerr 3.x`, `AdGuard v1.0.2`, `Yamtrack 0.26.3`, Arr SQLite seeds), replace Portainer directly with **Dozzle (+ MCP)**, and add opt-in `backup_restore.sh`. |
-| **Phase 1D** | Pending | [04-verification-and-rollout.md](04-verification-and-rollout.md) | Clean-room scratch build, end-to-end IaC verification, idempotent DB/API seeding checks, and OIDC login tests. |
+| **Phase 1C** | **Done** *(smoke-tested in 1D)* | [03-docker-apps-and-seeding.md](03-docker-apps-and-seeding.md) + [07-portainer-replacement.md](07-portainer-replacement.md) | Bump all active Docker stacks to Dec 2026 releases (`Authelia 4.39.28`, `Homarr v2.16.0`, `Jellyfin 12.4` + `Buco7854` SSO, `Seerr v3.5.2`, `madnuttah/unbound:1.26.3-0`, `Maintainerr 3.34.0`, `AdGuard v1.0.2`, `Yamtrack 0.26.3`, Arr SQLite seeds), replace Portainer directly with **Dozzle `v11.6.3` (+ MCP)**, and add opt-in `backup_restore.sh`. |
+| **Phase 1D** | **Next** | [04-verification-and-rollout.md](04-verification-and-rollout.md) | Clean-room scratch build, end-to-end IaC verification, idempotent DB/API seeding checks, and OIDC login tests. |
 | **Phase 2** | Pending (`Q1`) | [14-documentation-and-readmes.md](14-documentation-and-readmes.md) | Rewrite root `README.md` and all drifted sub-READMEs (`preseed/`, `iac/`, `src/`, `apps/*/README.md`) to match the real upgraded setup using your template file (`Q1`). |
 | **Phase 3A** | Pending | [05-media-moonfin-and-seerr.md](05-media-moonfin-and-seerr.md) | Auto-seed **Moonfin** Jellyfin plugin, SWAG `/Moonfin/` + Seerr integration, **Seerr OIDC** (Milestone 9), and Smart TV install guide (`apps/media-server/README.md`). |
 | **Phase 3B** | Pending | [06-arr-trackers-and-cross-seed.md](06-arr-trackers-and-cross-seed.md) | Clean up trackers, manage working public + key-gated private French trackers (**`C411`**, **`V3X`**) from one unified `trackers` config synced via Prowlarr `/api/v1/indexer` on every redeploy, and deploy private-only **`cross-seed` v6** with hardlinks. |
+| **Phase 3C** | Pending | [17-adguard-adblocking-tuning.md](17-adguard-adblocking-tuning.md) | Upgrade AdGuard Home filter lists (`HaGeZi Multi PRO`, `TIF`, `OISD`, French/telemetry), auto-refresh (`12h`), DoH/Private Relay bypass blocking, declarative custom `user_rules`, and `cache_optimistic`. |
 | **Phase 4A** | Pending | [08-vpn-tailscale.md](08-vpn-tailscale.md) | Enable **Tailscale** (`apps/vpn`) Subnet Router + Split DNS preserving the **exact local-LAN entry flow & firewall rules** (`jump` SSH, AdGuard -> SWAG + Authelia). |
 | **Phase 4B** | Pending | [10-harness-agent-vm.md](10-harness-agent-vm.md) | Enable **`apps/harness`** (`4c / 8GB / 40GB`, `JAIL` VLAN `33`) as the isolated **Agent Gateway** exposing **Dozzle MCP `/api/mcp`** + `homelab-debug` over **Tailscale + SSH forced-command (`agent-ro`)**; Stage 2 autonomous agent (`OpenCode`) deferred to Phase 6. |
 | **Phase 4C** | Pending | [15-ops-redeploy-and-registry.md](15-ops-redeploy-and-registry.md) | Enable **`apps/ops`** (Tier 2 sub-management): **`zot`** Private Docker Registry (external `registry.<EXTERNAL_DOMAIN>` + internal, Tier A no backups) + **SWAG HMAC-SHA256 webhook** triggering targeted `redeploy-allowlisted.sh` image re-fetch & redeploy (keeping `jump` human-admin-only). |
@@ -60,11 +61,11 @@ Every sub-plan and software choice follows three strict rules:
 | **Jellyfin & SSO** | Migrate to **Jellyfin `12.4`** and switch SSO plugin to **`Buco7854/jellyfin-plugin-sso`** (`5.x`, same GUID). |
 | **Plex** | Keep `plex.yml.disabled` and Plex `_setup/` **untouched / frozen** for legacy reference only. |
 | **Unbound** | Switch from `mvance/unbound` to **`madnuttah/unbound-docker`** (`chroot: ""` + `/usr/local/unbound/unbound.conf`). |
-| **Maintainerr** | Upgrade cleanly to **`ghcr.io/maintainerr/maintainerr:3.x`** (native Jellyfin support, no built-in auth -> ForwardAuth). |
+| **Maintainerr** | Upgrade to **`ghcr.io/maintainerr/maintainerr:3.34.0`** (enabled in Phase 1C, `API_KEY_JELLYFIN` + `firewall-srv` wired), configured in **Dry-Run / Collection-Only mode** (`DO_NOTHING` review rules + manual "Leaving Soon" collection for explicit cleanup in Phase 3B). |
 | **Portainer -> Dozzle** | Replace Portainer directly in Phase 1 with **Dozzle + `dozzle agent`** (`DOZZLE_ENABLE_ACTIONS=true`, `DOZZLE_ENABLE_MCP=true`). |
 | **Safe-HDD & Opt-In Backups** | Shared `backup_restore.sh` disabled by default (`BACKUP_ENABLED=false`) + zone-isolated `/data/{apps,backups}/{extern,intern}` (and `/media`, `/cloud` scoped strictly to owning VMs; `/share` = LAN NAS) — None: Arr; Weekly: Jellyfin/Seerr; Daily: Yamtrack/Nextcloud/Immich/HA. |
 | **Authentication & Config-as-Code** | Strict Authelia single-gate (**native OIDC** or **auth-disabled / ForwardAuth** only) + **100% Config-as-Code** (zero manual UI clicks). Root guide uses **`AGENTS.md`**. |
-| **Arr Dynamic Trackers** | Single unified `trackers` config file in `apps/media-management/apps/prowlarr/_setup/` synced idempotently via Prowlarr **`/api/v1/indexer`** on every redeploy (`C411`, `V3X`, plus working public trackers; key-gated via `global-config.toml`). |
+| **Arr Dynamic Trackers** | Generic **`trackers.json` catalog** in Prowlarr + `PROWLARR_TRACKERS` enable array + env secrets in `global-config.toml`, reconciled idempotently via **`/api/v1/indexer`** on every redeploy (`C411`, `V3X`, plus working public trackers). |
 | **`apps/harness` Transport & Runtime** | Local IDE connects over **Tailscale + SSH forced-command (`agent-ro`)** to Dozzle MCP + `homelab-debug`; Stage 2 autonomous runtime tentatively **`OpenCode`**, deferred to Phase 6. |
 | **`apps/ops` Registry & Webhook** | **`zot`** (`ghcr.io/project-zot/zot`) exposed internally + externally (`registry.<EXTERNAL_DOMAIN>`), **Tier A ephemeral (no image backups)**; automated redeploys triggered via **signed SWAG HMAC-SHA256 webhook** (`hooks.<EXTERNAL_DOMAIN>/redeploy/<app>`) targeting `zot` / configured registry. |
 | **`apps/cloud` Immich Scope** | Deploy Immich **without** `immich-machine-learning` for now (`immich-server` + `postgres:16-vectorchord` + `valkey` only) to keep `apps/cloud` lightweight. |
@@ -74,7 +75,7 @@ Every sub-plan and software choice follows three strict rules:
 
 ## 3. Execution Order Summary
 
-`Phase 0 (Cleanup) -> Phase 1 (Deps + Debian 13/PVE 9 + Dozzle) -> Phase 2 (Docs/READMEs) -> Phase 3 (Media + Arr) -> Phase 4 (vpn -> harness -> ops -> home-automation -> cloud -> sandbox) -> Phase 5 (obs/watchers -> personal -> sharing) -> Phase 6 (TrueNAS & Future)`
+`Phase 0 (Cleanup) -> Phase 1 (Deps + Debian 13/PVE 9 + Dozzle) -> Review + Phase 1D -> Phase 2 (Docs/READMEs) -> Phase 3 (Media + Arr + AdGuard Tuning) -> Phase 4 (vpn -> harness -> ops -> home-automation -> cloud -> sandbox) -> Phase 5 (obs/watchers -> personal -> sharing) -> Phase 6 (TrueNAS & Future)`
 
 ---
 
@@ -83,7 +84,7 @@ Every sub-plan and software choice follows three strict rules:
 | VM Folder | Tier / Zone | Services Inside | Status |
 |---|---|---|---|
 | `firewall-gw`, `firewall-mgmt`, `firewall-srv` | Tier 0–1 / Core | Alpine `nftables` firewalls | Active (Phase 1 upgrade) |
-| `dns` | Tier 1 / Core | AdGuard Home `v1.0.2`, `madnuttah/unbound` | Active (Phase 1 upgrade) |
+| `dns` | Tier 1 / Core | AdGuard Home `v1.0.2`, `madnuttah/unbound` | Active (Phase 1 upgrade + 3C ad-blocking tuning) |
 | `jump` | Tier 2 / `MGMT` | Human-only SSH bastion (`redeploy_app.sh`) | Active (Phase 1) |
 | `nas` | Tier 2 / `INTERN` (32) | Single-HDD Alpine NFSv4/Samba (`-> Phase 6 TrueNAS`) | Active (Phase 1A `{apps,backups}/{extern,intern}`, scoped `/media`/`/cloud`, LAN `/share` + Phase 1B/1D) |
 | `reverse-proxy` | Tier 2 / Trunk | SWAG `5.11.0`, Authelia `4.39.28`, `minica`, Homer, `ddns-updater` | Active (Phase 1 upgrade) |

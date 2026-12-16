@@ -104,7 +104,7 @@ VALUES
 }', 'RadarrSettings', 2, '[]'),
 (4,'Sonarr 4K','Sonarr','{
   "prowlarrUrl": "http://${DOCKER_SUBNET}.15:${PORT_UI_PROWLARR}",
-  "baseUrl": "http://${DOCKER_SUBNET}.23:${PORT_UI_SONARR4K}",
+  "baseUrl": "http://${DOCKER_SUBNET}.25:${PORT_UI_SONARR4K}",
   "apiKey": "${API_KEY_SONARR4K}",
   "syncCategories": [
     5000,

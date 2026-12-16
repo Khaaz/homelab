@@ -2,7 +2,7 @@ services:
   # Yamtrack - Media tracker / watchlist
   yamtrack:
     container_name: yamtrack
-    image: ghcr.io/fuzzygrim/yamtrack:0.24
+    image: ghcr.io/fuzzygrim/yamtrack:0.26.3
     restart: unless-stopped
     networks:
       media-server:
@@ -62,7 +62,7 @@ services:
   # Yamtrack - Redis
   yamtrack-redis:
     container_name: yamtrack-redis
-    image: redis:7-alpine
+    image: redis:8.4.10-alpine
     restart: unless-stopped
     networks:
       media-server:

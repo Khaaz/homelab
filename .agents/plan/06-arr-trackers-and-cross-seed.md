@@ -14,26 +14,29 @@
   - `apps/media-management/apps/sonarr/_setup/sql/init.sql` (`Indexers`)
   - `apps/media-management/apps/sonarr4k/_setup/sql/init.sql` (`Indexers`)
 
-### 1.2 Dynamic Tracker Credentials in `config/global-config.default.toml`
-Under `[media-management]`, define optional private tracker credential variables (empty string `""` = tracker automatically skipped/removed):
-- `C411_API_KEY=""` (plus `C411_BASE_URL` default/override if needed)
-- `V3X_PASSKEY=""` (or `V3X_API_KEY=""`, plus `V3X_BASE_URL` default/override)
-- Keep `SHAREWOOD_PASSKEY=""` *(optional/legacy toggle if present)*
+### 1.2 Tracker Enable Array & Credentials in `config/global-config.default.toml`
+Under `[media-management]`, define:
+- **Enabled tracker list** (JSON array of tracker catalog `id`s to activate):
+  - `PROWLARR_TRACKERS='["1337x", "c411", "v3x"]'` *(easily add/remove IDs here without touching SQL or JSON templates)*
+- **Optional per-tracker secrets** (empty string `""` disables/skips key-gated trackers):
+  - `C411_API_KEY=""` (plus `C411_BASE_URL` default/override if needed)
+  - `V3X_PASSKEY=""` (or `V3X_API_KEY=""`, plus `V3X_BASE_URL` default/override)
+  - Keep `SHAREWOOD_PASSKEY=""` *(optional/legacy toggle if present)*
 
-Update `apps/media-management/config/app-config.template.toml` and `prowlarr.yml` to export these variables cleanly.
+Update `apps/media-management/config/app-config.template.toml` and `prowlarr.yml` to export `PROWLARR_TRACKERS` and the tracker secret variables cleanly.
 
-### 1.3 Single Unified `trackers` Config + Prowlarr `/api/v1/indexer` Sync
+### 1.3 Single Catalog (`trackers.json`) + Env/Secret-Matched `/api/v1/indexer` Sync
 Instead of editing raw SQL or maintaining one file per tracker:
-1. **Single Trackers Config (`apps/media-management/apps/prowlarr/_setup/templates/trackers.json`)**:
-   - **One unified JSON file** declaring every managed public and private tracker (e.g., `1337x`, `The Pirate Bay`, `C411`, `V3X`), including `name`, `definition`/`implementation`, `baseUrl`, credential placeholder (`${C411_API_KEY}`, `${V3X_PASSKEY}`), `requires_key: true|false`, `flaresolverr_tag`, and `priority`.
+1. **Tracker Catalog (`apps/media-management/apps/prowlarr/_setup/templates/trackers.json`)**:
+   - **One generic catalog JSON file** defining all supported trackers keyed by short `id` (e.g., `"1337x"`, `"tpb"`, `"c411"`, `"v3x"`, `"sharewood"`), including `name`, `definition`/`implementation`, `baseUrl`, `required_envs` (e.g., `["C411_API_KEY"]`), field templates (`${C411_API_KEY}`), `flaresolverr_tag`, and `priority`.
    - Any required custom Cardigann definitions for `C411` or `V3X` are placed in `apps/media-management/apps/prowlarr/Definitions/Custom/` (mounted to `/config/Definitions/Custom/`).
 2. **Idempotent Redeploy Reconciliation (`apps/media-management/apps/prowlarr/_setup/bash/sync_trackers.sh`)**:
    - Runs in `prowlarr` `post_start` (after rendering `trackers.json` via `/scripts/parse_file.sh` and polling `http://127.0.0.1:${PORT_UI_PROWLARR}/api/v1/health` with `X-Api-Key: ${API_KEY_PROWLARR}`).
-   - Reconciles `trackers.json` against **`/api/v1/indexer`** and **`/api/v1/indexer/schema`**:
-     - **Add / Update (`POST` / `PUT /api/v1/indexer`)**: Creates missing enabled trackers or updates changed URLs/keys/tags in place.
-     - **Key-Gated Skip / Remove (`DELETE /api/v1/indexer/{id}`)**: Any entry marked `requires_key: true` whose rendered key is empty — or any previously managed tracker removed from `trackers.json` — is cleanly omitted/deleted so no broken indexer triggers health warnings.
+   - Reads `PROWLARR_TRACKERS` + environment secrets and reconciles against **`/api/v1/indexer`** and **`/api/v1/indexer/schema`**:
+     - **Match & Enable (`POST` / `PUT /api/v1/indexer`)**: Enables/updates each tracker whose `id` is in `PROWLARR_TRACKERS` **and** whose `required_envs` are all non-empty.
+     - **Skip / Remove (`DELETE /api/v1/indexer/{id}`)**: Any catalog tracker **not** in `PROWLARR_TRACKERS` — or missing a required secret (logs a clear warning if listed in `PROWLARR_TRACKERS`) — is cleanly skipped/removed so no broken indexer triggers health warnings.
      - **Auto-Sync to Arr Apps (`POST /api/v1/command` -> `ApplicationIndexerSync`)**: Pushes the updated indexer set directly to `Radarr`, `Radarr4K`, `Sonarr`, and `Sonarr4K`.
-   - **IaC Redeploy Workflow**: Editing `trackers.json` or updating keys in `global-config.toml` and running a normal IaC VM redeploy (`4-2.setup_vm.sh` / `redeploy_app.sh` -> pull repo + restart containers) automatically reconciles all trackers without touching SQLite.
+   - **IaC Redeploy Workflow**: Editing `PROWLARR_TRACKERS` or tracker secrets in `global-config.toml` (or adjusting `trackers.json`) and running a normal IaC VM redeploy (`4-2.setup_vm.sh` / `redeploy_app.sh`) automatically enables, updates, or removes trackers without touching SQLite.
 
 > **Note**: Exact `C411` and `V3X` URLs, Cardigann definitions, and auth field names will be filled into `trackers.json` when implementing Phase 3B with your active keys.
 
@@ -71,7 +74,21 @@ Instead of editing raw SQL or maintaining one file per tracker:
 
 ---
 
-## 3. Safe-HDD Persistence & Full-Reset Alignment
+## 3. TRaSH Profile Tuning (H.265 / HEVC) & Maintainerr Default Rules
+
+### 3.1 Prefer Lighter H.265 / HEVC Over H.264 (`radarr*` & `sonarr*`)
+- **Context**: TRaSH only blocks `x265 (HD)` (`-10000` in CF ID `23`) to avoid heavily compressed micro re-encodes of HD scene releases — not for TV compatibility (modern TVs/players decode HEVC natively, and the i5-14400 QSV iGPU handles any edge-case hardware transcode on `media-server`).
+- **Planned Tuning**: Lift `x265 (HD)` in `apps/media-management/apps/{radarr,radarr4k,sonarr,sonarr4k}/_setup/sql/init.sql` from `-10000` to a modest positive preference (`+50`..`+200`) while keeping `LQ` / `FR LQ` blocked at `-10000` and preserving `QualityDefinitions` `MinSize` floors so clean HEVC encodes are preferred over larger H.264 releases without grabbing low-bitrate micro-rips.
+
+### 3.2 Maintainerr Dry-Run Mode & Manual Cleanup (`apps/media-management/apps/maintainerr/_setup/`)
+- **Decision Locked (Dry-Run + Explicit Manual Collection)**:
+  - Automated detection rules (e.g., watched > 30–60d, stale unwatched > 120–180d, excluding `keep`-tagged items) run in **Dry-Run / Collection-Only mode** (`arrAction = DO_NOTHING`, `deleteAfterDays = null`) so Maintainerr surfaces cleanup candidates for review without ever auto-deleting.
+  - A dedicated **manual "Leaving Soon" collection** (`useRules = false`) handles deletions + Seerr request resets **only** for items you explicitly add to it.
+  - Seed idempotently via a Maintainerr REST API script (`sync_rules.sh`) that resolves Jellyfin's dynamic `libraryId` UUIDs via Maintainerr's media-server libraries API (zero hardcoded library IDs across full server resets).
+
+---
+
+## 4. Safe-HDD Persistence & Full-Reset Alignment
 
 - **Media & Torrent Payloads (Tier B)**: All media, torrents, and cross-seed hardlinks live safely on NAS `/data/media` (`/mnt/data`).
 - **Prowlarr, Radarr, Sonarr, Bazarr & `cross-seed` Configs (Tier A)**: Reseeded declaratively from `_setup/`.
