@@ -37,10 +37,10 @@ The host separates disposable OS/VM disks from durable user data:
 
 | Path on HDD | Protocol | Allowed Sources | Mounted By (VM -> Path) | Purpose |
 |---|---|---|---|---|
-| `/data/apps/extern` | NFSv4 | `10.10.31.0/24` (`extern`) | `media-server -> /mnt/apps-data` *(future `personal`, `sharing`)* | Extern-zone persistent app data |
-| `/data/apps/intern` | NFSv4 | `10.10.32.0/24` (`intern`) | *(future `cloud`, `home-automation`)* | Intern-zone persistent app data |
-| `/data/backups/extern` | NFSv4 | `10.10.31.0/24` (`extern`) | `media-server -> /mnt/backups` (`/backups/{jellyfin,seerr,yamtrack}`) | Opt-in Tier C backups for `extern` apps |
-| `/data/backups/intern` | NFSv4 | `10.10.32.0/24` (`intern`) | *(future `cloud`, `home-automation`)* | Opt-in Tier C backups for `intern` apps |
+| `/data/apps/extern` | NFSv4 | `10.10.31.{11,13,15}` *(excludes `sandbox`)* | `media-server -> /mnt/apps-data` *(future `personal`, `sharing`)* | Extern-zone persistent app data |
+| `/data/apps/intern` | NFSv4 | `10.10.32.{11,12,13}` | *(future `cloud`, `home-automation`)* | Intern-zone persistent app data |
+| `/data/backups/extern` | NFSv4 | `10.10.31.{11,13,15}` *(excludes `sandbox`)* | `media-server -> /mnt/backups` (`/backups/{jellyfin,seerr,yamtrack}`) | Tier C backups for `extern` apps |
+| `/data/backups/intern` | NFSv4 | `10.10.32.{11,12,13}` | *(future `cloud`, `home-automation`)* | Tier C backups for `intern` apps |
 | `/data/media` | NFSv4 + Samba | `10.10.31.11` (`media-server`), `10.10.32.11` (`media-management`), `192.168.1.0/24` (LAN) | `media-management -> /mnt/data`, `media-server -> /mnt/data` | Torrents (`/torrents/cross-seed`), hardlinks, Movies/Series/Anime |
 | `/data/cloud` | NFSv4 | `10.10.32.12` (`cloud` only) | `cloud` (`Phase 4E`) | Nextcloud data + Immich photos |
 | `/data/share` | NFSv4 + Samba | `192.168.1.0/24` (LAN) | LAN clients | General-purpose LAN network share |

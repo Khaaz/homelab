@@ -37,10 +37,10 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 - **Active Docker Stacks** (`enabled=true` in [global-config.default.toml](config/global-config.default.toml)):
   - `dns` (Tier 1): AdGuard Home, Unbound
   - `reverse-proxy` (Tier 2): SWAG, Authelia, Homer, ddns-updater, `minica` (custom Go CA)
-  - `management` (Tier 2): Portainer CE, Homarr
+  - `management` (Tier 2): Dozzle (+ MCP), Homarr
   - `vpn` (Tier 2): Tailscale *(WIP authkey)*
-  - `media-management` (Tier 3): Gluetun, qBittorrent, Prowlarr, FlareSolverr, Radarr, Radarr4k, Sonarr, Sonarr4k, Bazarr *(Maintainerr `.disabled`; SABnzbd/Tdarr/Unpackerr commented out)*
-  - `media-server` (Tier 3, `kernel: standard` for QSV): Jellyfin, Seerr (Jellyseerr), Yamtrack + Redis *(Plex `.disabled`)*
+  - `media-management` (Tier 3): Gluetun, qBittorrent, Prowlarr, FlareSolverr, Radarr, Radarr4k, Sonarr, Sonarr4k, Bazarr, Maintainerr, `cross-seed` *(SABnzbd/Tdarr/Unpackerr commented out)*
+  - `media-server` (Tier 3, `kernel: standard` for QSV): Jellyfin (+ Moonbase), Seerr, Yamtrack + Redis, `media-server-backup` *(Plex `.disabled`)*
   - `sandbox` (Tier 3): Traefik, Nginx, zone2
 - **Disabled / WIP Stacks** (`enabled=false` in [global-config.default.toml](config/global-config.default.toml)):
   - `cloud` (Nextcloud, MariaDB, Redis), `home-automation` (Home Assistant), `immich` (Immich, ML, Redis, pgvecto-rs), `vault` (Vaultwarden), `vscode-server` (code-server), `notes` (placeholder), `whiteboard` (placeholder).

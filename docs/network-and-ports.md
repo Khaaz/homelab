@@ -166,7 +166,7 @@ All routers and VMs enforce `policy drop` on `input` and `forward` chains (`loop
 
 > **Packet-Path Behavior**:
 > 1. On `firewall-gw`, `eth0` is attached to `vmbr1` (`10.10.1.0/24`), so the egress forward rule `oifname "eth0" accept` also forwards traffic toward `dns` (`10.10.1.200`), including SWAG -> AdGuard UI (`5301/tcp`).
-> 2. On Docker VMs, Docker publishes container ports via `PREROUTING` DNAT directly through `chain forward` (`ip daddr 172.17.0.0/12 accept`), bypassing host `chain input`. Cross-zone filtering for Docker ports is enforced on the router VMs (`firewall-gw`, `firewall-mgmt`, `firewall-srv`), while VM `chain input` filters host services (`22`, `2049`, `445`).
+> 2. On Docker VMs, Docker publishes container ports via `PREROUTING` DNAT directly through `chain forward` (`ip daddr 172.17.0.0/12 accept`), bypassing host `chain input`. Cross-zone filtering for Docker ports is enforced on the router VMs (`firewall-gw`, `firewall-mgmt`, `firewall-srv`), while every Docker VM `chain forward` explicitly restricts `7007/tcp` (`dozzle-agent`) to `<subnet>.9` (`management`) before accepting container bridge traffic, and VM `chain input` filters host services (`22`, `2049`, `445`).
 
 ### 4.1 Perimeter Router (`firewall-gw` — `vm_id 100`)
 
@@ -197,7 +197,7 @@ All routers and VMs enforce `policy drop` on `input` and `forward` chains (`loop
 |---|---|---|---|
 | `media-server` (`10.10.31.11`) | `media-management` (`10.10.32.11`) | `7878, 7879, 8988, 8989/tcp` | Seerr -> Radarr, Radarr 4K, Sonarr 4K, Sonarr |
 | `media-management` (`10.10.32.11`) | `media-server` (`10.10.31.11`) | `8096, 5056/tcp` | Maintainerr -> Jellyfin & Seerr |
-| `extern` / `intern` (`10.10.31.0/24`, `10.10.32.0/24`) | `nas` (`10.10.32.30`) | `2049/tcp` | NFSv4 mounts |
+| `extern` / approved `intern` VMs *(excluding `sandbox`)* | `nas` (`10.10.32.30`) | `2049/tcp` | NFSv4 mounts (`10.10.31.{11,13,15}`, `10.10.32.{11,12,13}`) |
 | `extern` <-> `intern` | Each other | ICMP | Diagnostics/ping |
 
 ### 4.4 Per-VM Host `nftables` Rules (`apps/*/infra/nftable.conf`)

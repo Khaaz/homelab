@@ -45,7 +45,7 @@ services:
       - ${APPS_FOLDER:?err}/seerr/_setup:/_setup # setup
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
     environment:
-      - LOG_LEVEL=debug
+      - LOG_LEVEL=info
       - UMASK=${UMASK:?err}
       - TZ=${TIMEZONE:?err}
     post_start:

@@ -18,8 +18,7 @@ mkdir -p /mnt/data/transcode
 chown -R nobody:nogroup /mnt/data
 chmod -R 2777 /mnt/data
 
-# Create apps data
-mkdir -p /mnt/apps-data/yamtrack
+# Ensure apps-data permissions
 chown -R nobody:nogroup /mnt/apps-data
 chmod -R 2777 /mnt/apps-data
 

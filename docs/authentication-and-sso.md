@@ -65,13 +65,13 @@ Because Authelia `4.39` excludes custom claims from ID tokens by default, `claim
 | Service | Auth Mechanism | App-Side Configuration | Notes |
 |---|---|---|---|
 | `dozzle` | Authelia ForwardAuth | `DOZZLE_AUTH_PROVIDER=forward-proxy` (`Remote-User`, `Remote-Email`, `Remote-Name`) | No unauthenticated `/api` bypass |
-| `adguard` | Authelia ForwardAuth (`/`) | Internal auth disabled (`users: []`) | `/control` and `/dns-query` bypass ForwardAuth for DoH |
+| `adguard` | Authelia ForwardAuth (`/`, `/control`) | Internal auth disabled (`users: []`) | Only `/dns-query` bypasses ForwardAuth for DoH |
 | `homarr` | Native OIDC + ForwardAuth | `AUTH_PROVIDERS=oidc` | `admin_default` seeded in `init.sql` (`provider='oidc'`) |
 | `jellyfin` | Native OIDC + ForwardAuth | `SSO-Auth.xml` + `EnableAuthorization=true` + `Moonfin.Server.xml` | API key (`HomelabAutomation`) seeded; `/Moonfin/` proxied directly for TV/mobile clients |
 | `seerr` | Authelia ForwardAuth + Jellyfin auth | `settings.json` (`trustProxy: true`, `mediaServerType: 2`) | Authelia `seerr*` OIDC clients pre-seeded awaiting `seerr-team/seerr#2715` |
 | `yamtrack` | Native OIDC + ForwardAuth | Django `allauth` JSON via `SOCIALACCOUNT_PROVIDERS` | Local password login disabled |
 | `prowlarr`, `radarr*`, `sonarr*` | Authelia ForwardAuth (`/`) | `<AuthenticationMethod>External</AuthenticationMethod>` | `/api` locations bypass ForwardAuth for internal `X-Api-Key` calls |
-| `bazarr`, `maintainerr`, `ddns-updater` | Authelia ForwardAuth | App auth disabled (`auth.type: null` in Bazarr) | API calls bypass `/api` where applicable |
+| `bazarr`, `maintainerr`, `ddns-updater` | Authelia ForwardAuth (`/`, `ddns /api`) | App auth disabled (`auth.type: null` in Bazarr) | Bazarr/Maintainerr bypass `/api` for internal calls; `ddns-updater` requires ForwardAuth everywhere |
 | `qbittorrent` | Authelia ForwardAuth (`/`) | `WebUI\AuthSubnetWhitelistEnabled=true`, `WebUI\LocalHostAuth=false` | Internal subnet bypasses app login |
 | `homer`, `/ca`, `proxmox` | Internal (`${INTERNAL_DOMAIN}` / `proxmox.*`) | No ForwardAuth on `/`, `/ca`, or `proxmox` | Proxmox keeps native PVE PAM/PVE auth |
 | `sandbox` (`*.sandbox.*`) | Authelia ForwardAuth | Traefik routes behind SWAG wildcard `*.sandbox.*` | Public on `<EXTERNAL>` (`admin`/`family`) or internal |

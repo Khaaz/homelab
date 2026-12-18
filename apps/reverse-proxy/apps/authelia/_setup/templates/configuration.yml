@@ -12,7 +12,7 @@ server:
 ## Log Configuration
 ##
 log:
-  level: 'trace'
+  level: 'info'
   format: 'json'
   file_path: '/config/logs/authelia.log'
   keep_stdout: true

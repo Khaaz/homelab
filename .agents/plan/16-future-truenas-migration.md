@@ -28,3 +28,11 @@ Currently, the server has **one** 8 TB Seagate IronWolf SATA HDD passed through 
 - **Home Assistant Advanced IoT**: Wall-mounted management kiosk mode tablet/screen, **ESPHome** nodes, and optional Zigbee/Thread USB coordinator + **Zigbee2MQTT** / **Mosquitto** (`apps/home-automation`).
 - **Autonomous Monitoring Agents (`apps/harness` Stage 2)**: Scheduled autonomous health/log-triage agents inside `apps/harness` using the read-only Dozzle `/api/mcp` + `homelab-debug` boundary to summarize anomalies and send alerts.
 - **Additional Storage Hardware**: Update Proxmox memory allocation across VMs if RAM is expanded beyond 32 GB to accommodate TrueNAS ZFS ARC alongside `apps/cloud` and `apps/harness`.
+
+---
+
+## 3. Future Tooling & Seeding Refactors
+
+- **Declarative Arr Profile/CF Sync (`Recyclarr` / `Configarr`) + Major Version Bumps**: Replace the large raw SQLite dumps (`apps/media-management/apps/{radarr,radarr4k,sonarr,sonarr4k}/_setup/sql/init.sql`) with API-driven TRaSH sync (including upcoming major bumps such as **Sonarr v5**), removing the need for Ansible's first-boot double-cycle hack (`setup.playbook.yml`).
+- **Shared Bootstrap Base Image (`homelab-bootstrap` in `zot`)**: Pre-build a minimal Alpine image containing `envsubst`, `sqlite3`, `curl`, and `jq` (hosted in Phase 4C `apps/ops` `zot`) so `*-pre-start` and cron sidecars stop running `apk add` / `apt-get` at runtime.
+- **Python `tomllib` Config Parser**: Replace the custom bash regex parser (`src/environment/generate-env/config_parser.sh` and `strip_comment.sh`) with Python `tomllib` (standard library in Debian 13 Python 3.13) to handle quoted/special characters natively.
