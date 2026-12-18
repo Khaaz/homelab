@@ -1,6 +1,18 @@
 # Phase 3A: Media Server UX — Moonfin, Seerr OIDC & Smart TV Setup
 
+> **Status**: **Done** *(implementation complete; live runtime verification in Phase 1D)*
+
 **Goal**: Automate the **Moonfin** plugin and proxy-first **Seerr** integration inside Jellyfin, prepare **Seerr OIDC** (`seerr-team/seerr#2715` / Milestone 9), update SWAG reverse-proxy rules, and document step-by-step TV installation (Android TV, Samsung Tizen, and LG webOS) in `apps/media-server/README.md`.
+
+### Implemented Files
+- `apps/media-server/apps/jellyfin/_setup/bash/init_plugins.sh` & `templates/system.xml`: Added `Moonbase` package + manifest URL.
+- `apps/media-server/apps/jellyfin/_setup/templates/plugins/moonbase.xml` & `apps/media-server/src/docker-compose/jellyfin.yml`: Rendered `Moonfin.Server.xml` pointing `SeerrUrl` to `http://${DOCKER_SUBNET}.21:5055` (`EnableSettingsSync`, `EnableSocketRelay`, `SeerrEnabled`, `ArrInclude4kServers`).
+- `apps/reverse-proxy/apps/swag/_setup/templates/nginx/proxy-confs/jellyfin.{internal,external}.subdomain.conf`: Added `location ~* ^/moonfin` WebSocket/HTTP proxy forwarding without Authelia `auth_request`.
+- `apps/media-server/apps/seerr/_setup/templates/settings.json`: Enabled `network.trustProxy: true`.
+- `config/global-config.default.toml`, `apps/reverse-proxy/config/`, `apps/reverse-proxy/src/docker-compose/authelia.yml`, `apps/reverse-proxy/apps/authelia/_setup/templates/configuration.yml`, `apps/media-server/config/`: Pre-seeded `SEERR_OIDC_CLIENT_SECRET`, `SEERR_EXTERNAL_OIDC_CLIENT_SECRET`, and Authelia `seerr` / `seerr-external` OIDC clients (Seerr native OIDC awaits upstream `seerr-team/seerr#2715`).
+- `apps/media-server/infra/proxmox.yml` & `init.sh`: Added `/mnt/backups` (`/backups/extern`) mount and `/mnt/backups/{jellyfin,seerr,yamtrack}` directories.
+- `apps/media-server/src/docker-compose/{backup.yml,jellyfin.yml,seer.yml,yamtrack.yml}`, `apps/media-server/apps/backup/_setup/bash/start_cron.sh`: Wired `media-server-backup` cron sidecar (`yamtrack` daily 03:00 keep 4; `jellyfin` Sun 03:15 keep 4; `seerr` Sun 03:30 keep 4; optional `BACKUP_WEBHOOK_URL` hook), moved Yamtrack live SQLite off NFS to VM NVMe (`${APPS_FOLDER}/yamtrack/db`), and wired first-boot `/scripts/backup_restore.sh --mode restore` in all three `*-pre-start` containers (`BACKUP_ENABLED=true`).
+- `apps/media-server/README.md`: Added `## Smart TV Clients (Moonfin)` guide.
 
 **References**:
 - Moonfin Plugin & Wiki: `https://github.com/Moonfin-Client/Plugin`, `https://github.com/Moonfin-Client/Plugin/wiki/Reverse-Proxy-and-Seerr`, Discussions `#92` & `#313`

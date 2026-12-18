@@ -1,0 +1,80 @@
+[
+  {
+    "id": "1337x",
+    "name": "1337x",
+    "definitionName": "1337x",
+    "privacy": "public",
+    "priority": 25,
+    "flaresolverr": true,
+    "requiredEnvs": [],
+    "fields": {
+      "baseUrl": "https://1337x.to/"
+    }
+  },
+  {
+    "id": "tpb",
+    "name": "The Pirate Bay",
+    "definitionName": "thepiratebay",
+    "privacy": "public",
+    "priority": 25,
+    "flaresolverr": false,
+    "requiredEnvs": [],
+    "fields": {
+      "baseUrl": "https://thepiratebay.org/"
+    }
+  },
+  {
+    "id": "torrent9",
+    "name": "Torrent9",
+    "definitionName": "torrent9",
+    "privacy": "public",
+    "priority": 25,
+    "flaresolverr": true,
+    "requiredEnvs": [],
+    "fields": {
+      "baseUrl": "https://www7.torrent9.to/"
+    }
+  },
+  {
+    "id": "limetorrents",
+    "name": "LimeTorrents",
+    "definitionName": "limetorrents",
+    "privacy": "public",
+    "priority": 25,
+    "flaresolverr": false,
+    "requiredEnvs": [],
+    "fields": {
+      "baseUrl": "https://www.limetorrents.fun/"
+    }
+  },
+  {
+    "id": "c411",
+    "name": "C411",
+    "definitionName": "c411",
+    "privacy": "private",
+    "priority": 15,
+    "flaresolverr": false,
+    "requiredEnvs": [
+      "C411_API_KEY"
+    ],
+    "fields": {
+      "baseUrl": "https://c411.org/",
+      "apikey": "${C411_API_KEY}"
+    }
+  },
+  {
+    "id": "v3x",
+    "name": "V3X",
+    "definitionName": "v3x",
+    "privacy": "private",
+    "priority": 15,
+    "flaresolverr": false,
+    "requiredEnvs": [
+      "V3X_API_KEY"
+    ],
+    "fields": {
+      "baseUrl": "https://v3x.club/",
+      "apikey": "${V3X_API_KEY}"
+    }
+  }
+]

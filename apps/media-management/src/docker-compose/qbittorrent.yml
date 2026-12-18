@@ -1,4 +1,27 @@
 services:
+  qbittorrent-pre-start:
+    image: alpine:3.25.0
+    container_name: qbittorrent-pre-start
+    networks:
+      media-management:
+        ipv4_address: ${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}.42
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /config/qBittorrent
+        /scripts/parse_file.sh /_setup/templates/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
+    volumes:
+      - ${APPS_FOLDER:?err}/qbittorrent:/config # config
+      - ${APPS_FOLDER:?err}/qbittorrent/_setup:/_setup # setup
+      - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
+    environment:
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
+      - DOCKER_SUBNET=${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}
+      - PORT_SERVICE_CROSS_SEED=${PORT_SERVICE_CROSS_SEED:?err}
+      - API_KEY_CROSS_SEED=${API_KEY_CROSS_SEED:?err}
+
   # Qbittorrent - Torrent client
   # default user/password: admin/admin!
   qbittorrent:
@@ -10,6 +33,8 @@ services:
       gluetun:
         condition: service_started
         restart: false
+      qbittorrent-pre-start:
+        condition: service_completed_successfully
     user: ${PUID:?err}:${PGID:?err}
     volumes:
       - ${APPS_FOLDER:?err}/qbittorrent:/config # config

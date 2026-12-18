@@ -35,3 +35,6 @@ nas:
   - ip: "10.10.32.30"
     mount_path: "/mnt/apps-data"
     nfs_export: "/apps/extern"
+  - ip: "10.10.32.30"
+    mount_path: "/mnt/backups"
+    nfs_export: "/backups/extern"

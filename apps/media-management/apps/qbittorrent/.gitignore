@@ -1,2 +1,7 @@
-!qBittorrent/qBittorrent.conf
+*
+!.gitignore
+!.gitkeep
+!_setup/
+!_setup/**
+!qBittorrent/
 !qBittorrent/categories.json

@@ -55,6 +55,8 @@ Because Authelia `4.39` excludes custom claims from ID tokens by default, `claim
 | `jellyfin-external` | `https://jellyfin.<EXTERNAL>/sso/OID/redirect/authelia-external` | `default_id_token` | Same role mapping on external domain |
 | `yamtrack` | `https://yamtrack.<INTERNAL>/accounts/oidc/authelia/login/callback/` | `default_id_token` | `SOCIALACCOUNT_ONLY=True`, `REDIRECT_LOGIN_TO_SSO=True` |
 | `yamtrack-external` | `https://yamtrack.<EXTERNAL>/accounts/oidc/authelia-external/login/callback/` | `default_id_token` | Same OIDC config on external domain |
+| `seerr` *(pre-seeded)* | `https://{seerr,request}.<INTERNAL>/api/v1/auth/oidc/callback` | `default_id_token` | Pre-seeded for upcoming `seerr-team/seerr#2715` |
+| `seerr-external` *(pre-seeded)* | `https://{seerr,request}.<EXTERNAL>/api/v1/auth/oidc/callback` | `default_id_token` | Pre-seeded for upcoming `seerr-team/seerr#2715` |
 
 ---
 
@@ -65,8 +67,8 @@ Because Authelia `4.39` excludes custom claims from ID tokens by default, `claim
 | `dozzle` | Authelia ForwardAuth | `DOZZLE_AUTH_PROVIDER=forward-proxy` (`Remote-User`, `Remote-Email`, `Remote-Name`) | No unauthenticated `/api` bypass |
 | `adguard` | Authelia ForwardAuth (`/`) | Internal auth disabled (`users: []`) | `/control` and `/dns-query` bypass ForwardAuth for DoH |
 | `homarr` | Native OIDC + ForwardAuth | `AUTH_PROVIDERS=oidc` | `admin_default` seeded in `init.sql` (`provider='oidc'`) |
-| `jellyfin` | Native OIDC + ForwardAuth | `SSO-Auth.xml` + `EnableAuthorization=true` | API key (`HomelabAutomation`) seeded for Seerr/Maintainerr |
-| `seerr` | Authelia ForwardAuth | `settings.json` | Native OIDC migration scheduled for Phase 3A |
+| `jellyfin` | Native OIDC + ForwardAuth | `SSO-Auth.xml` + `EnableAuthorization=true` + `Moonfin.Server.xml` | API key (`HomelabAutomation`) seeded; `/Moonfin/` proxied directly for TV/mobile clients |
+| `seerr` | Authelia ForwardAuth + Jellyfin auth | `settings.json` (`trustProxy: true`, `mediaServerType: 2`) | Authelia `seerr*` OIDC clients pre-seeded awaiting `seerr-team/seerr#2715` |
 | `yamtrack` | Native OIDC + ForwardAuth | Django `allauth` JSON via `SOCIALACCOUNT_PROVIDERS` | Local password login disabled |
 | `prowlarr`, `radarr*`, `sonarr*` | Authelia ForwardAuth (`/`) | `<AuthenticationMethod>External</AuthenticationMethod>` | `/api` locations bypass ForwardAuth for internal `X-Api-Key` calls |
 | `bazarr`, `maintainerr`, `ddns-updater` | Authelia ForwardAuth | App auth disabled (`auth.type: null` in Bazarr) | API calls bypass `/api` where applicable |

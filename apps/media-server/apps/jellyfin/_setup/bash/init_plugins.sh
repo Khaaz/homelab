@@ -24,6 +24,7 @@ PLUGINS=(
     "SSO Authentication"
 	"Open Subtitles"
 	"TheTVDB"
+	"Moonbase"
 )
 
 # Repositories to add (Name|Url)
@@ -35,6 +36,7 @@ REPOS=(
 	"jellyfin-plugin-home-sections|https://www.iamparadox.dev/jellyfin/plugins/manifest.json"
 	"Skin manager|https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json"
 	"Jellyfin SSO|https://raw.githubusercontent.com/Buco7854/jellyfin-plugin-sso/manifest-release/manifest.json"
+	"Moonbase|https://raw.githubusercontent.com/Moonfin-Client/Plugin/refs/heads/master/manifest.json"
 )
 
 # Wait for Jellyfin to be ready

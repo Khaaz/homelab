@@ -12,6 +12,7 @@ mkdir -p /mnt/data/media/unsorted
 
 mkdir -p /mnt/data/torrents/anime
 mkdir -p /mnt/data/torrents/complete
+mkdir -p /mnt/data/torrents/cross-seed
 mkdir -p /mnt/data/torrents/incomplete
 mkdir -p /mnt/data/torrents/movies
 mkdir -p /mnt/data/torrents/series

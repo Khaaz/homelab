@@ -23,7 +23,7 @@ The host separates disposable OS/VM disks from durable user data:
 
 | Tier | Description | Where State Lives | Examples |
 |---|---|---|---|
-| **Tier A** | Purely reseedable / stateless | Git + `global-config.toml` + `_setup/` (`init.sql`, templates, API scripts) | `dns`, `reverse-proxy` (SWAG/Authelia/Homer/DDNS), `dozzle`, `homarr`, `*arr`, `prowlarr`, `qbittorrent`, `bazarr`, `maintainerr`, `ops` (`zot`), `sandbox` |
+| **Tier A** | Purely reseedable / stateless | Git + `global-config.toml` + `_setup/` (`init.sql`, templates, API scripts) | `dns`, `reverse-proxy` (SWAG/Authelia/Homer/DDNS), `dozzle`, `homarr`, `*arr`, `prowlarr`, `qbittorrent`, `bazarr`, `maintainerr`, `cross-seed`, `ops` (`zot`), `sandbox` |
 | **Tier B** | File-native on durable storage | Direct plain files on `/data/{media,cloud,apps/<app>}` | Media files (`/data/media`), Nextcloud user files, Immich originals (`/data/cloud`), SilverBullet `.md` files (`Phase 5B`) |
 | **Tier C** | Local NVMe DB + opt-in NAS backup/restore | Live DB on VM NVMe; periodic dumps to `/data/backups/{extern,intern}/<app>/` via `backup_restore.sh` | `jellyfin`, `seerr`, `yamtrack`, `nextcloud` (MariaDB), `immich` (PostgreSQL), `home-automation` *(Phase 4D/4E)* |
 
@@ -39,9 +39,9 @@ The host separates disposable OS/VM disks from durable user data:
 |---|---|---|---|---|
 | `/data/apps/extern` | NFSv4 | `10.10.31.0/24` (`extern`) | `media-server -> /mnt/apps-data` *(future `personal`, `sharing`)* | Extern-zone persistent app data |
 | `/data/apps/intern` | NFSv4 | `10.10.32.0/24` (`intern`) | *(future `cloud`, `home-automation`)* | Intern-zone persistent app data |
-| `/data/backups/extern` | NFSv4 | `10.10.31.0/24` (`extern`) | `extern` VMs (`/mnt/backups`) | Opt-in Tier C backups for `extern` apps |
-| `/data/backups/intern` | NFSv4 | `10.10.32.0/24` (`intern`) | `intern` VMs (`/mnt/backups`) | Opt-in Tier C backups for `intern` apps |
-| `/data/media` | NFSv4 + Samba | `10.10.31.11` (`media-server`), `10.10.32.11` (`media-management`), `192.168.1.0/24` (LAN) | `media-management -> /mnt/data`, `media-server -> /mnt/data` | Torrents, hardlinks, Movies/Series/Anime |
+| `/data/backups/extern` | NFSv4 | `10.10.31.0/24` (`extern`) | `media-server -> /mnt/backups` (`/backups/{jellyfin,seerr,yamtrack}`) | Opt-in Tier C backups for `extern` apps |
+| `/data/backups/intern` | NFSv4 | `10.10.32.0/24` (`intern`) | *(future `cloud`, `home-automation`)* | Opt-in Tier C backups for `intern` apps |
+| `/data/media` | NFSv4 + Samba | `10.10.31.11` (`media-server`), `10.10.32.11` (`media-management`), `192.168.1.0/24` (LAN) | `media-management -> /mnt/data`, `media-server -> /mnt/data` | Torrents (`/torrents/cross-seed`), hardlinks, Movies/Series/Anime |
 | `/data/cloud` | NFSv4 | `10.10.32.12` (`cloud` only) | `cloud` (`Phase 4E`) | Nextcloud data + Immich photos |
 | `/data/share` | NFSv4 + Samba | `192.168.1.0/24` (LAN) | LAN clients | General-purpose LAN network share |
 
@@ -57,17 +57,18 @@ Unified POSIX script for Tier C backup and first-boot restore:
   --type <sqlite|mariadb|postgres|tar> \
   --app <name> \
   --source <db-path-or-name> \
-  [--retention 7]
+  [--retention 4]
 ```
 
-- **Default state**: Disabled (`BACKUP_ENABLED=false`). When enabled (`BACKUP_ENABLED=true`):
-  - `--mode backup`: Writes timestamped dumps (`sqlite3 .backup`, `mariadb-dump | gzip`, `pg_dump | gzip`, or `tar -czf`) under `${BACKUP_ROOT:-/mnt/backups}/<app>/`, updates `latest.<ext>`, and prunes archives beyond `--retention`.
-  - `--mode restore`: Restores `latest.<ext>` only if the target file/DB/directory is absent or empty (runs `PRAGMA integrity_check` for SQLite).
+- **Default state**: `backup_restore.sh` itself defaults to `BACKUP_ENABLED=false` unless enabled per stack; **`media-server` sets `BACKUP_ENABLED=true`** by default via `media-server-backup` ([backup.yml](file:///d:/dev/git/homelab/apps/media-server/src/docker-compose/backup.yml)) and pre-start restore hooks.
+  - `--mode backup`: Writes timestamped dumps (`sqlite3 .backup`, `mariadb-dump | gzip`, `pg_dump | gzip`, or `tar -czf`) under `${BACKUP_ROOT:-/mnt/backups}/<app>/`, updates `latest.<ext>`, prunes archives beyond `--retention` (default `4`), and optionally notifies `BACKUP_WEBHOOK_URL` (`POST` JSON) on success.
+  - `--mode restore`: Restores `latest.<ext>` only if the target file/DB/directory is absent or empty (runs `PRAGMA integrity_check` for SQLite and applies `PUID:PGID` ownership when set).
 
 ### Per-Stack Backup Schedule Policy
 
 | Policy | Target Stacks / Services | Rationale |
 |---|---|---|
-| **None** *(Tier A)* | `dns`, `reverse-proxy`, `management`, `media-management` (`*arr`, `prowlarr`, `qbittorrent`, `bazarr`, `maintainerr`), `sandbox`, `ops` (`zot`) | 100% reseeded from git and `_setup/`; `*arr` re-indexes `/data/media` on boot |
-| **Weekly** *(Opt-in Tier C)* | `jellyfin`, `seerr` | Preserves watch history and request metadata |
-| **Daily** *(Opt-in Tier C)* | `yamtrack`, `nextcloud`, `immich`, `home-automation` | Preserves tracking logs, cloud DBs, photo DBs, and HA state |
+| **None** *(Tier A)* | `dns`, `reverse-proxy`, `management`, `media-management` (`*arr`, `prowlarr`, `qbittorrent`, `bazarr`, `maintainerr`, `cross-seed`), `sandbox`, `ops` (`zot`) | 100% reseeded from git and `_setup/`; `*arr` re-indexes `/data/media` on boot |
+| **Weekly** *(Active Tier C — `media-server-backup`, keep 4)* | `jellyfin` (Sun `03:15`), `seerr` (Sun `03:30`) | Preserves watch history, users, and request metadata on `/mnt/backups/{jellyfin,seerr}` |
+| **Daily** *(Active Tier C — `media-server-backup`, keep 4)* | `yamtrack` (Daily `03:00`, live DB on NVMe) | Preserves tracking logs on `/mnt/backups/yamtrack`; live SQLite moved off NFS onto VM NVMe |
+| **Daily** *(Opt-in Tier C — Phase 4D/4E)* | `nextcloud`, `immich`, `home-automation` | Preserves cloud DBs, photo DBs, and HA state |

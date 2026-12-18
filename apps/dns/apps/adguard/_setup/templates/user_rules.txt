@@ -1,0 +1,7 @@
+! Prevent browsers and OSes from silently bypassing local AdGuard filtering via DoH / Private Relay
+||use-application-dns.net^
+||mask.icloud.com^
+||mask-h2.icloud.com^
+
+! Custom allowlist overrides (uncomment and adapt as needed)
+! @@||example.com^$important

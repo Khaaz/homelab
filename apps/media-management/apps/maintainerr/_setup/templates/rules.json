@@ -1,0 +1,175 @@
+[
+  {
+    "libraryType": "movie",
+    "name": "Review: Unwatched Movies (180d)",
+    "description": "Dry-run review list for movies unwatched 180 days after import.",
+    "isActive": true,
+    "useRules": true,
+    "arrAction": 4,
+    "dataType": "movie",
+    "radarrSettingsId": 1,
+    "keepInMaintainerrOnly": true,
+    "listExclusions": false,
+    "forceSeerr": false,
+    "cleanupLeftoverFolders": false,
+    "collection": {
+      "visibleOnRecommended": false,
+      "visibleOnHome": false,
+      "deleteAfterDays": null,
+      "manualCollection": false,
+      "keepLogsForMonths": 6
+    },
+    "rules": [
+      {
+        "app": "Jellyfin",
+        "prop": "addDate",
+        "operator": null,
+        "action": 5,
+        "ruleTypeId": 0,
+        "value": "15552000",
+        "section": 0
+      },
+      {
+        "app": "Jellyfin",
+        "prop": "viewCount",
+        "operator": 0,
+        "action": 2,
+        "ruleTypeId": 0,
+        "value": "0",
+        "section": 0
+      }
+    ]
+  },
+  {
+    "libraryType": "movie",
+    "name": "Review: Watched Movies (90d)",
+    "description": "Dry-run review list for watched movies not viewed in the last 90 days.",
+    "isActive": true,
+    "useRules": true,
+    "arrAction": 4,
+    "dataType": "movie",
+    "radarrSettingsId": 1,
+    "keepInMaintainerrOnly": true,
+    "listExclusions": false,
+    "forceSeerr": false,
+    "cleanupLeftoverFolders": false,
+    "collection": {
+      "visibleOnRecommended": false,
+      "visibleOnHome": false,
+      "deleteAfterDays": null,
+      "manualCollection": false,
+      "keepLogsForMonths": 6
+    },
+    "rules": [
+      {
+        "app": "Jellyfin",
+        "prop": "viewCount",
+        "operator": null,
+        "action": 0,
+        "ruleTypeId": 0,
+        "value": "0",
+        "section": 0
+      },
+      {
+        "app": "Jellyfin",
+        "prop": "lastViewedAt",
+        "operator": 0,
+        "action": 5,
+        "ruleTypeId": 0,
+        "value": "7776000",
+        "section": 0
+      }
+    ]
+  },
+  {
+    "libraryType": "movie",
+    "name": "Leaving Soon - Movies",
+    "description": "Manual cleanup collection. Items added here are removed 7 days later.",
+    "isActive": true,
+    "useRules": false,
+    "arrAction": 0,
+    "dataType": "movie",
+    "radarrSettingsId": 1,
+    "additionalArrSettingsIds": [
+      2
+    ],
+    "keepInMaintainerrOnly": false,
+    "listExclusions": false,
+    "forceSeerr": true,
+    "cleanupLeftoverFolders": true,
+    "collection": {
+      "visibleOnRecommended": true,
+      "visibleOnHome": true,
+      "deleteAfterDays": 7,
+      "manualCollection": false,
+      "keepLogsForMonths": 6
+    },
+    "rules": []
+  },
+  {
+    "libraryType": "show",
+    "name": "Review: Watched Series (90d)",
+    "description": "Dry-run review list for watched series with no views in the last 90 days.",
+    "isActive": true,
+    "useRules": true,
+    "arrAction": 4,
+    "dataType": "show",
+    "sonarrSettingsId": 1,
+    "keepInMaintainerrOnly": true,
+    "listExclusions": false,
+    "forceSeerr": false,
+    "cleanupLeftoverFolders": false,
+    "collection": {
+      "visibleOnRecommended": false,
+      "visibleOnHome": false,
+      "deleteAfterDays": null,
+      "manualCollection": false,
+      "keepLogsForMonths": 6
+    },
+    "rules": [
+      {
+        "app": "Jellyfin",
+        "prop": "sw_amountOfViews",
+        "operator": null,
+        "action": 0,
+        "ruleTypeId": 0,
+        "value": "0",
+        "section": 0
+      },
+      {
+        "app": "Jellyfin",
+        "prop": "sw_lastWatched",
+        "operator": 0,
+        "action": 5,
+        "ruleTypeId": 0,
+        "value": "7776000",
+        "section": 0
+      }
+    ]
+  },
+  {
+    "libraryType": "show",
+    "name": "Leaving Soon - Series",
+    "description": "Manual cleanup collection. Items added here are removed 7 days later.",
+    "isActive": true,
+    "useRules": false,
+    "arrAction": 0,
+    "dataType": "show",
+    "sonarrSettingsId": 1,
+    "additionalArrSettingsIds": [
+      2
+    ],
+    "keepInMaintainerrOnly": false,
+    "listExclusions": false,
+    "forceSeerr": true,
+    "cleanupLeftoverFolders": true,
+    "collection": {
+      "visibleOnRecommended": true,
+      "visibleOnHome": true,
+      "deleteAfterDays": 7,
+      "manualCollection": false,
+      "keepLogsForMonths": 6
+    },
+    "rules": []
+  }
+]

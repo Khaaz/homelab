@@ -262,3 +262,33 @@ identity_providers:
         authorization_policy: 'one_factor'
         claims_policy: 'default_id_token'
         consent_mode: implicit
+
+      - client_id: 'seerr'
+        client_name: 'seerr'
+        client_secret: '${SEERR_OIDC_CLIENT_SECRET}'
+        redirect_uris:
+          - 'https://seerr.${INTERNAL_DOMAIN}/api/v1/auth/oidc/callback'
+          - 'https://request.${INTERNAL_DOMAIN}/api/v1/auth/oidc/callback'
+        scopes:
+          - 'openid'
+          - 'email'
+          - 'groups'
+          - 'profile'
+        authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
+        consent_mode: implicit
+
+      - client_id: 'seerr-external'
+        client_name: 'seerr-external'
+        client_secret: '${SEERR_EXTERNAL_OIDC_CLIENT_SECRET}'
+        redirect_uris:
+          - 'https://seerr.${EXTERNAL_DOMAIN}/api/v1/auth/oidc/callback'
+          - 'https://request.${EXTERNAL_DOMAIN}/api/v1/auth/oidc/callback'
+        scopes:
+          - 'openid'
+          - 'email'
+          - 'groups'
+          - 'profile'
+        authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
+        consent_mode: implicit

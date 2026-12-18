@@ -178,6 +178,11 @@
       <Url>https://raw.githubusercontent.com/Buco7854/jellyfin-plugin-sso/manifest-release/manifest.json</Url>
       <Enabled>true</Enabled>
     </RepositoryInfo>
+    <RepositoryInfo>
+      <Name>Moonbase</Name>
+      <Url>https://raw.githubusercontent.com/Moonfin-Client/Plugin/refs/heads/master/manifest.json</Url>
+      <Enabled>true</Enabled>
+    </RepositoryInfo>
   </PluginRepositories>
   <EnableExternalContentInSuggestions>true</EnableExternalContentInSuggestions>
   <ImageExtractionTimeoutMs>0</ImageExtractionTimeoutMs>

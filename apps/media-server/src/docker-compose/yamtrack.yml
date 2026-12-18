@@ -1,4 +1,24 @@
 services:
+  yamtrack-pre-start:
+    image: alpine:3.25.0
+    container_name: yamtrack-pre-start
+    networks:
+      media-server:
+        ipv4_address: ${MEDIA_SERVER_DOCKER_SUBNET:?err}.43
+    command:
+      - /bin/sh
+      - -c
+      - /scripts/backup_restore.sh --mode restore --type sqlite --app yamtrack --source /yamtrack/db/db.sqlite3
+    volumes:
+      - ${APPS_FOLDER:?err}/yamtrack/db:/yamtrack/db
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${SCRIPTS_FOLDER:?err}:/scripts
+    environment:
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_ROOT=/mnt/backups
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
+
   # Yamtrack - Media tracker / watchlist
   yamtrack:
     container_name: yamtrack
@@ -8,11 +28,14 @@ services:
       media-server:
         ipv4_address: ${MEDIA_SERVER_DOCKER_SUBNET:?err}.22
     depends_on:
-      - yamtrack-redis
+      yamtrack-redis:
+        condition: service_started
+      yamtrack-pre-start:
+        condition: service_completed_successfully
     ports:
       - ${PORT_UI_YAMTRACK:?err}:8000
     volumes:
-      - ${APPS_DATA_FOLDER:?err}/yamtrack/db:/yamtrack/db
+      - ${APPS_FOLDER:?err}/yamtrack/db:/yamtrack/db
       - ${SCRIPTS_FOLDER:?err}:/scripts
     environment:
       - PUID=${PUID:?err}

@@ -108,10 +108,11 @@ flowchart LR
 | Service / Container | Docker IP | Host -> Container Port | Env Variable | SWAG Hostname(s) | Auth Gate |
 |---|---|---|---|---|---|
 | `mm-dozzle-agent` | `172.19.10.9` | `7007:7007/tcp` | `DOZZLE_AGENT_PORT` | — | Internal only (`mgmt`) |
-| `gluetun` *(VPN)* | `172.19.10.10` | `8320:8320`, `8888:8888/tcp`, `8388:8388/tcp,udp` | `PORT_SERVICE_GLUETUN=8320` | — | Internal VPN gateway |
-| `qbittorrent` *(via `gluetun`)* | `service:gluetun` | `8200:8200/tcp`, `6881:6881/tcp,udp` | `PORT_UI_QBITTORRENT=8200`, `PORT_SERVICE_QBITTORRENT=6881` | `{qbittorrent,qbit,torrents}.<INTERNAL>` | Authelia ForwardAuth (UI bypass on local subnet) |
+| `gluetun` *(VPN)* | `172.19.10.10` | `8320:8320`, `8888:8888/tcp`, `8388:8388/tcp,udp` | `PORT_SERVICE_GLUETUN=8320` | — | Internal VPN gateway (`FIREWALL_OUTBOUND_SUBNETS` includes Docker `.0/24`) |
+| `qbittorrent` *(via `gluetun`, pre-start `.42`)* | `service:gluetun` | `8200:8200/tcp`, `6881:6881/tcp,udp` | `PORT_UI_QBITTORRENT=8200`, `PORT_SERVICE_QBITTORRENT=6881` | `{qbittorrent,qbit,torrents}.<INTERNAL>` | Authelia ForwardAuth (UI bypass on local subnet) |
 | `prowlarr` | `172.19.10.15` | `9696:9696/tcp` | `PORT_UI_PROWLARR=9696` | `{prowlarr,indexers}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
 | `flaresolverr` | `172.19.10.16` | `8191:8191/tcp` | `PORT_SERVICE_FLARESOLVERR=8191` | — | Internal only |
+| `cross-seed` *(pre-start `.47`)* | `172.19.10.17` | `2468:2468/tcp` | `PORT_SERVICE_CROSS_SEED=2468` | — | Internal only (`API_KEY_CROSS_SEED` webhook from qBittorrent) |
 | `bazarr` | `172.19.10.21` | `6767:6767/tcp` | `PORT_UI_BAZARR=6767` | `{bazarr,subtitles}.<INTERNAL>` | Authelia ForwardAuth |
 | `radarr` | `172.19.10.22` | `7878:7878/tcp` | `PORT_UI_RADARR=7878` | `{radarr,movies}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
 | `radarr4k` | `172.19.10.23` | `7879:7878/tcp` | `PORT_UI_RADARR4K=7879` | `{radarr4k,movies4k}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
@@ -125,8 +126,9 @@ flowchart LR
 |---|---|---|---|---|---|
 | `ms-dozzle-agent` | `172.20.1.9` | `7007:7007/tcp` | `DOZZLE_AGENT_PORT` | — | Internal only (`mgmt`) |
 | `jellyfin` *(pre-start `.41`)* | `172.20.1.11` | `8096:8096/tcp`, `7359:7359/udp` | `PORT_UI_JELLYFIN=8096` | `{jellyfin,jelly,media}.<INTERNAL>`, `{jellyfin,jelly,media}.<EXTERNAL>` | Native Authelia OIDC (`Buco7854/jellyfin-plugin-sso`) |
-| `seerr` | `172.20.1.21` | `5056:5055/tcp` | `PORT_UI_SEERR=5056` | `{seerr,request}.<INTERNAL>`, `{seerr,request}.<EXTERNAL>` | Authelia ForwardAuth *(native OIDC in Phase 3A)* |
-| `yamtrack` *(+ redis `.32`)* | `172.20.1.22` | `8090:8000/tcp` | `PORT_UI_YAMTRACK=8090` | `{yamtrack,tracker}.<INTERNAL>`, `{yamtrack,tracker}.<EXTERNAL>` | Native Authelia OIDC (`SOCIALACCOUNT_ONLY=True`) |
+| `seerr` *(pre-start `.42`)* | `172.20.1.21` | `5056:5055/tcp` | `PORT_UI_SEERR=5056` | `{seerr,request}.<INTERNAL>`, `{seerr,request}.<EXTERNAL>` | Authelia ForwardAuth + Jellyfin auth *(OIDC clients pre-seeded)* |
+| `yamtrack` *(pre-start `.43`, redis `.32`)* | `172.20.1.22` | `8090:8000/tcp` | `PORT_UI_YAMTRACK=8090` | `{yamtrack,tracker}.<INTERNAL>`, `{yamtrack,tracker}.<EXTERNAL>` | Native Authelia OIDC (`SOCIALACCOUNT_ONLY=True`) |
+| `media-server-backup` *(cron sidecar)* | `172.20.1.49` | — | — | — | Tier C scheduled SQLite backups (`yamtrack`, `jellyfin`, `seerr`) |
 | `plex` *(frozen `.disabled`)* | `172.20.1.10` | `32400/tcp`, `32410–32414/udp` | `PORT_UI_PLEX=32400` | `*.plex.*.disabled` | Frozen reference only |
 
 ### `sandbox` (`10.10.31.14` | Docker `172.30.4.0/24` | Local agent `7011`)

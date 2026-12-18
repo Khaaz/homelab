@@ -13,12 +13,13 @@ SCRIPT_DIR=$(get_script_dir)
 usage() {
 	echo "Usage: $0 --mode <backup|restore> --type <sqlite|mariadb|postgres|tar> --app <name> --source <path-or-db> [--retention <N>]"
 	echo "  ENV:"
-	echo "    BACKUP_ENABLED  Must be 'true' to run (default: false)"
-	echo "    BACKUP_ROOT     Base backup directory (default: /mnt/backups)"
-	echo "    DB_HOST         Database host (for mariadb/postgres)"
-	echo "    DB_PORT         Database port (optional)"
-	echo "    DB_USER         Database user (for mariadb/postgres)"
-	echo "    DB_PASSWORD     Database password (for mariadb/postgres)"
+	echo "    BACKUP_ENABLED     Must be 'true' to run (default: false)"
+	echo "    BACKUP_ROOT        Base backup directory (default: /mnt/backups)"
+	echo "    BACKUP_WEBHOOK_URL Optional webhook URL notified after successful backup"
+	echo "    DB_HOST            Database host (for mariadb/postgres)"
+	echo "    DB_PORT            Database port (optional)"
+	echo "    DB_USER            Database user (for mariadb/postgres)"
+	echo "    DB_PASSWORD        Database password (for mariadb/postgres)"
 	exit 1
 }
 
@@ -26,7 +27,7 @@ MODE=""
 TYPE=""
 APP=""
 SOURCE=""
-RETENTION="7"
+RETENTION="4"
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -47,7 +48,7 @@ while [ $# -gt 0 ]; do
 			shift 2
 			;;
 		--retention)
-			RETENTION="${2:-7}"
+			RETENTION="${2:-4}"
 			shift 2
 			;;
 		--help|-h)
@@ -114,8 +115,22 @@ find_latest_backup() {
 	ls -1t "$BACKUP_DIR"/*."$ext" 2>/dev/null | head -n 1 || true
 }
 
+send_webhook() {
+	local artifact="$1"
+	local url="${BACKUP_WEBHOOK_URL:-}"
+	[ -z "$url" ] && return 0
+
+	ensure_tool curl
+	local payload
+	payload="{\"content\":\"[backup] ${APP} (${TYPE}) succeeded -> $(basename "$artifact")\"}"
+	if ! curl -fsS -X POST -H "Content-Type: application/json" -d "$payload" "$url" >/dev/null 2>&1; then
+		echo "WARN: Backup webhook notification failed for ${APP}." >&2
+	fi
+}
+
 do_backup() {
 	mkdir -p "$BACKUP_DIR"
+	local dest=""
 	case "$TYPE" in
 		sqlite)
 			if [ ! -f "$SOURCE" ]; then
@@ -123,7 +138,7 @@ do_backup() {
 				return 0
 			fi
 			ensure_tool sqlite3 sqlite
-			local dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.sqlite"
+			dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.sqlite"
 			local tmp="${dest}.tmp"
 			sqlite3 "$SOURCE" ".backup '$tmp'"
 			mv -f "$tmp" "$dest"
@@ -135,7 +150,7 @@ do_backup() {
 			local dump_bin="mariadb-dump"
 			command -v "$dump_bin" >/dev/null 2>&1 || dump_bin="mysqldump"
 			command -v "$dump_bin" >/dev/null 2>&1 || { echo "ERROR: mariadb-dump/mysqldump not found." >&2; exit 1; }
-			local dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.sql.gz"
+			dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.sql.gz"
 			local tmp="${dest}.tmp"
 			MYSQL_PWD="${DB_PASSWORD:-}" "$dump_bin" \
 				-h "${DB_HOST:?err}" \
@@ -149,7 +164,7 @@ do_backup() {
 			;;
 		postgres)
 			command -v pg_dump >/dev/null 2>&1 || { echo "ERROR: pg_dump not found." >&2; exit 1; }
-			local dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.dump.gz"
+			dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.dump.gz"
 			local tmp="${dest}.tmp"
 			PGPASSWORD="${DB_PASSWORD:-}" pg_dump \
 				-h "${DB_HOST:?err}" \
@@ -166,7 +181,7 @@ do_backup() {
 				echo "WARN: Directory '$SOURCE' not found; skipping backup."
 				return 0
 			fi
-			local dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.tar.gz"
+			dest="$BACKUP_DIR/${APP}_${TIMESTAMP}.tar.gz"
 			local tmp="${dest}.tmp"
 			tar -czf "$tmp" -C "$(dirname "$SOURCE")" "$(basename "$SOURCE")"
 			mv -f "$tmp" "$dest"
@@ -175,6 +190,7 @@ do_backup() {
 			echo "OK: Tar backup written to $dest"
 			;;
 	esac
+	send_webhook "$dest"
 }
 
 do_restore() {
@@ -205,6 +221,9 @@ do_restore() {
 				exit 1
 			fi
 			mv -f "$tmp" "$SOURCE"
+			if [ -n "${PUID:-}" ] && [ -n "${PGID:-}" ]; then
+				chown "${PUID}:${PGID}" "$SOURCE"
+			fi
 			echo "OK: Restored SQLite backup '$latest' -> '$SOURCE'"
 			;;
 		mariadb)
@@ -256,6 +275,9 @@ do_restore() {
 			fi
 			mkdir -p "$(dirname "$SOURCE")"
 			tar -xzf "$latest" -C "$(dirname "$SOURCE")"
+			if [ -n "${PUID:-}" ] && [ -n "${PGID:-}" ]; then
+				chown -R "${PUID}:${PGID}" "$SOURCE"
+			fi
 			echo "OK: Restored tar backup '$latest' -> '$SOURCE'"
 			;;
 	esac

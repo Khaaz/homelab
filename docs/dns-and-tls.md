@@ -38,19 +38,23 @@ Queries outside local zones are forwarded to Cloudflare (`1.1.1.1`, `2606:4700:4
 
 ## 3. AdGuard Home (`v1.0.2`)
 
-Configured declaratively via `apps/dns/apps/adguard/_setup/templates/conf.yml` (`schema_version: 31`):
+Configured declaratively via `apps/dns/apps/adguard/_setup/templates/conf.yml` (`schema_version: 31`) and `apps/dns/apps/adguard/_setup/bash/render_config.sh`:
 - **Upstream & Bootstrap**: Points directly to `${UNBOUND_IP}:5335`.
+- **Caching**: `cache_optimistic: true` enabled for fast repeat lookups with asynchronous stale-entry refresh.
 - **Web UI & DoH**: Exposed on host port `5301` (`adguard.<INTERNAL_DOMAIN>` behind Authelia ForwardAuth).
-- **Filter Lists** (7 enabled lists, updated every `24h`):
+- **Custom Rules (`_setup/templates/user_rules.txt`)**: Rendered into `user_rules` on every start, including DoH/Private Relay canary domains (`use-application-dns.net`, `mask.icloud.com`, `mask-h2.icloud.com`).
+- **Filter Lists** (11 enabled lists, updated every `12h`):
   1. AdGuard DNS filter (`filter_1.txt`)
-  2. AdAway Default Blocklist (`filter_2.txt`)
-  3. OISD Big (`https://big.oisd.nl`)
-  4. 1Hosts Lite (`adblock.txt`)
-  5. StevenBlack Unified (`hosts`)
-  6. DandelionSprout AntiMalware (`AntiMalwareHosts.txt`)
-  7. Phishing.army (`phishing_army_blocklist_extended.txt`)
-
-*(Scheduled ad-blocking improvements, `12h` filter refresh, and DoH bypass prevention are tracked in Phase 3C.)*
+  2. HaGeZi Multi PRO (`pro.txt`)
+  3. HaGeZi Threat Intelligence Feeds (`tif.txt`)
+  4. OISD Blocklist Big (`https://big.oisd.nl`)
+  5. AdGuard DNS Popup Hosts filter (`filter_59.txt`)
+  6. HaGeZi Encrypted DNS/VPN/TOR/Proxy Bypass (`doh-vpn-proxy-bypass.txt`)
+  7. Perflyst and Dandelion Sprout Smart-TV Blocklist (`filter_7.txt`)
+  8. HaGeZi Native Telemetry — Windows/Office (`native.winoffice.txt`)
+  9. HaGeZi Native Telemetry — Apple (`native.apple.txt`)
+  10. HaGeZi Native Telemetry — Samsung (`native.samsung.txt`)
+  11. HaGeZi Native Telemetry — LG webOS (`native.lgwebos.txt`)
 
 ---
 

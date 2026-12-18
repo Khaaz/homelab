@@ -1,0 +1,33 @@
+services:
+  # Scheduled Tier C SQLite backups to NAS (/mnt/backups/{yamtrack,jellyfin,seerr})
+  media-server-backup:
+    image: alpine:3.25.0
+    container_name: media-server-backup
+    restart: unless-stopped
+    networks:
+      media-server:
+        ipv4_address: ${MEDIA_SERVER_DOCKER_SUBNET:?err}.49
+    depends_on:
+      yamtrack:
+        condition: service_started
+        restart: false
+      jellyfin:
+        condition: service_started
+        restart: false
+      seerr:
+        condition: service_started
+        restart: false
+    command:
+      - /bin/sh
+      - /_setup/bash/start_cron.sh
+    volumes:
+      - ${APPS_FOLDER:?err}/yamtrack/db:/apps/yamtrack/db
+      - ${APPS_FOLDER:?err}/jellyfin/config/data/data:/apps/jellyfin/config/data/data
+      - ${APPS_FOLDER:?err}/seerr/config/db:/apps/seerr/config/db
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${APPS_FOLDER:?err}/backup/_setup:/_setup
+      - ${SCRIPTS_FOLDER:?err}:/scripts
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_WEBHOOK_URL=${BACKUP_WEBHOOK_URL:-}

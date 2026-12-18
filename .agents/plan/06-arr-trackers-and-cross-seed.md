@@ -1,6 +1,17 @@
 # Phase 3B: Arr Stack — Dynamic French Trackers & Cross-Seeding
 
-**Goal**: Clean out dead/legacy public trackers in `media-management`, manage all public and private French trackers (**`C411`**, **`V3X`**) from **one unified declarative config file** synced via Prowlarr's **`/api/v1/indexer`** REST API on every redeploy (zero SQL edits needed to add/edit/remove trackers), and deploy automated **`cross-seed`** with zero-space hardlinks.
+> **Status**: **Done** *(implementation complete; live runtime verification in Phase 1D)*
+
+**Goal**: Clean out dead/legacy public trackers in `media-management`, manage all public and private French trackers (**`C411`**, **`V3X`**) from **one unified declarative config file** synced via Prowlarr's **`/api/v1/indexer`** REST API on every redeploy (zero SQL edits needed to add/edit/remove trackers), deploy automated **`cross-seed`** with zero-space hardlinks, tune `x265 (HD)`, and seed Maintainerr dry-run rules.
+
+### Implemented Files
+- `config/global-config.default.toml`, `apps/media-management/config/{app-config.template.toml,.env.template,networking.env.default}`: Added `PROWLARR_TRACKERS`, `C411_API_KEY`, `V3X_API_KEY`, `API_KEY_CROSS_SEED`, and `PORT_SERVICE_CROSS_SEED=2468`.
+- `apps/media-management/apps/prowlarr/_setup/sql/init.sql`: Removed static legacy `Indexers` rows (`1337x`–`ZkTorrent`) so `sync_trackers.sh` manages indexers exclusively via API.
+- `apps/media-management/apps/prowlarr/_setup/templates/trackers.json`, `_setup/bash/sync_trackers.sh`, `src/docker-compose/prowlarr.yml`: Added unified tracker catalog (`1337x`, `tpb`, `torrent9`, `limetorrents`, `c411`, `v3x`) and idempotent `/api/v1/indexer` + `ApplicationIndexerSync` reconciler in `post_start`.
+- `apps/media-management/src/docker-compose/cross-seed.yml`, `apps/media-management/apps/cross-seed/_setup/{templates/config.js,bash/init_config.sh}`, `infra/init.sh`, `src/docker-compose/gluetun.yml`: Deployed `ghcr.io/cross-seed/cross-seed:6.13.10` (`172.19.10.17`), dynamic private-only Prowlarr torznab discovery rendered via `parse_file.sh`, `/mnt/data/torrents/cross-seed` hardlinks, and `FIREWALL_OUTBOUND_SUBNETS` access from Gluetun.
+- `apps/media-management/apps/qbittorrent/{_setup/templates/qBittorrent.conf,.gitignore}`, `src/docker-compose/qbittorrent.yml`: Templated `qBittorrent.conf` in `qbittorrent-pre-start` with `[AutoRun]` webhook to `cross-seed:2468/api/webhook`.
+- `apps/media-management/apps/{radarr,radarr4k,sonarr,sonarr4k}/_setup/sql/init.sql`: Set CF ID `23` (`x265 (HD)`) score to `100` across `Multi VO` / `Multi VF` / `4K` profiles (and set `radarr4k` CF `91` `x265 (no HDR/DV)` to `0` to match `sonarr4k`).
+- `apps/media-management/apps/maintainerr/_setup/{templates/rules.json,bash/sync_rules.sh}` & `src/docker-compose/maintainerr.yml`: Seeded 3 dry-run (`DO_NOTHING`) review rules + 2 manual `"Leaving Soon"` deletion collections from declarative `rules.json` via dynamic Jellyfin library lookup.
 
 ---
 

@@ -22,3 +22,10 @@ chmod -R 2777 /mnt/data
 mkdir -p /mnt/apps-data/yamtrack
 chown -R nobody:nogroup /mnt/apps-data
 chmod -R 2777 /mnt/apps-data
+
+# Create backup directories for Tier C NVMe database dumps
+if [ -d /mnt/backups ]; then
+	mkdir -p /mnt/backups/jellyfin /mnt/backups/seerr /mnt/backups/yamtrack
+	chown -R nobody:nogroup /mnt/backups/jellyfin /mnt/backups/seerr /mnt/backups/yamtrack
+	chmod -R 2777 /mnt/backups/jellyfin /mnt/backups/seerr /mnt/backups/yamtrack
+fi

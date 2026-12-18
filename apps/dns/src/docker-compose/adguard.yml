@@ -8,7 +8,7 @@ services:
     command:
       - /bin/sh
       - -c
-      - /scripts/parse_file.sh /_setup/templates/conf.yml /opt/adguardhome/conf/AdGuardHome.yaml
+      - /_setup/bash/render_config.sh
     volumes:
       - ${APPS_FOLDER:?err}/adguard/conf:/opt/adguardhome/conf # config
       - ${APPS_FOLDER:?err}/adguard/_setup:/_setup # setup

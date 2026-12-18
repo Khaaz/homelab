@@ -151,3 +151,56 @@ wget https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-fil
 
 ffmpeg -hwaccel vaapi -vaapi_device /dev/dri/renderD129 -i test720p.mp4 -vf 'format=nv12,hwupload' -c:v h264_vaapi -b:v 1M -c:a aac test720p_transcoded.mp4
 ```
+
+## Smart TV Clients (Moonfin)
+
+The **Moonbase** server plugin is installed automatically on Jellyfin. Stock Jellyfin Web remains at `https://jellyfin.<domain>/`, while the Moonfin web interface is served side-by-side at `https://jellyfin.<domain>/Moonfin/Web/`. Seerr integration (`http://172.20.1.21:5055`) and cross-device settings sync are preconfigured server-side, so TV clients require no separate Seerr configuration.
+
+For upstream updates and device-specific notes, see the [Moonfin Smart-TV Wiki](https://github.com/Moonfin-Client/Smart-TV/wiki/Installation-and-Sideloading).
+
+### LG webOS (2016+, webOS 3.0+)
+
+Samsung and LG do not list Moonfin in their official TV stores, so it is installed via **Developer Mode** (no root required).
+
+1. **Create an LG Developer Account**: Register at <https://developer.lge.com/>.
+2. **Enable Developer Mode on the TV**:
+   - Open **LG Content Store** on the TV, search for **Developer Mode**, and install it.
+   - Launch **Developer Mode**, sign in with your LG Developer account, toggle **Dev Mode Status** to **ON**, and reboot the TV when prompted.
+   - Re-open **Developer Mode**, toggle **Key Server** to **ON**, and note the **IP Address** and **Passphrase** shown on screen.
+3. **Install Dev Manager Desktop on your PC**:
+   - Download the installer for your OS (`.msi`, `.dmg`, `.AppImage`, or `.deb`) from [webosbrew/dev-manager-desktop Releases](https://github.com/webosbrew/dev-manager-desktop/releases).
+   - Open **webOS Dev Manager**, click **Add Device** -> **Developer Mode**, and enter the TV IP address and passphrase.
+4. **Install Moonfin (pick one method)**:
+   - **Option A — Homebrew Channel (Recommended, includes in-app updates)**:
+     1. In **webOS Dev Manager** -> **Apps** -> **Available**, install **Homebrew Channel**.
+     2. Open **Homebrew Channel** on the TV, locate **Moonfin**, and install it.
+   - **Option B — Direct `.ipk` Sideload**:
+     1. Download `Moonfin_webOS_v*.ipk` from [Moonfin-Client/Smart-TV Releases](https://github.com/Moonfin-Client/Smart-TV/releases).
+     2. In **webOS Dev Manager**, click **Install** (or drag and drop the `.ipk` file), or push from CLI with `ares-install -d <device> Moonfin_webOS_v*.ipk`.
+5. **Prevent Developer Mode Session Expiry**:
+   - LG Developer Mode resets after its session timer (wiped sideloaded apps unless renewed). Enable automatic session renewal inside **webOS Dev Manager** / **Homebrew Channel** (**Auto Dev Token Refresh**) so the developer token renews automatically.
+
+### Samsung Tizen (2017+, Tizen 3.0+)
+
+1. Download the `.wgt` package from [Moonfin-Client/Smart-TV Releases](https://github.com/Moonfin-Client/Smart-TV/releases):
+   - `Moonfin_Tizen_Regular_v*.wgt` (square launcher icon)
+   - `Moonfin_Tizen_Oblong_v*.wgt` (oblong launcher icon)
+2. On the TV, open **Apps**, press **`12345`** on the remote, toggle **Developer Mode** to **ON**, enter your PC's LAN IP address, and reboot the TV.
+3. Sign and push the `.wgt` to the TV from your PC using [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) (or Tizen Studio `tizen install`).
+
+### Other Platforms
+
+- **Browser / Desktop**: `https://jellyfin.<domain>/Moonfin/Web/` (or `https://jellyfin.<domain>/` for stock Jellyfin).
+- **Android TV / Google TV**: Google Play Store or APK releases under [Moonfin-Client](https://github.com/Moonfin-Client).
+- **Fire TV (Vega OS)**: [Amazon Appstore](https://www.amazon.com/Moonfin/dp/B0H76BG3DW) or `Moonfin_Vega_v*.vpkg` via `vega device install-app`.
+- **Xbox**: [Microsoft Store](https://apps.microsoft.com/detail/9plb327dd51d) or `Moonfin_Xbox_v*.zip` via Xbox Device Portal in Developer Mode.
+
+### First Launch & TV Sign-In
+
+1. **Server URL**:
+   - **Recommended**: Enter `https://jellyfin.<EXTERNAL_DOMAIN>` (uses SWAG's public Let's Encrypt certificate, trusted by TVs without installing the internal `minica` root CA).
+   - **LAN Direct Alternative**: Enter `http://<HOST_LAN_IP>:8096` when inside the home LAN (`firewall-gw` forwards port `8096` directly to `media-server`).
+2. **Quick Connect Sign-In**:
+   - Select **Quick Connect** on the TV to display a 6-digit code.
+   - From a phone or PC, log in to `https://jellyfin.<EXTERNAL_DOMAIN>` (or `/Moonfin/Web/`) through Authelia SSO.
+   - Open **User -> Quick Connect** and authorize the code shown on the TV.

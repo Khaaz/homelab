@@ -1,4 +1,24 @@
 services:
+  seerr-pre-start:
+    image: alpine:3.25.0
+    container_name: seerr-pre-start
+    networks:
+      media-server:
+        ipv4_address: ${MEDIA_SERVER_DOCKER_SUBNET:?err}.42
+    command:
+      - /bin/sh
+      - -c
+      - /scripts/backup_restore.sh --mode restore --type sqlite --app seerr --source /app/config/db/db.sqlite3
+    volumes:
+      - ${APPS_FOLDER:?err}/seerr/config:/app/config # config
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
+    environment:
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_ROOT=/mnt/backups
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
+
   # Seerr - Media Requests
   seerr:
     image: ghcr.io/seerr-team/seerr:v3.5.2
@@ -8,6 +28,9 @@ services:
     networks:
       media-server:
         ipv4_address: ${MEDIA_SERVER_DOCKER_SUBNET:?err}.21
+    depends_on:
+      seerr-pre-start:
+        condition: service_completed_successfully
     user: ${PUID:?err}:${PGID:?err}
     ports:
       - ${PORT_UI_SEERR:?err}:5055

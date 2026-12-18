@@ -112,6 +112,7 @@
 	API_KEY_SONARR="generate_token(64)"
 	API_KEY_SONARR4K="generate_token(64)"
 	API_KEY_MAINTAINERR="generate_token(64)"
+	API_KEY_CROSS_SEED="generate_token(64)"
 
 	## Bazarr
 	# Optional: For automatic subtitles with Bazarr
@@ -120,14 +121,20 @@
 	OPENSUBTITLE_PASSWORD=""
 
 	## Prowlarr
-	# Private providers
-	# Optional: Sharewood indexer passkey
-	SHAREWOOD_PASSKEY=""
+	# Comma-separated list of tracker IDs from apps/media-management/apps/prowlarr/_setup/templates/trackers.json
+	# Available IDs: 1337x, tpb, torrent9, limetorrents, c411, v3x
+	PROWLARR_TRACKERS="1337x,tpb,torrent9,limetorrents,c411,v3x"
+	# Private tracker API keys (trackers requiring an unset key are skipped)
+	C411_API_KEY=""
+	V3X_API_KEY=""
 
 [media-server] # apps/media-server
 	enabled=true
 
 	MEDIA_SERVER_NAME="media-server"
+
+	# Automated Tier C SQLite backups to NAS (/mnt/backups/{yamtrack,jellyfin,seerr}) + first-boot auto-restore
+	BACKUP_ENABLED="true"
 
 	## Plex
 	# Token for the Plex server. It is generated the first time, when the server is claimed.
@@ -155,6 +162,9 @@
 	# Provide any value you want that will be used as API key
 	# Generator: https://it-tools.tech/token-generator
 	API_KEY_SEERR="generate_token(64)"
+	# Pre-seeded Authelia OIDC client secrets for upcoming native Seerr OIDC
+	SEERR_OIDC_CLIENT_SECRET="generate_token(64)"
+	SEERR_EXTERNAL_OIDC_CLIENT_SECRET="generate_token(64)"
 
 [nas] # apps/nas
 	enabled=true

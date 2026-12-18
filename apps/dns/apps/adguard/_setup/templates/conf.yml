@@ -49,7 +49,7 @@ dns:
   cache_size: 67108864
   cache_ttl_min: 0
   cache_ttl_max: 0
-  cache_optimistic: false
+  cache_optimistic: true
   bogus_nxdomain: []
   aaaa_disabled: false
   enable_dnssec: false
@@ -107,29 +107,44 @@ filters:
     name: AdGuard DNS filter
     id: 1
   - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt
-    name: AdAway Default Blocklist
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt
+    name: HaGeZi Multi PRO
     id: 2
   - enabled: true
-    url: https://big.oisd.nl
-    name: OISD Full
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt
+    name: HaGeZi Threat Intelligence Feeds
     id: 3
   - enabled: true
-    url: https://badmojr.github.io/1Hosts/Lite/adblock.txt
-    name: 1Hosts Lite
+    url: https://big.oisd.nl
+    name: OISD Blocklist Big
     id: 4
   - enabled: true
-    url: https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
-    name: StevenBlack Unified
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_59.txt
+    name: AdGuard DNS Popup Hosts filter
     id: 5
   - enabled: true
-    url: https://raw.githubusercontent.com/DandelionSprout/adfilt/master/Alternate%20versions%20Anti-Malware%20List/AntiMalwareHosts.txt
-    name: DandelionSprout AntiMalware
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh-vpn-proxy-bypass.txt
+    name: HaGeZi Encrypted DNS/VPN/TOR/Proxy Bypass
     id: 6
   - enabled: true
-    url: https://phishing.army/download/phishing_army_blocklist_extended.txt
-    name: Phishing.army
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_7.txt
+    name: Perflyst and Dandelion Sprout Smart-TV Blocklist
     id: 7
+  - enabled: true
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.winoffice.txt
+    name: HaGeZi Native Telemetry - Windows/Office
+    id: 8
+  - enabled: true
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.apple.txt
+    name: HaGeZi Native Telemetry - Apple
+    id: 9
+  - enabled: true
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.samsung.txt
+    id: 10
+  - enabled: true
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.lgwebos.txt
+    name: HaGeZi Native Telemetry - LG webOS
+    id: 11
 whitelist_filters: []
 user_rules: []
 dhcp:
@@ -176,7 +191,7 @@ filtering:
   safesearch_cache_size: 1048576
   parental_cache_size: 1048576
   cache_time: 30
-  filters_update_interval: 24
+  filters_update_interval: 12
   blocked_response_ttl: 10
   filtering_enabled: true
   rewrites_enabled: true

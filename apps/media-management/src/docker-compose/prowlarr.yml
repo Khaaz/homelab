@@ -48,7 +48,13 @@ services:
           - PORT_UI_RADARR4K=${PORT_UI_RADARR4K:?err}
           - PORT_UI_SONARR=${PORT_UI_SONARR:?err}
           - PORT_UI_SONARR4K=${PORT_UI_SONARR4K:?err}
-          - SHAREWOOD_PASSKEY=${SHAREWOOD_PASSKEY:?err}
+      - command: /_setup/bash/sync_trackers.sh
+        user: root
+        environment:
+          - API_KEY_PROWLARR=${API_KEY_PROWLARR:?err}
+          - PROWLARR_TRACKERS=${PROWLARR_TRACKERS:-}
+          - C411_API_KEY=${C411_API_KEY:-}
+          - V3X_API_KEY=${V3X_API_KEY:-}
 
   # Flaresolverr - Cloudflare Proxy Server 
   flaresolverr:

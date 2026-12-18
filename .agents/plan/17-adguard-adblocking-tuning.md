@@ -1,8 +1,12 @@
 # Track 17: AdGuard Home Ad-Blocking Tuning & Bypass Prevention (`Phase 3C`)
 
-> **Status**: **Pending (Scheduled after Phase 1D / Phase 3)**
+> **Status**: **Done** *(implementation complete; live runtime verification in Phase 1D)*
 
 **Goal**: Significantly improve AdGuard Home (`apps/dns`) ad, tracker, telemetry, and malware catch rates—automatically and 100% Config-as-Code—while preventing browsers/OSes/TVs from bypassing AdGuard DNS.
+
+### Implemented Files
+- `apps/dns/apps/adguard/_setup/templates/conf.yml`: Enabled `cache_optimistic: true`, set `filters_update_interval: 12`, and configured 11 blocklists (`AdGuard DNS filter`, `HaGeZi Multi PRO`, `HaGeZi TIF`, `OISD Blocklist Big`, `AdGuard DNS Popup Hosts filter`, `HaGeZi DoH/VPN/Proxy Bypass`, `Perflyst/Dandelion Sprout Smart-TV`, plus 4 `HaGeZi Native Telemetry` lists for Windows/Office, Apple, Samsung, and LG webOS).
+- `apps/dns/apps/adguard/_setup/templates/user_rules.txt`, `_setup/bash/render_config.sh`, `src/docker-compose/adguard.yml`: Added declarative `user_rules` templating blocking DoH/Private Relay canary domains (`use-application-dns.net`, `mask.icloud.com`, `mask-h2.icloud.com`) rendered by `adguard-pre-start`.
 
 ---
 

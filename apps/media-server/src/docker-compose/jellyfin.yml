@@ -9,18 +9,26 @@ services:
       - /bin/sh
       - -c
       - |
+        /scripts/backup_restore.sh --mode restore --type sqlite --app jellyfin --source /config/data/data/jellyfin.db
         /scripts/parse_file.sh /_setup/templates/system.xml /config/system.xml false
         /scripts/parse_file.sh /_setup/templates/branding.xml /config/branding.xml
         /scripts/parse_file.sh /_setup/templates/plugins/sso.xml /config/data/plugins/configurations/SSO-Auth.xml
         /scripts/parse_file.sh /_setup/templates/plugins/open-subtitles.xml /config/data/plugins/configurations/Jellyfin.Plugin.OpenSubtitles.xml
+        /scripts/parse_file.sh /_setup/templates/plugins/moonbase.xml /config/data/plugins/configurations/Moonfin.Server.xml
     volumes:
       - ${APPS_FOLDER:?err}/jellyfin/config:/config # config
       - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup     
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
     environment:
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_ROOT=/mnt/backups
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
       - MEDIA_SERVER_NAME=${MEDIA_SERVER_NAME:?err}
       - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
       - EXTERNAL_DOMAIN=${EXTERNAL_DOMAIN:?err}
+      - DOCKER_SUBNET=${MEDIA_SERVER_DOCKER_SUBNET:?err}
       - JELLYFIN_OIDC_CLIENT_SECRET=${JELLYFIN_OIDC_CLIENT_SECRET:?err}
       - JELLYFIN_EXTERNAL_OIDC_CLIENT_SECRET=${JELLYFIN_EXTERNAL_OIDC_CLIENT_SECRET:?err}
       # optional

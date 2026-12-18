@@ -38,3 +38,5 @@ services:
     post_start:
       - command: /scripts/execute_sql.sh /opt/data/maintainerr.sqlite
         user: root
+      - command: /_setup/bash/sync_rules.sh
+        user: root
