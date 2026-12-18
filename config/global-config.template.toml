@@ -95,14 +95,20 @@
 	OPENSUBTITLE_PASSWORD=""
 
 	## Prowlarr
-	# Private providers
-	# Optional: Sharewood indexer passkey
-	SHAREWOOD_PASSKEY=""
+	# Comma-separated list of tracker IDs from apps/media-management/apps/prowlarr/_setup/templates/trackers.json
+	# Available IDs: 1337x, tpb, torrent9, limetorrents, c411, v3x
+	PROWLARR_TRACKERS="1337x,tpb,torrent9,limetorrents,c411,v3x"
+	# Private tracker API keys (trackers requiring an unset key are skipped)
+	C411_API_KEY=""
+	V3X_API_KEY=""
 
 [media-server] # apps/media-server
 	enabled=true
 
 	MEDIA_SERVER_NAME="media-server"
+
+	# Automated Tier C SQLite backups to NAS (/mnt/backups/{yamtrack,jellyfin,seerr}) + first-boot auto-restore
+	BACKUP_ENABLED="true"
 	
 	## Plex
 	# Token for the Plex server. It is generated the first time, when the server is claimed.

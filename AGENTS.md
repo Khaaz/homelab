@@ -43,7 +43,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
   - `media-server` (Tier 3, `kernel: standard` for QSV): Jellyfin (+ Moonbase), Seerr, Yamtrack + Redis, `media-server-backup` *(Plex `.disabled`)*
   - `sandbox` (Tier 3): Traefik, Nginx, zone2
 - **Disabled / WIP Stacks** (`enabled=false` in [global-config.default.toml](config/global-config.default.toml)):
-  - `cloud` (Nextcloud, MariaDB, Redis), `home-automation` (Home Assistant), `immich` (Immich, ML, Redis, pgvecto-rs), `vault` (Vaultwarden), `vscode-server` (code-server), `notes` (placeholder), `whiteboard` (placeholder).
+  - `cloud` (Nextcloud + Collabora Online, MariaDB, Redis, Immich + VectorChord), `home-automation` (Home Assistant), `harness` (Agent Gateway), `ops` (Zot Registry, webhook gateway), `personal` (Notes, Bookmarks, Recipes, Whiteboard), `sharing` (File Transfer, URL Shortener).
 
 ---
 

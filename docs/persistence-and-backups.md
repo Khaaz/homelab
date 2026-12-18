@@ -37,7 +37,7 @@ The host separates disposable OS/VM disks from durable user data:
 
 | Path on HDD | Protocol | Allowed Sources | Mounted By (VM -> Path) | Purpose |
 |---|---|---|---|---|
-| `/data/apps/extern` | NFSv4 | `10.10.31.{11,13,15}` *(excludes `sandbox`)* | `media-server -> /mnt/apps-data` *(future `personal`, `sharing`)* | Extern-zone persistent app data |
+| `/data/apps/extern` | NFSv4 | `10.10.31.{11,13,15}` *(excludes `sandbox`)* | *(future `personal`, `sharing`)* | Extern-zone persistent app data |
 | `/data/apps/intern` | NFSv4 | `10.10.32.{11,12,13}` | *(future `cloud`, `home-automation`)* | Intern-zone persistent app data |
 | `/data/backups/extern` | NFSv4 | `10.10.31.{11,13,15}` *(excludes `sandbox`)* | `media-server -> /mnt/backups` (`/backups/{jellyfin,seerr,yamtrack}`) | Tier C backups for `extern` apps |
 | `/data/backups/intern` | NFSv4 | `10.10.32.{11,12,13}` | *(future `cloud`, `home-automation`)* | Tier C backups for `intern` apps |

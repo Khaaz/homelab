@@ -30,5 +30,5 @@ API_KEY_SONARR4K="${media-management.API_KEY_SONARR4K}"
 
 ### [!] MEDIA_SERVER
 # For homarr config
-# API_KEY_OVERSEERR="${media-server.API_KEY_OVERSEERR}"
+# API_KEY_SEERR="${media-server.API_KEY_SEERR}"
 # PLEX_CLAIM="${media-server.PLEX_CLAIM}"

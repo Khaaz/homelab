@@ -61,7 +61,7 @@ flowchart LR
 | `nas` | `114` | `2` | Active | `vmbr3` (`32`) | `10.10.32.30` | *No Docker* | `pci_sata_mapping` (8 TB HDD); routes `31` via `10.10.32.2` |
 | `vpn` | `115` | `2` | Active *(Phase 4A authkey)* | `vmbr4` | `10.10.4.10` | `172.18.3.0/24` | `/dev/net/tun` Tailscale subnet router |
 | `media-management` | `120` | `3` | Active | `vmbr3` (`32`) | `10.10.32.11` | `172.19.10.0/24`, `172.19.11.0/24` | NAS `/media -> /mnt/data`; routes `31` via `10.10.32.2` |
-| `media-server` | `121` | `3` | Active | `vmbr3` (`31`) | `10.10.31.11` | `172.20.1.0/24` | `kernel: standard`, `pci_igpu_mapping`; NAS `/media` + `/apps/extern`; routes `32` via `10.10.31.2` |
+| `media-server` | `121` | `3` | Active | `vmbr3` (`31`) | `10.10.31.11` | `172.20.1.0/24` | `kernel: standard`, `pci_igpu_mapping`; NAS `/media` + `/backups/extern`; routes `32` via `10.10.31.2` |
 | `sandbox` | `122` | `3` | Active | `vmbr3` (`31`) | `10.10.31.14` | `172.30.4.0/24` | Isolated from `intern` (`routes: []`) |
 | `cloud` | `123` | `3` | Planned *(Phase 4E)* | `vmbr3` (`32`) | `10.10.32.12` | `172.30.1.0/24` | Routes `31` via `10.10.32.2` *(NAS `/cloud` + `/backups/intern`)* |
 | `home-automation` | `124` | `3` | Planned *(Phase 4D)* | `vmbr3` (`32`) | `10.10.32.13` | `172.21.1.0/24` | Routes `31` via `10.10.32.2` |
