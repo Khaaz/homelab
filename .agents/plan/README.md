@@ -1,6 +1,6 @@
 # Homelab Master Plan
 
-> **Status**: **In Progress** — **Phase 0, 1A–1C, 3A, 3B & 3C** **complete**; **Phase 2 (`14-documentation-and-readmes.md` using `Q1`)** is next, followed by **Phase 1D Clean-Room Verification & Rollout**.
+> **Status**: **In Progress** — **Phase 0, 1A–1C, 3A–3C & 4A** **complete**; **Phase 2 (`14-documentation-and-readmes.md` using `Q1`)** is next, followed by **Phase 1D Clean-Room Verification & Rollout**.
 > **Context**: Load [AGENTS.md](../../AGENTS.md) and `.agents/*.md` before executing any phase.
 > **Open Questions & Decisions**: Resolve remaining open choices (`Q1` in Phase 2; `Q7`–`Q16` in Phase 5) in [questions-and-decisions.md](questions-and-decisions.md) as we reach each phase.
 
@@ -38,7 +38,7 @@ Every sub-plan and software choice follows three strict rules:
 | **Phase 3A** | **Done** *(smoke-tested in 1D)* | [05-media-moonfin-and-seerr.md](05-media-moonfin-and-seerr.md) | Auto-seeded **Moonbase** Jellyfin plugin (`moonbase.xml`), SWAG `/Moonfin/` proxy routes, pre-seeded **Seerr OIDC** clients + `trustProxy: true`, NAS `/mnt/backups` mount, and Smart TV install guide (`apps/media-server/README.md`). |
 | **Phase 3B** | **Done** *(smoke-tested in 1D)* | [06-arr-trackers-and-cross-seed.md](06-arr-trackers-and-cross-seed.md) | Removed static dead indexers, added `trackers.json` catalog + `PROWLARR_TRACKERS` + `sync_trackers.sh` (`/api/v1/indexer`), tuned TRaSH `x265 (HD)` (`+100`), added Maintainerr dry-run `sync_rules.sh`, and deployed private-only **`cross-seed:6.13.10`** + qBittorrent webhook. |
 | **Phase 3C** | **Done** *(smoke-tested in 1D)* | [17-adguard-adblocking-tuning.md](17-adguard-adblocking-tuning.md) | Upgraded AdGuard Home filter lists (`HaGeZi Multi PRO`, `TIF`, `OISD Big`, `DoH/VPN/Proxy Bypass`, Smart-TV + Native OS telemetry), set `12h` auto-refresh and `cache_optimistic: true`, and added declarative `user_rules.txt` + `render_config.sh`. |
-| **Phase 4A** | Pending | [08-vpn-tailscale.md](08-vpn-tailscale.md) | Enable **Tailscale** (`apps/vpn`) Subnet Router + Split DNS preserving the **exact local-LAN entry flow & firewall rules** (`jump` SSH, AdGuard -> SWAG + Authelia). |
+| **Phase 4A** | **Done** *(smoke-tested in 1D)* | [08-vpn-tailscale.md](08-vpn-tailscale.md) | Enable **Tailscale** (`apps/vpn`) Subnet Router + Split DNS preserving the **exact local-LAN entry flow & firewall rules** (`jump` SSH, AdGuard -> SWAG + Authelia). |
 | **Phase 4B** | Pending | [10-harness-agent-vm.md](10-harness-agent-vm.md) | Enable **`apps/harness`** (`4c / 8GB / 40GB`, `JAIL` VLAN `33`) as the isolated **Agent Gateway** exposing **Dozzle MCP `/api/mcp`** + `homelab-debug` over **Tailscale + SSH forced-command (`agent-ro`)**; Stage 2 autonomous agent (`OpenCode`) deferred to Phase 6. |
 | **Phase 4C** | Pending | [15-ops-redeploy-and-registry.md](15-ops-redeploy-and-registry.md) | Enable **`apps/ops`** (Tier 2 sub-management): **`zot`** Private Docker Registry (external `registry.<EXTERNAL_DOMAIN>` + internal, Tier A no backups) + **SWAG HMAC-SHA256 webhook** triggering targeted `redeploy-allowlisted.sh` image re-fetch & redeploy (keeping `jump` human-admin-only). |
 | **Phase 4D** | Pending | [09-home-automation.md](09-home-automation.md) | Enable **Home Assistant** (`apps/home-automation`, `INTERN` VLAN `32`) with `hass-oidc-auth`, automated `/api/onboarding/*`, Philips Hue, Xiaomi Home, and Ulanzi TC001 (`AWTRIX 3`). |
@@ -70,6 +70,7 @@ Every sub-plan and software choice follows three strict rules:
 | **`apps/ops` Registry & Webhook** | **`zot`** (`ghcr.io/project-zot/zot`) exposed internally + externally (`registry.<EXTERNAL_DOMAIN>`), **Tier A ephemeral (no image backups)**; automated redeploys triggered via **signed SWAG HMAC-SHA256 webhook** (`hooks.<EXTERNAL_DOMAIN>/redeploy/<app>`) targeting `zot` / configured registry. |
 | **`apps/cloud` Immich Scope** | Deploy Immich **without** `immich-machine-learning` for now (`immich-server` + `postgres:16-vectorchord` + `valkey` only) to keep `apps/cloud` lightweight. |
 | **`apps/sandbox` Deployer** | **`sbx` CLI only** for now (Dozzle handles visual logs/restarts; no separate deployer Web GUI). |
+| **LAN Access Policy (HA & `jump`)** | **HA (`Phase 4D`)**: strict per-device IP/port-allowlisted outbound HA -> LAN only (no port `22`, no blanket `192.168.1.0/24`, zero direct LAN -> HA ingress). **Manual LAN admin**: kept in `jump` for now (outbound-only to LAN `22` / explicitly allowlisted ports, reachable only via `firewall-gw` + key-only SSH, never initiated from LAN), with clearly separated scripts and commented packages (`global` vs `proxmox`/homelab vs `lan`). Dedicated **`lan-mgmt`** VM deferred to Phase 6. |
 
 ---
 
@@ -89,7 +90,7 @@ Every sub-plan and software choice follows three strict rules:
 | `nas` | Tier 2 / `INTERN` (32) | Single-HDD Alpine NFSv4/Samba (`-> Phase 6 TrueNAS`) | Active (Phase 1A `{apps,backups}/{extern,intern}`, scoped `/media`/`/cloud`, LAN `/share` + Phase 1B/1D) |
 | `reverse-proxy` | Tier 2 / Trunk | SWAG `5.11.0`, Authelia `4.39.28`, `minica`, Homer, `ddns-updater` | Active (Phase 1 upgrade) |
 | `management` | Tier 2 / `MGMT` | **Dozzle + MCP**, **Homarr v2**; *(Phase 5A: Observability `Q7`, Notifs `Q8`, Release Watcher `Q9`, Security Watcher `Q10`)* | Active (Phase 1 Dozzle swap) |
-| `vpn` | Tier 2 / `vmbr4` | **Tailscale** Subnet Router + Split DNS (local-LAN flow) | Planned (Phase 4A) |
+| `vpn` | Tier 2 / `vmbr4` | **Tailscale** Subnet Router + Split DNS (local-LAN flow) | Active (Phase 4A) |
 | `ops` | Tier 2 / `MGMT` | **Zot Docker Registry** (external + internal, no backup), **SWAG HMAC Webhook Redeploy Gateway** | Planned (Phase 4C) |
 | `media-management` | Tier 3 / `INTERN` (32) | Gluetun, qBittorrent, Prowlarr (unified `trackers` API v1 sync), FlareSolverr, Radarr/4K, Sonarr/4K, Bazarr, Maintainerr v3, `cross-seed` | Active (Phase 1 + 3B) |
 | `media-server` | Tier 3 / `EXTERN` (31) | Jellyfin 12.4 (+ Moonfin + `Buco7854`), Seerr v3, Yamtrack *(Plex frozen legacy)* | Active (Phase 1 + 3A) |

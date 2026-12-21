@@ -54,8 +54,10 @@
 1. **SWAG Proxy Conf (`apps/reverse-proxy/apps/swag/_setup/templates/nginx/proxy-confs/ha.internal.subdomain.conf` + optional external)**:
    - Include standard WebSocket headers (`Upgrade`, `Connection "Upgrade"`).
    - **Mobile Companion App & Native OIDC Routing**: With **`hass-oidc-auth`**, SWAG should **bypass Authelia ForwardAuth** on HA (`/api/`, `/auth/`, `/auth/oidc/*`, `/manifest.json`, `/service_worker.js` — i.e., rely on native `hass-oidc-auth` -> Authelia OIDC rather than double-gating with ForwardAuth) so WebSockets and the iOS/Android Companion App authenticate seamlessly via Authelia OIDC. Optionally configure HA's built-in `trusted_networks` only if passwordless LAN-only kiosks are ever desired.
-2. **Firewall & VLANs (`apps/home-automation/infra/`)**:
-   - Verify `proxmox.yml` VLAN placement vs IoT devices on home LAN (`192.168.1.0/24`) — local device discovery (Chromecast, ESPHome, Hue, Matter) requires either mDNS/firewall forwarding or LAN bridge visibility.
+2. **Firewall & VLANs (`apps/home-automation/infra/`, `firewall-gw`, Proxmox `interfaces.j2`)**:
+   - **Strict least-privilege HA -> LAN egress**: Allow only explicitly specified destination IPs and exact required ports/protocols per IoT device (e.g., Hue, AWTRIX, Xiaomi local API ports) across `firewall-gw` and Proxmox `interfaces.j2` (preserving `10.10.32.13` source identification without blanket `192.168.1.0/24` access). Explicitly block unnecessary ports (such as SSH `22/tcp`).
+   - **Zero direct LAN -> HA ingress**: Home LAN devices MUST NOT initiate direct connections to `home-automation` (only stateful `established,related` replies to HA-initiated flows; user/mobile app access goes exclusively through SWAG + `hass-oidc-auth`).
+   - Verify whether local device discovery (Hue, Xiaomi, AWTRIX, Matter/mDNS) needs targeted multicast/discovery handling or static IP configuration instead of opening broad LAN visibility.
 
 ---
 

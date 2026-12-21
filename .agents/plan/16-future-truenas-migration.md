@@ -26,6 +26,7 @@ Currently, the server has **one** 8 TB Seagate IronWolf SATA HDD passed through 
 ## 2. Other Deferred Phase 6 Items
 
 - **Home Assistant Advanced IoT**: Wall-mounted management kiosk mode tablet/screen, **ESPHome** nodes, and optional Zigbee/Thread USB coordinator + **Zigbee2MQTT** / **Mosquitto** (`apps/home-automation`).
+- **Dedicated LAN Management VM (`lan-mgmt`)**: Optional minimal non-Docker Alpine VM (reachable only via `jump`) to isolate manual home-LAN scripts, diagnostic packages, and SSH keys (e.g. Raspberry Pi, ISP/FAI or UniFi router, connected LAN devices) from `jump` if separating those duties becomes worthwhile later.
 - **Autonomous Monitoring Agents (`apps/harness` Stage 2)**: Scheduled autonomous health/log-triage agents inside `apps/harness` using the read-only Dozzle `/api/mcp` + `homelab-debug` boundary to summarize anomalies and send alerts.
 - **Additional Storage Hardware**: Update Proxmox memory allocation across VMs if RAM is expanded beyond 32 GB to accommodate TrueNAS ZFS ARC alongside `apps/cloud` and `apps/harness`.
 

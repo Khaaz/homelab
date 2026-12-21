@@ -50,7 +50,7 @@ flowchart LR
 
 | VM Name | `vm_id` | Tier | Status | Bridge / VLAN | VM IP(s) | Docker Subnet(s) | Static Routes / Special Config |
 |---|---|---|---|---|---|---|---|
-| `firewall-gw` | `100` | `0` | Active | `vmbr1`, `vmbr2`, `vmbr3` (`30–33`), `vmbr4` | `10.10.1.2`, `10.10.2.1`, `10.10.30.1`, `10.10.31.1`, `10.10.32.1`, `10.10.33.1`, `10.10.4.1` | *No Docker* | Kernel router + NAT/SNAT perimeter |
+| `firewall-gw` | `100` | `0` | Active | `vmbr1`, `vmbr2`, `vmbr3` (`30–33`), `vmbr4` | `10.10.1.2`, `10.10.2.1`, `10.10.30.1`, `10.10.31.1`, `10.10.32.1`, `10.10.33.1`, `10.10.4.1` | *No Docker* | Kernel router + NAT/SNAT perimeter; routes `100.64.0.0/10` via `10.10.4.10` |
 | `firewall-mgmt` | `101` | `1` | Active | `vmbr2`, `vmbr1`, `vmbr3` (`30–32`), `vmbr4` | `10.10.2.2`, `10.10.1.9`, `10.10.30.9`, `10.10.31.9`, `10.10.32.9`, `10.10.4.9` | *No Docker* | Kernel router for `jump` & `management` |
 | `firewall-srv` | `102` | `1` | Active | `vmbr3` (`31`, `32`) | `10.10.31.2`, `10.10.32.2` | *No Docker* | Kernel router between `extern` (31) & `intern` (32) |
 | `dns` | `103` | `1` | Active | `vmbr1` | `10.10.1.200` | `172.18.1.0/24` | Split-horizon DNS (Unbound + AdGuard) |
@@ -59,7 +59,7 @@ flowchart LR
 | `ops` | `112` | `2` | Planned *(Phase 4C)* | `vmbr2` | `10.10.2.12` | `172.18.5.0/24` | Routes all subnets via `10.10.2.2`; Zot + webhook |
 | `reverse-proxy` | `113` | `2` | Active | `vmbr3` (`30`, `31`, `32`) | `10.10.30.10` *(GW `.1`)*, `10.10.31.10`, `10.10.32.10` | `172.18.2.0/24` | Route `10.10.2.0/24` via `10.10.30.9` |
 | `nas` | `114` | `2` | Active | `vmbr3` (`32`) | `10.10.32.30` | *No Docker* | `pci_sata_mapping` (8 TB HDD); routes `31` via `10.10.32.2` |
-| `vpn` | `115` | `2` | Active *(Phase 4A authkey)* | `vmbr4` | `10.10.4.10` | `172.18.3.0/24` | `/dev/net/tun` Tailscale subnet router |
+| `vpn` | `115` | `2` | Active *(Phase 4A)* | `vmbr4` | `10.10.4.10` | `172.18.3.0/24` | `router: true`, `/dev/net/tun`, `network_mode: host` Tailscale subnet router (`192.168.1.200/32`) |
 | `media-management` | `120` | `3` | Active | `vmbr3` (`32`) | `10.10.32.11` | `172.19.10.0/24`, `172.19.11.0/24` | NAS `/media -> /mnt/data`; routes `31` via `10.10.32.2` |
 | `media-server` | `121` | `3` | Active | `vmbr3` (`31`) | `10.10.31.11` | `172.20.1.0/24` | `kernel: standard`, `pci_igpu_mapping`; NAS `/media` + `/backups/extern`; routes `32` via `10.10.31.2` |
 | `sandbox` | `122` | `3` | Active | `vmbr3` (`31`) | `10.10.31.14` | `172.30.4.0/24` | Isolated from `intern` (`routes: []`) |
@@ -145,7 +145,7 @@ flowchart LR
 |---|---|---|---|
 | `jump` (`10.10.2.10`) | `10.10.2.10` | `22/tcp` *(DNAT from LAN `2222`)* | Human SSH bastion only (`redeploy_app.sh`) |
 | `nas` (`10.10.32.30`) | `10.10.32.30` | `22/tcp` *(jump)*, `2049/tcp` *(NFSv4)*, `445/tcp` *(Samba)* | Zone-isolated exports (`/apps/{extern,intern}`, `/backups/{extern,intern}`, `/media`, `/cloud`, `/share`) |
-| `vpn` (`10.10.4.10`) | `10.10.4.10` | `7007/tcp` (`vpn-dozzle-agent`), Tailscale UDP/WireGuard | Local agent `7013`; Tailscale subnet router (`Phase 4A`) |
+| `vpn` (`10.10.4.10`) | `10.10.4.10` | `7007/tcp` (`vpn-dozzle-agent`), `41641/udp` (Tailscale WireGuard) | Local agent `7013`; Tailscale subnet router (`192.168.1.200/32`) |
 
 ### Planned Stacks (Scaffolded — `enabled=false`)
 
@@ -172,7 +172,8 @@ All routers and VMs enforce `policy drop` on `input` and `forward` chains (`loop
 
 | Direction / Type | Source | Destination | Port(s) | Action |
 |---|---|---|---|---|
-| **DNAT** *(Internet/External)* | `!= 10.10.0.0/16` | `reverse-proxy` (`10.10.30.10`) | `443/tcp` | `dnat to 10.10.30.10:443` |
+| **DNAT** *(Internet/External)* | `eth0`, `!= 10.10.0.0/16` | `reverse-proxy` (`10.10.30.10`) | `443/tcp` | `dnat to 10.10.30.10:443` |
+| **DNAT** *(VPN LAN-Entry Flow)* | `eth3`, `100.64.0.0/10` -> `192.168.1.200` | `dns` (`10.10.1.200`), `reverse-proxy` (`10.10.30.10`), `jump` (`10.10.2.10`) | `53->5300/tcp,udp`, `443->443/tcp`, `2222->22/tcp` | No SNAT (real `100.x.y.z` preserved); `100.64.0.0/10` dropped on `!= eth3`; non-DNAT `192.168.1.0/24` dropped |
 | **DNAT** *(Internal HTTPS)* | `10.10.0.0/16` | `reverse-proxy` (`10.10.30.10`) | `443/tcp` | `dnat to 10.10.30.10:5000` *(+ SNAT masquerade)* |
 | **DNAT** *(LAN Bastion)* | `192.168.1.0/24` | `jump` (`10.10.2.10`) | `2222 -> 22/tcp` | `dnat to 10.10.2.10:22` |
 | **DNAT** *(LAN DNS)* | `192.168.1.0/24` | `dns` (`10.10.1.200`) | `53 -> 5300/tcp,udp` | `dnat to 10.10.1.200:5300` *(AdGuard)* |
@@ -207,12 +208,12 @@ All routers and VMs enforce `policy drop` on `input` and `forward` chains (`loop
 | VM Group | Allowed SSH (`22/tcp`) | Allowed Dozzle (`7007/tcp`) | Application Ingress Rules |
 |---|---|---|---|
 | `firewall-gw`, `firewall-mgmt`, `firewall-srv` | `<subnet>.9` *(`firewall-mgmt`)* | — *(no Docker)* | Router forwarding only |
-| `jump` (`10.10.2.10`) | `192.168.1.0/24` *(explicit drop others)* | — *(no Docker)* | Bastion only |
+| `jump` (`10.10.2.10`) | `192.168.1.0/24`, `100.64.0.0/10` *(Tailscale via `firewall-gw`, explicit drop others)* | — *(no Docker)* | Bastion only |
 | `dns` (`10.10.1.200`) | `10.10.1.9` *(explicit drop)* | `10.10.1.9` *(explicit drop)* | `53/tcp,udp`, `5300/tcp,udp` host rules; `5301/tcp` Docker forward *(restricted by DMZ/RP)* |
 | `reverse-proxy` (`10.10.30.10`) | `10.10.30.9` *(explicit drop)* | `10.10.30.9` *(explicit drop)* | `443/tcp` from `!= 10.10.0.0/16`; `5000/tcp` from `10.10.0.0/16` |
 | `management` (`10.10.2.11`), `ops` (`10.10.2.12`) | `10.10.2.10` *(explicit drop)* | `ops`: `10.10.2.11` *(explicit drop)* | All ports from `10.10.30.10` *(RP; filtered in `firewall-mgmt`)* |
 | `nas` (`10.10.32.30`) | `10.10.32.9` *(explicit drop)* | — *(no Docker)* | `2049/tcp` from `31, 32, LAN`; `445/tcp` from `LAN` |
-| `vpn` (`10.10.4.10`) | `10.10.4.9` *(explicit drop)* | `10.10.4.9` *(explicit drop)* | WireGuard/Tailscale outbound (`established,related` inbound) |
+| `vpn` (`10.10.4.10`) | `10.10.4.9` *(explicit drop)* | `10.10.4.9` *(explicit drop)* | `41641/udp` WireGuard; `tailscale0` forward limited to `192.168.1.200:{53,443,2222}` (no SNAT) + optional exit-node `eth0` (+ SNAT) |
 | `media-server` (`10.10.31.11`) | `10.10.31.9` *(explicit drop)* | `10.10.31.9` *(explicit drop)* | All from RP (`10.10.31.10`) & `intern`; LAN `8096/tcp`, `7359/udp`, `32400/tcp`, `32410–32414/udp` |
 | `sandbox` (`10.10.31.14`) | `10.10.31.9` *(explicit drop)* | `10.10.31.9` *(explicit drop)* | All from RP (`10.10.31.10`) |
 | `personal` (`10.10.31.13`), `sharing` (`10.10.31.15`) | `10.10.31.9` *(explicit drop)* | `10.10.31.9` *(explicit drop)* | All from RP (`10.10.31.10`) & `intern` (`10.10.32.0/24`, filtered at `firewall-srv`) |

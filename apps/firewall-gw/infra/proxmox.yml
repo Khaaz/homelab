@@ -10,7 +10,9 @@ order_tier: 0
 config:
   docker: false
   router: true
-  routes: []
+  routes:
+    - network: 100.64.0.0/10 # tailscale (via vpn)
+      via: 10.10.4.10
   dns_servers: [1.1.1.1, 8.8.8.8]
 nics:
   - bridge: vmbr1 # gw

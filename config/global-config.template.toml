@@ -161,3 +161,13 @@
 
 [vpn] # apps/vpn
 	enabled=true
+
+	## Tailscale
+	# OAuth client secret (auth_keys Write scope for tag:homelab-router; optionally append ?ephemeral=false&preauthorized=true)
+	# or a reusable pre-auth key (tskey-auth-...). See apps/vpn/README.md.
+	TAILSCALE_OAUTH_CLIENT_SECRET=""
+	TAILSCALE_HOSTNAME="homelab-vpn"
+	# Advertised LAN entry IP only (AdGuard DNS :53, SWAG :443, jump SSH :2222) to preserve VLAN firewall isolation
+	TAILSCALE_ROUTES="192.168.1.200/32"
+	# OAuth clients require --advertise-tags; --snat-subnet-routes=false preserves real 100.64.0.0/10 client IPs; optionally append --advertise-exit-node
+	TAILSCALE_EXTRA_ARGS="--advertise-tags=tag:homelab-router --snat-subnet-routes=false"
