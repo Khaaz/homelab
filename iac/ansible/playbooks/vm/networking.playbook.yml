@@ -43,9 +43,17 @@
         cmd: "nft -f {{ nftable_dest }}"
       when: nft_update.changed
 
+    - name: Check if docker service exists
+      ansible.builtin.stat:
+        path: /etc/init.d/docker
+      register: docker_service
+      when: nft_update.changed
+
     - name: Restart docker to restore container connectivity
       ansible.builtin.service:
         name: docker
         state: restarted
-      when: nft_update.changed
+      when:
+        - nft_update.changed
+        - docker_service.stat.exists
 
