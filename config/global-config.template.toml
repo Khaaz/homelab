@@ -85,6 +85,10 @@
 	# VPN provider credentials. Example: nordvpn, protonvpn
 	# https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers
 	VPN_SERVICE_PROVIDER="protonvpn"
+	VPN_TYPE="wireguard"
+	# ProtonVPN: Downloads -> WireGuard configuration -> Router (Linux) with NAT-PMP (Port Forwarding) enabled
+	WIREGUARD_PRIVATE_KEY=""
+	# Optional: only needed if VPN_TYPE=openvpn
 	VPN_USERNAME=""
 	VPN_PASSWORD=""
 

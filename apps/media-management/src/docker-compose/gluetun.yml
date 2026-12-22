@@ -33,8 +33,8 @@ services:
       - UMASK=${UMASK:?err}
       - TZ=${TIMEZONE:?err}
       - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER:?err}
-      - OPENVPN_USER=${VPN_USERNAME:?err}
-      - OPENVPN_PASSWORD=${VPN_PASSWORD:?err}
+      - OPENVPN_USER=${VPN_USERNAME}
+      - OPENVPN_PASSWORD=${VPN_PASSWORD}
       - SERVER_COUNTRIES=${SERVER_COUNTRIES}
       - SERVER_REGIONS=${SERVER_REGIONS}
       - SERVER_CITIES=${SERVER_CITIES}
@@ -49,5 +49,8 @@ services:
       - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
       - WIREGUARD_PRESHARED_KEY=${WIREGUARD_PRESHARED_KEY}
       - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
+      - PORT_FORWARD_ONLY=${PORT_FORWARD_ONLY:-on}
+      - VPN_PORT_FORWARDING=${VPN_PORT_FORWARDING:-on}
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c 'wget -O- --retry-connrefused --tries=10 --waitretry=3 --post-data="json={\"listen_port\":{{PORTS}}}" http://127.0.0.1:${PORT_UI_QBITTORRENT:?err}/api/v2/app/setPreferences 2>&1'
       - HTTPPROXY=on
       - SHADOWSOCKS=on

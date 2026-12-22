@@ -99,8 +99,11 @@
 	# VPN provider credentials. Example: nordvpn, protonvpn
 	# https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers
 	VPN_SERVICE_PROVIDER="protonvpn"
-	VPN_USERNAME="not_implemented()"
-	VPN_PASSWORD="not_implemented()"
+	VPN_TYPE="wireguard"
+	WIREGUARD_PRIVATE_KEY="not_implemented()"
+	# Optional: only needed if VPN_TYPE=openvpn
+	VPN_USERNAME=""
+	VPN_PASSWORD=""
 
 	## Arr
 	# Provide any value you want that will be used as API key

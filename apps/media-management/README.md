@@ -88,8 +88,10 @@ A setup directory look like this:
 |---------------------------|---------------------------------------------|--------------------|
 | INTERNAL_DOMAIN           | Internal domain                             | l.ab               |
 | VPN_SERVICE_PROVIDER      | VPN provider name (e.g., nordvpn, protonvpn)| protonvpn          |
-| VPN_USERNAME              | VPN account username                        | user               |
-| VPN_PASSWORD              | VPN account password                        | pass               |
+| VPN_TYPE                  | VPN protocol (`wireguard` or `openvpn`)     | wireguard          |
+| WIREGUARD_PRIVATE_KEY     | WireGuard private key (when `VPN_TYPE=wireguard`) | base64-key   |
+| VPN_USERNAME              | OpenVPN username (only for `VPN_TYPE=openvpn`) | user            |
+| VPN_PASSWORD              | OpenVPN password (only for `VPN_TYPE=openvpn`) | pass            |
 | API_KEY_PROWLARR          | API key for Prowlarr                        | randomstring       |
 | API_KEY_BAZARR            | API key for Bazarr                          | randomstring       |
 | API_KEY_RADARR            | API key for Radarr                          | randomstring       |
@@ -165,6 +167,48 @@ This will launch all containers and apply configuration templates from `_setup` 
 - usenet:
   - <https://fmhy.net/downloadpiracyguide#usenet>
   - <https://docs.google.com/document/d/1TwUrRj982WlWUhrxvMadq6gdH0mPW0CGtHsTOFWprCo/mobilebasic>
+
+## VPN Setup (Gluetun / WireGuard)
+
+### Generic WireGuard Configuration
+
+1. Under `[media-management]` in `config/global-config.toml`, set:
+   ```toml
+   VPN_SERVICE_PROVIDER="protonvpn"
+   VPN_TYPE="wireguard"
+   WIREGUARD_PRIVATE_KEY="<your_private_key>"
+   ```
+2. Regenerate environment files (e.g., `./environment/_.initialise.sh`).
+3. Optional WireGuard variables (`WIREGUARD_PUBLIC_KEY`, `WIREGUARD_PRESHARED_KEY`, `WIREGUARD_ADDRESSES`) remain blank for providers supported natively by Gluetun and are only required for providers that assign per-account IPs or for custom WireGuard endpoints. See the [Gluetun provider setup docs](https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers).
+4. Gluetun selects servers dynamically using `SERVER_COUNTRIES` and `PORT_FORWARD_ONLY=on`. With `VPN_PORT_FORWARDING=on`, `VPN_PORT_FORWARDING_UP_COMMAND` pushes the assigned port automatically to qBittorrent via `http://127.0.0.1:${PORT_UI_QBITTORRENT}/api/v2/app/setPreferences`.
+5. To fall back to OpenVPN, set `VPN_TYPE="openvpn"` and populate `VPN_USERNAME` and `VPN_PASSWORD`.
+
+### ProtonVPN WireGuard Key Generation
+
+1. Sign in to the ProtonVPN dashboard and open **Downloads -> WireGuard configuration**.
+2. Set the options:
+   - **Platform**: `Router`
+   - **NAT-PMP (Port Forwarding)**: `ON`
+   - **Moderate NAT**: `OFF` (incompatible with NAT-PMP)
+   - **NetShield**: `Off` (avoids blocking torrent tracker domains; LAN DNS filtering is handled by AdGuard Home)
+   - **VPN Accelerator**: `ON` (optional)
+3. Select any P2P server and generate the configuration file.
+4. Copy only the `PrivateKey` value from the `[Interface]` section into `WIREGUARD_PRIVATE_KEY`. Leave `WIREGUARD_PUBLIC_KEY`, `WIREGUARD_PRESHARED_KEY`, and `WIREGUARD_ADDRESSES` empty—Gluetun ignores the generated endpoint and selects servers dynamically via `SERVER_COUNTRIES`.
+
+### Verification
+
+After upgrading or changing Gluetun configuration, remove any stale cached server list and recreate the containers:
+
+```sh
+rm -f apps/gluetun/servers.json
+./compose.sh --proxmox up -d --force-recreate gluetun qbittorrent
+
+# Confirm tunnel, forwarded port, and qBittorrent port sync
+docker logs --tail 35 gluetun
+
+# Confirm outbound VPN IP and DNS resolution
+docker exec gluetun wget -qO- --timeout=5 https://ipinfo.io/json
+```
 
 ### Troubleshooting
 
