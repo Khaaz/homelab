@@ -119,13 +119,23 @@
   loop: "{{ apps_list }}"
   failed_when: false
 
-- name: Ensure compose.sh and run_compose.sh are executable
+- name: Ensure synced shell scripts are executable
+  ansible.builtin.find:
+    paths:
+      - "{{ work_dir }}/src/app-bootstrap"
+      - "{{ work_dir }}/src/compose"
+      - "{{ work_dir }}/apps/{{ app_name }}"
+    patterns: "*.sh"
+    recurse: true
+    file_type: file
+  register: synced_sh_files
+
+- name: Set 0755 mode on synced shell scripts
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     mode: "0755"
-    state: file
     owner: "{{ app_user }}"
     group: "{{ app_user }}"
-  loop:
-    - "{{ work_dir }}/apps/{{ app_name }}/compose.sh"
-    - "{{ work_dir }}/src/compose/run_compose.sh"
+  loop: "{{ synced_sh_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
