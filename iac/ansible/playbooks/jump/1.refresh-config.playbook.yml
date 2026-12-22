@@ -11,7 +11,7 @@
     # Options (can be overridden by environment variables)
     # opt - refresh config: 
     # - level 1 "none": do nothing 
-    # - level 2 "config": copy paste the global-config.toml (default) + run the environment/generate_env.sh --auto script 
+    # - level 2 "config": copy paste the global-config.toml (default) + run the environment/init/generate_env.sh --auto script 
     # - level 3 "full": also copy .env and networking.env that exist in the controller root (always copy and override if one already exist)
     refresh_config: "{{ lookup('env','REFRESH_CONFIG') | default('config', true) }}" # none|config|full
 
@@ -88,12 +88,12 @@
     # Generate .env.generated (generate_env script)
     - name: Check for generate_env.sh script in target
       ansible.builtin.stat:
-        path: "{{ work_dir }}/environment/generate_env.sh"
+        path: "{{ work_dir }}/environment/init/generate_env.sh"
       register: st_generate_env_sh
-    - name: Run environment/generate_env.sh --auto
+    - name: Run environment/init/generate_env.sh --auto
       ansible.builtin.command:
         cmd: "./generate_env.sh --auto"
-        chdir: "{{ work_dir }}/environment"
+        chdir: "{{ work_dir }}/environment/init"
       when:
         - refresh_config in ['config','full']
         - st_generate_env_sh.stat.exists

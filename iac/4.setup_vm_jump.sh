@@ -15,15 +15,15 @@ usage() {
 	echo "Options:"
 	echo "  --refresh-config, -rc  Set config refresh level (default: config)"
 	echo "    - none    : do nothing"
-	echo "    - config  : copy global-config.toml and run environment/generate_env.sh --auto"
+	echo "    - config  : copy global-config.toml and run environment/init/generate_env.sh --auto"
 	echo "    - full    : also copy .env and networking.env from controller root (override if present)"
 	echo
 	echo "  --refresh-ssh, -rs     Set SSH refresh level (default: new)"
 	echo "    - none     : do nothing"
 	echo "    - new      : copy keys only if missing on target"
 	echo "    - full     : copy all SSH keys"
-	echo "    - generate : run environment/generate_ssh_keys.sh --auto"
-	echo "    - reset    : run environment/generate_ssh_keys.sh --auto --reset"
+	echo "    - generate : run environment/init/generate_ssh_keys.sh --auto"
+	echo "    - reset    : run environment/init/generate_ssh_keys.sh --auto --reset"
 	echo
 	echo "Examples:"
 	echo "  $0 --refresh-config config --refresh-ssh new"

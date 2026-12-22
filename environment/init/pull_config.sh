@@ -7,7 +7,7 @@ get_script_dir() {
 	echo "$script_dir"
 }
 SCRIPT_DIR=$(get_script_dir)
-ROOT_DIR="$SCRIPT_DIR/.."
+ROOT_DIR="$SCRIPT_DIR/../.."
 
 ## Usage
 usage() {

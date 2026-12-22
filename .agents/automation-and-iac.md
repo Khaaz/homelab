@@ -6,11 +6,11 @@ Load this context when modifying the control container, env/SSH key generation, 
 
 ## 1. Control Plane (`environment/`)
 
-- **Docker Control Container**: `environment/local_env.sh` -> `environment/src/env.sh` -> `environment/src/docker-compose.yml` -> `environment/docker/Dockerfile`.
+- **Docker Control Container**: `environment/dev/local_env.sh` -> `environment/dev/src/env.sh` -> `environment/dev/src/docker-compose.yml` -> `environment/dev/docker/Dockerfile`.
   - Debian container with `CAP_ADD: SYS_ADMIN`, `/dev/loop{0,1,2}` (required for `mount -o loop` during ISO repacking), `/workspace` bind mount, and `-p 8098:8098` when `--packer` is passed (`env.sh`).
   - Installs APT tools (`packages.txt`), Python venv (`/venv`, note `Dockerfile:38` currently checks `requirements.txt` while the file is `requirement.txt`), Ansible via `pipx` + Galaxy collections (`ansible-galaxy.yml`: `community.general`, `community.proxmox`), and HashiCorp `packer` + `terraform`.
-- **Local Dev VM**: `environment/local_vm.sh` -> `environment/src/vm.sh` -> `environment/vagrant/Vagrantfile`.
-  - Boots `environment/vagrant/boxes/virtualbox.box` (4 GB RAM, 2 vCPUs, bridged, static `192.168.1.200`, `homelab`/`homelab!`) and pre-answers `grub-pc/install_devices` for `/dev/sda`.
+- **Local Dev VM**: `environment/dev/local_vm.sh` -> `environment/dev/src/vm.sh` -> `environment/dev/vagrant/Vagrantfile`.
+  - Boots `environment/dev/vagrant/boxes/virtualbox.box` (4 GB RAM, 2 vCPUs, bridged, static `192.168.1.200`, `homelab`/`homelab!`) and pre-answers `grub-pc/install_devices` for `/dev/sda`.
 - **Top-Level Orchestration Scripts (`environment/`)**:
   1. `_.initialise.sh` -> `generate_env.sh --auto` + `generate_ssh_keys.sh --auto`
   2. `0.create_preseed_iso.sh` -> `preseed/create_preseed_iso.sh`

@@ -81,5 +81,5 @@ Because Authelia `4.39` excludes custom claims from ID tokens by default, `claim
 ## 5. SSH Access Control
 
 - Password authentication, root SSH login, keyboard-interactive auth, and empty passwords are disabled in `/etc/ssh/sshd_config` across Proxmox and all VMs.
-- **Human access (`admin` user)**: `ssh -p 2222 admin@<PROXMOX_LAN_IP>` (`firewall-gw` DNAT `2222 -> 10.10.2.10:22`) using `config/ssh/jump/admin_key`, or via `environment/ssh_jump.sh`.
+- **Human access (`admin` user)**: `ssh -p 2222 admin@<PROXMOX_LAN_IP>` (`firewall-gw` DNAT `2222 -> 10.10.2.10:22`) using `config/ssh/jump/admin_key`, or via `./environment/homelab ssh jump` (`environment/ops/ssh_jump.sh`).
 - **Automation (`automation` user)**: Key-only access (`config/ssh/<vm>/automation_key`) routed from `jump` through `firewall-mgmt` (`.9` per subnet) to VM port `22`.

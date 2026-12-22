@@ -1,0 +1,47 @@
+---
+- name: Redeploy app (or single service) from git without syncing secrets
+  hosts: all
+  become: true
+  vars:
+    git_repo_url: "https://github.com/Khaaz/homelab.git"
+
+    clone_dir: "/tmp/app-deploy-{{ app_name }}"
+    work_dir: "/home/app/homelab"
+
+    app_user: "app"
+
+    app_name: "{{ lookup('env', 'APP_NAME') | default('', true) }}"
+    service_name: "{{ lookup('env', 'SERVICE_NAME') | default('', true) }}"
+
+  tasks:
+    - name: Sync tracked app files from git
+      ansible.builtin.import_tasks: tasks/sync-app-files.yml
+
+    - name: Pull Docker image(s) via compose.sh
+      ansible.builtin.command:
+        cmd: "./compose.sh --proxmox pull{{ ' ' + service_name if (service_name | length > 0) else '' }}"
+        chdir: "{{ work_dir }}/apps/{{ app_name }}"
+      register: compose_pull
+      changed_when: compose_pull.rc == 0
+
+    - name: Recreate target service via compose.sh
+      ansible.builtin.command:
+        cmd: "./compose.sh --proxmox up -d --force-recreate {{ service_name }}"
+        chdir: "{{ work_dir }}/apps/{{ app_name }}"
+      when: service_name | length > 0
+      register: compose_up_service
+      changed_when: compose_up_service.rc == 0
+
+    - name: Recreate full stack via compose.sh
+      ansible.builtin.command:
+        cmd: "./compose.sh --proxmox up -d --force-recreate --remove-orphans"
+        chdir: "{{ work_dir }}/apps/{{ app_name }}"
+      when: service_name | length == 0
+      register: compose_up_stack
+      changed_when: compose_up_stack.rc == 0
+
+  post_tasks:
+    - name: Cleanup temporary clone directory
+      ansible.builtin.file:
+        path: "{{ clone_dir }}"
+        state: absent

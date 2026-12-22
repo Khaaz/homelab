@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 ## Prerequesites
 get_script_dir() {
@@ -7,12 +7,13 @@ get_script_dir() {
 	echo "$script_dir"
 }
 SCRIPT_DIR=$(get_script_dir)
-ROOT_DIR="$SCRIPT_DIR/.."
+
+ROOT_DIR="$SCRIPT_DIR/../.."
 
 ## Usage
 usage() {
 	echo "Usage: $0 [--auto]"
-	echo "--auto mode will use sensible defaults to configure jump VM"
+	echo "--auto mode will automatically configure all .env from config/global-config.toml"
 	exit 1
 }
 
@@ -42,11 +43,11 @@ fi
 #
 ## Core
 #
-# Execute the command
+## Execute the command
 if [ "$AUTO" = true ]; then
-	# Execute with appropriate arguments
-	$ROOT_DIR/iac/4.setup_vm_jump.sh setup --refresh-config full --refresh-ssh new $EXTRA_ARGS
+	# Execute with predefined arguments for automated mode
+	$ROOT_DIR/src/environment/generate_env.sh $EXTRA_ARGS
 else
 	# Pass through all parameters
-	$ROOT_DIR/iac/4.setup_vm_jump.sh $EXTRA_ARGS
+	$ROOT_DIR/src/environment/generate_env.sh $EXTRA_ARGS
 fi

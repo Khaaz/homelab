@@ -1,0 +1,131 @@
+---
+# Shared VM repo-sync tasks imported by setup.playbook.yml and redeploy.playbook.yml.
+# Expects vars: git_repo_url, clone_dir, work_dir, app_user, app_name.
+# Leaves clone_dir on disk so the calling playbook can inspect apps_list and clean up in post_tasks.
+
+- name: Ensure destination root exists
+  ansible.builtin.file:
+    path: "{{ work_dir }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+
+- name: Ensure subdirectories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop:
+    - "{{ work_dir }}/src"
+    - "{{ work_dir }}/apps"
+    - "{{ work_dir }}/apps/{{ app_name }}"
+
+- name: Clone/Update repo into tmp on target
+  ansible.builtin.git:
+    repo: "{{ git_repo_url }}"
+    dest: "{{ clone_dir }}"
+    version: "HEAD"
+    force: false
+    update: true
+    depth: 1
+  environment:
+    GIT_LFS_SKIP_SMUDGE: "1"
+
+- name: Copy src/app-bootstrap -> target/src/app-bootstrap
+  ansible.builtin.copy:
+    src: "{{ clone_dir }}/src/app-bootstrap/"
+    dest: "{{ work_dir }}/src/app-bootstrap/"
+    remote_src: true
+    mode: preserve
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+
+- name: Copy src/compose -> target/src/compose
+  ansible.builtin.copy:
+    src: "{{ clone_dir }}/src/compose/"
+    dest: "{{ work_dir }}/src/compose/"
+    remote_src: true
+    mode: preserve
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+
+- name: Copy apps/<app_name> -> target/apps/<app_name>
+  ansible.builtin.copy:
+    src: "{{ clone_dir }}/apps/{{ app_name }}/"
+    dest: "{{ work_dir }}/apps/{{ app_name }}/"
+    remote_src: true
+    mode: preserve
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+
+- name: Adjust permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop:
+    - "{{ work_dir }}/src/app-bootstrap"
+    - "{{ work_dir }}/src/compose"
+    - "{{ work_dir }}/apps/{{ app_name }}"
+
+- name: Get all apps from apps/
+  include_role:
+    name: list-subfolders
+  vars:
+    input_folder: "{{ clone_dir }}/apps"
+    output_var: "apps_list"
+
+- name: Create infra directories for each app in target
+  ansible.builtin.file:
+    path: "{{ work_dir }}/apps/{{ item | basename }}/infra"
+    state: directory
+    mode: "0755"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop: "{{ apps_list }}"
+
+- name: Create config directories for each app in target
+  ansible.builtin.file:
+    path: "{{ work_dir }}/apps/{{ item | basename }}/config"
+    state: directory
+    mode: "0755"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop: "{{ apps_list }}"
+
+- name: Copy each apps/**/infra/proxmox.yml -> target/apps/**/infra/proxmox.yml
+  ansible.builtin.copy:
+    src: "{{ item }}/infra/proxmox.yml"
+    dest: "{{ work_dir }}/apps/{{ item | basename }}/infra/proxmox.yml"
+    remote_src: true
+    mode: "0644"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop: "{{ apps_list }}"
+
+- name: Copy each apps/**/config/networking.env.default -> target/apps/**/config/networking.env.default
+  ansible.builtin.copy:
+    src: "{{ item }}/config/networking.env.default"
+    dest: "{{ work_dir }}/apps/{{ item | basename }}/config/networking.env.default"
+    remote_src: true
+    mode: "0644"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop: "{{ apps_list }}"
+  failed_when: false
+
+- name: Ensure compose.sh and run_compose.sh are executable
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "0755"
+    state: file
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+  loop:
+    - "{{ work_dir }}/apps/{{ app_name }}/compose.sh"
+    - "{{ work_dir }}/src/compose/run_compose.sh"

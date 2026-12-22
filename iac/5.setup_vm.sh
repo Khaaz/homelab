@@ -10,17 +10,18 @@ SCRIPT_DIR=$(get_script_dir)
 
 ## Usage
 usage() {
-	echo "Usage: $0 <playbook> --app <app_name> --ip <ip> --key <path_to_key> [--refresh-config <none|generated|full>]"
+	echo "Usage: $0 <playbook> --app <app_name> --ip <ip> --key <path_to_key> [--service <service_name>] [--refresh-config <none|generated|full>]"
 	echo
 	echo "Options:"
+	echo "  --service, -s          Optional Docker service name (used by redeploy playbook)"
 	echo "  --refresh-config, -rc  Set config refresh level (default: full)"
 	echo "    - none      : do nothing"
 	echo "    - generated : copy .env.generated"
 	echo "    - full      : also copy .env and networking.env from controller root (override if present)"
 	echo
 	echo "Examples:"
-	echo "  $0 --refresh-config config --ip 10.10.30.2 --key /workspace/config/ssh/reverse-proxy/automation_key"
-	echo "  $0 -rc full --ip 10.10.30.2 --key /workspace/config/ssh/reverse-proxy/automation_key"
+	echo "  $0 setup --app media-server --ip 10.10.31.11 --key /workspace/config/ssh/media-server/automation_key"
+	echo "  $0 redeploy --app media-server --service jellyfin --ip 10.10.31.11 --key /workspace/config/ssh/media-server/automation_key"
 
 	exit 1
 }
@@ -29,10 +30,15 @@ usage() {
 PLAYBOOK="setup"
 REFRESH_CONFIG="full"
 APP=""
+SERVICE=""
 IP=""
 KEY=""
 while [ $# -gt 0 ]; do
 	case "$1" in
+		--service|-s)
+			SERVICE=$2
+			shift 2
+			;;
 		--refresh-config|-rc)
 			REFRESH_CONFIG=$2
 			shift 2
@@ -67,4 +73,4 @@ fi
 ## Core
 #
 # Execute the command
-$SCRIPT_DIR/src/ansible.sh "vm/$PLAYBOOK" --private-key "$KEY" -i "$IP," -e "app_name=$APP refresh_config=$REFRESH_CONFIG" "$@"
+$SCRIPT_DIR/src/ansible.sh "vm/$PLAYBOOK" --private-key "$KEY" -i "$IP," -e "app_name=$APP refresh_config=$REFRESH_CONFIG service_name=$SERVICE" "$@"

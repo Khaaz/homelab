@@ -178,7 +178,7 @@ This will launch all containers and apply configuration templates from `_setup` 
    VPN_TYPE="wireguard"
    WIREGUARD_PRIVATE_KEY="<your_private_key>"
    ```
-2. Regenerate environment files (e.g., `./environment/_.initialise.sh`).
+2. Regenerate environment files (e.g., `./environment/homelab init` or `./environment/init/initialise.sh`).
 3. Optional WireGuard variables (`WIREGUARD_PUBLIC_KEY`, `WIREGUARD_PRESHARED_KEY`, `WIREGUARD_ADDRESSES`) remain blank for providers supported natively by Gluetun and are only required for providers that assign per-account IPs or for custom WireGuard endpoints. See the [Gluetun provider setup docs](https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers).
 4. Gluetun selects servers dynamically using `SERVER_COUNTRIES` and `PORT_FORWARD_ONLY=on`. With `VPN_PORT_FORWARDING=on`, `VPN_PORT_FORWARDING_UP_COMMAND` pushes the assigned port automatically to qBittorrent via `http://127.0.0.1:${PORT_UI_QBITTORRENT}/api/v2/app/setPreferences`.
 5. To fall back to OpenVPN, set `VPN_TYPE="openvpn"` and populate `VPN_USERNAME` and `VPN_PASSWORD`.

@@ -13,7 +13,8 @@ ROOT_DIR="$SCRIPT_DIR/../.."
 ## Usage
 usage() {
 	echo "Usage: $0 <vm> [service]"
-	echo "Fast human-admin pull & recreate for an app stack (or single service) on a target VM."
+	echo "Runs Ansible vm/redeploy playbook on the target VM (pulls tracked git files & Docker images, recreates service or stack)."
+	echo "Does NOT sync jump or copy .env* secrets (use ansible_vm.sh / setup for secret changes)."
 	exit 1
 }
 
@@ -52,12 +53,8 @@ if [ ! -f "$SSH_KEY" ]; then
 	exit 1
 fi
 
-echo "INFO: Redeploying VM='$VM_NAME' (${TARGET_IP})${SERVICE_NAME:+ service='$SERVICE_NAME'}..."
-
 if [ -n "$SERVICE_NAME" ]; then
-	ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no "automation@$TARGET_IP" \
-		"sudo sh -c 'cd /home/app/homelab/apps/$VM_NAME && ./compose.sh --proxmox pull $SERVICE_NAME && ./compose.sh --proxmox up -d $SERVICE_NAME'"
+	exec "$ROOT_DIR/iac/5.setup_vm.sh" redeploy --app "$VM_NAME" --ip "$TARGET_IP" --key "$SSH_KEY" --service "$SERVICE_NAME"
 else
-	ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no "automation@$TARGET_IP" \
-		"sudo sh -c 'cd /home/app/homelab/apps/$VM_NAME && ./compose.sh --proxmox pull && ./compose.sh --proxmox up -d'"
+	exec "$ROOT_DIR/iac/5.setup_vm.sh" redeploy --app "$VM_NAME" --ip "$TARGET_IP" --key "$SSH_KEY"
 fi

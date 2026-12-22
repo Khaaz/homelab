@@ -46,7 +46,7 @@ fi
 #
 
 # Load global config once
-CONFIG_FILE="$SCRIPT_DIR/../config/global-config.toml"
+CONFIG_FILE="$SCRIPT_DIR/../../config/global-config.toml"
 if [ ! -f "$CONFIG_FILE" ]; then
 	echo "Error: Global config file not found: $CONFIG_FILE"
 	exit 1

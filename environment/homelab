@@ -1,0 +1,211 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+ENV_DIR="$SCRIPT_DIR"
+
+usage() {
+	cat <<'EOF'
+Usage: ./homelab <command> [args...]
+
+Init & Config:
+  init                           Generate all .env files and SSH keys
+  env [args...]                  Generate .env files from global-config.toml
+  ssh-keys [args...]             Generate or reset SSH keys
+  pull-config [args...]          Pull config and keys from jump
+
+Local Dev:
+  dev <up|down> [--packer]       Start or stop the control container
+  dev-vm <up|down|reload> [-p <provider>]
+                                 Manage the local dev VM (virtualbox|hyperv|vmware)
+
+Provisioning:
+  provision <step> [args...]     Run a provisioning step (alias: prov)
+                                 Use './homelab provision --help' for steps
+  setup [args...] <vm>           Full deploy: syncs jump, pulls code, copies secrets, restarts stack
+
+Operations:
+  redeploy <vm> [service]        Pull latest code & images and recreate service/stack (no secrets)
+  restart <vm> [service]         Restart container(s) only (no pull, no secrets)
+  ssh <vm|jump|proxmox>          Open an SSH session
+  exec <vm> (--command <name> | --raw "<cmd>")
+                                 Run a command on a VM (sys_info|ram_usage|cpu_usage|disk_usage)
+  exec-proxmox --command <shutdown|reboot|reset> [--dev]
+                                 Run a lifecycle action on Proxmox
+
+  help, -h, --help               Show this help
+
+Examples:
+  ./homelab init
+  ./homelab dev up --packer
+  ./homelab provision 1 --auto
+  ./homelab setup media-management
+  ./homelab redeploy media-server jellyfin
+  ./homelab restart media-server jellyfin
+  ./homelab ssh media-server
+EOF
+}
+
+provision_usage() {
+	cat <<'EOF'
+Usage: ./homelab provision <step> [args...]   (alias: prov)
+
+Steps:
+  0   | preseed    Create Debian preseed ISO
+  1   | proxmox    Configure Proxmox host
+  2   | template   Build Alpine VM templates
+  3   | vms        Create or destroy VMs
+  4   | all        Set up jump and all enabled VMs
+  4-1 | jump       Set up jump (config and SSH keys)
+  4-2 | vm         Full deploy of one VM (code, secrets, restart)
+  4-3 | apps       Set up all enabled app VMs (skips jump)
+
+Common flags:
+  --auto                         Use automated defaults
+  --dev                          Target local dev VM (steps 0-3)
+  --destroy                      Destroy VMs (step 3)
+  --skip-jump                    Skip syncing jump (step 4-2)
+  --refresh-config <none|generated|full>
+                                 Secret/config sync level (step 4-2, default: full)
+  --refresh-networking           Re-apply VM networking & firewall (step 4-2)
+
+Examples:
+  ./homelab provision 1 --auto --dev
+  ./homelab provision 4 --auto
+  ./homelab provision 4-2 --skip-jump media-server
+EOF
+}
+
+CMD="${1:-}"
+if [ -z "$CMD" ]; then
+	usage
+	exit 1
+fi
+shift
+
+case "$CMD" in
+	help|-h|--help)
+		usage
+		exit 0
+		;;
+
+	# Init & Config
+	init)
+		exec "$ENV_DIR/init/initialise.sh" "$@"
+		;;
+	env)
+		exec "$ENV_DIR/init/generate_env.sh" "$@"
+		;;
+	ssh-keys)
+		exec "$ENV_DIR/init/generate_ssh_keys.sh" "$@"
+		;;
+	pull-config)
+		exec "$ENV_DIR/init/pull_config.sh" "$@"
+		;;
+
+	# Local Dev
+	dev)
+		exec "$ENV_DIR/dev/local_env.sh" "$@"
+		;;
+	dev-vm)
+		exec "$ENV_DIR/dev/local_vm.sh" "$@"
+		;;
+
+	# Provisioning
+	provision|prov)
+		STEP="${1:-}"
+		if [ -z "$STEP" ]; then
+			provision_usage
+			exit 1
+		fi
+		shift
+		case "$STEP" in
+			-h|--help|help)
+				provision_usage
+				exit 0
+				;;
+			0|preseed)
+				exec "$ENV_DIR/provision/0.create_preseed_iso.sh" "$@"
+				;;
+			1|proxmox)
+				exec "$ENV_DIR/provision/1.setup_proxmox.sh" "$@"
+				;;
+			2|template)
+				exec "$ENV_DIR/provision/2.create_proxmox_vm_template.sh" "$@"
+				;;
+			3|vms)
+				exec "$ENV_DIR/provision/3.manage_proxmox_vms.sh" "$@"
+				;;
+			4|all)
+				exec "$ENV_DIR/provision/4.setup_all_vms.sh" "$@"
+				;;
+			4-1|jump)
+				exec "$ENV_DIR/provision/4-1.setup_vm_jump.sh" "$@"
+				;;
+			4-2|vm)
+				exec "$ENV_DIR/provision/4-2.setup_vm.sh" "$@"
+				;;
+			4-3|apps)
+				exec "$ENV_DIR/provision/4-3.setup_vms.sh" "$@"
+				;;
+			*)
+				echo "ERROR: Unknown provision step '$STEP'" >&2
+				echo "" >&2
+				provision_usage >&2
+				exit 1
+				;;
+		esac
+		;;
+	setup)
+		if [ "$#" -eq 0 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+			"$ENV_DIR/provision/4-2.setup_vm.sh" --help
+			exit 0
+		fi
+		exec "$ENV_DIR/provision/4-2.setup_vm.sh" "$@"
+		;;
+
+	# Operations
+	redeploy)
+		exec "$ENV_DIR/ops/redeploy_app.sh" "$@"
+		;;
+	restart)
+		exec "$ENV_DIR/ops/restart_app.sh" "$@"
+		;;
+	ssh)
+		TARGET="${1:-}"
+		if [ -z "$TARGET" ]; then
+			echo "Usage: ./homelab ssh <vm|jump|proxmox>" >&2
+			exit 1
+		fi
+		case "$TARGET" in
+			-h|--help|help)
+				echo "Usage: ./homelab ssh <vm|jump|proxmox>"
+				exit 0
+				;;
+			proxmox)
+				shift
+				exec "$ENV_DIR/ops/ssh_proxmox.sh" "$@"
+				;;
+			jump)
+				shift
+				exec "$ENV_DIR/ops/ssh_jump.sh" "$@"
+				;;
+			*)
+				exec "$ENV_DIR/ops/ssh_vm.sh" "$@"
+				;;
+		esac
+		;;
+	exec)
+		exec "$ENV_DIR/ops/exec_command_vm.sh" "$@"
+		;;
+	exec-proxmox)
+		exec "$ENV_DIR/ops/exec_command_proxmox.sh" "$@"
+		;;
+
+	*)
+		echo "ERROR: Unknown command '$CMD'" >&2
+		echo "" >&2
+		usage >&2
+		exit 1
+		;;
+esac

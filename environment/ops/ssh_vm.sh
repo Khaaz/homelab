@@ -8,6 +8,17 @@ get_script_dir() {
 }
 SCRIPT_DIR=$(get_script_dir)
 
+## Usage
+usage() {
+	echo "Usage: $0 <vm>"
+	exit 1
+}
+
+## Input verification
+if [ -z  "$1" ]; then
+	usage
+fi
+
 #
 ## Core
 #
@@ -15,7 +26,7 @@ SCRIPT_DIR=$(get_script_dir)
 # config/.env (standard env file)
 # config/.env.generated (generated env file)
 # config/.env.default (default env file)
-ENVIRONMENT_CONFIG_FOLDER="$SCRIPT_DIR/config"
+ENVIRONMENT_CONFIG_FOLDER="$SCRIPT_DIR/../config"
 ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env"
 GENERATED_ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env.generated"
 DEFAULT_ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env.default"
@@ -36,6 +47,14 @@ if [ -f "$ENV_FILE" ]; then
 	set +a
 fi
 
-ssh -i $SCRIPT_DIR/../config/ssh/proxmox/admin_key \
-    -o StrictHostKeyChecking=no \
-    homelab@$IP_SERVER
+if [ "$1" = "jump" ]; then
+	$SCRIPT_DIR/ssh_jump.sh
+else
+	# Execute command directely via jump / resolve vm name via dns
+	ssh -i $SCRIPT_DIR/../../config/ssh/jump/admin_key \
+		-o StrictHostKeyChecking=no \
+		-p 2222 \
+		-t \
+		admin@$IP_SERVER \
+		"./homelab/apps/jump/ssh_vm.sh $1"
+fi

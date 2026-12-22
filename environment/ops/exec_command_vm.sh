@@ -59,7 +59,7 @@ fi
 # config/.env (standard env file)
 # config/.env.generated (generated env file)
 # config/.env.default (default env file)
-ENVIRONMENT_CONFIG_FOLDER="$SCRIPT_DIR/config"
+ENVIRONMENT_CONFIG_FOLDER="$SCRIPT_DIR/../config"
 ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env"
 GENERATED_ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env.generated"
 DEFAULT_ENV_FILE="$ENVIRONMENT_CONFIG_FOLDER/.env.default"
@@ -88,7 +88,7 @@ else
 	ARGS="--raw $cmd_b64"
 fi
 
-ssh -i $SCRIPT_DIR/../config/ssh/jump/admin_key \
+ssh -i $SCRIPT_DIR/../../config/ssh/jump/admin_key \
     -o StrictHostKeyChecking=no \
 	-p 2222 \
 	-t \

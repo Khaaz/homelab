@@ -82,7 +82,7 @@ else
     if [ "$REFRESH_NETWORKING" = true ]; then
         REFRESH_NETWORKING_ARG="--refresh-networking"
     fi
-	ssh -i $SCRIPT_DIR/../config/ssh/jump/admin_key \
+	ssh -i $SCRIPT_DIR/../../config/ssh/jump/admin_key \
 		-o StrictHostKeyChecking=no \
 		-p 2222 \
 		admin@192.168.1.200 \

@@ -54,7 +54,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 | `config/` | Master TOML schemas/templates (`global-config.{default,template}.toml`, `users-config.template.toml`) and generated SSH keys (`config/ssh/`). |
 | `src/` | Shared bash libraries: `environment/` (`generate_env.sh`, `generate_ssh_keys.sh`), `app-bootstrap/` (`parse_file.sh`, `parse_folder.sh`, `execute_sql.sh`, `trust_certificate.sh`), `utils/` (password/token/hash generators). |
 | `preseed/` | Unattended Debian netinst ISO builder (`download_debian_iso.sh`, `generate_preseed_cfg.sh`, `create_preseed_iso.sh`). |
-| `environment/` | Control-plane Debian Docker container (`docker/`), local dev Vagrant VM (`vagrant/`), and top-level orchestration wrappers (`_.initialise.sh`, `0..4*.sh`). |
+| `environment/` | Grouped orchestration scripts (`init/`, `dev/`, `provision/`, `ops/`), control-plane Docker container (`dev/docker/`), local dev Vagrant VM (`dev/vagrant/`), and CLI dispatcher (`environment/homelab`). |
 | `iac/` | Step-by-step IaC: `1.setup_proxmox.sh` (Ansible host setup) -> `2.create_proxmox_vm_template.sh` (Packer Alpine `virt` 9000 & `standard` 9001 templates) -> `3.manage_proxmox_vms.sh` (Terraform 4-tier VMs) -> `4.setup_vm_jump.sh` -> `5.setup_vm.sh` (app deploy). |
 | `apps/` | Per-VM stacks: `infra/` (`proxmox.yml`, `nftable.conf`, `init.sh`, `local.env*`), `config/` (`app-config.template.toml`, `.env*`, `networking.env*`), `src/docker-compose/` (`_base.yml` + service files), `apps/<svc>/_setup/` (SQL/bash/templates), and `compose.sh`. |
 

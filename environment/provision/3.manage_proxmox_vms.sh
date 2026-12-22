@@ -8,42 +8,45 @@ get_script_dir() {
 }
 SCRIPT_DIR=$(get_script_dir)
 
-ROOT_DIR="$SCRIPT_DIR/.."
+ROOT_DIR="$SCRIPT_DIR/../.."
 
 ## Usage
 usage() {
-	echo "Usage: $0 [--auto] [--dev]"
+	echo "Usage: $0 [--auto] [--dev] [--destroy]"
 	echo "--auto mode will use sensible defaults (no-op in this script)"
 	echo "--dev mode will use dev/vm settings"
+	echo "--destroy will bring down all VMs"
 	exit 1
 }
 
 ## Input verification
 DEV=false
+DESTROY=false
 AUTO=false
 EXTRA_ARGS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dev)
 			DEV=true
+			shift
+			;;
+		--destroy)
+			DESTROY=true
+			shift
 			;;
 		--auto)
 			AUTO=true
+			shift
 			;;
 		--help)
 			usage
 			;;
 		*)
 			EXTRA_ARGS="$EXTRA_ARGS $1"
+			shift
 			;;
 	esac
-	shift
 done
-
-echo "================================================"
-echo "WARN: This script necessits the port 8098 to be open"
-echo "WARN: Use --packer when booting the environment to automatically bind the port"
-echo "================================================"
 
 if [ "$AUTO" = true ]; then
 	echo "INFO: Executing in AUTO mode (infra ready)"
@@ -56,13 +59,12 @@ DEV_ARGS=""
 if [ "$DEV" = true ]; then
 	DEV_ARGS="--dev"
 fi
+DESTROY_ARGS=""
+if [ "$DESTROY" = true ]; then
+	DESTROY_ARGS="--destroy"
+fi
+
+# --auto is intentionally a no-op in this script to keep behavior unchanged
 
 # Execute the command
-if [ "$AUTO" = true ]; then
-	# Execute with predefined arguments for automated mode
-	$ROOT_DIR/iac/2.create_proxmox_vm_template.sh --kernel virt $DEV_ARGS $EXTRA_ARGS
-	$ROOT_DIR/iac/2.create_proxmox_vm_template.sh --kernel standard $DEV_ARGS $EXTRA_ARGS
-else
-	# Pass through all parameters plus any additional flags
-	$ROOT_DIR/iac/2.create_proxmox_vm_template.sh $DEV_ARGS $EXTRA_ARGS
-fi
+$ROOT_DIR/iac/3.manage_proxmox_vms.sh $DEV_ARGS $DESTROY_ARGS $EXTRA_ARGS

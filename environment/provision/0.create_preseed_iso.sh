@@ -42,7 +42,7 @@ if [ "$AUTO" = true ]; then
 	echo "INFO: Executing in AUTO mode (infra ready)"
 fi
 
-ROOT_DIR="$SCRIPT_DIR/.."
+ROOT_DIR="$SCRIPT_DIR/../.."
 
 #
 ## Core

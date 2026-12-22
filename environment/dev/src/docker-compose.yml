@@ -14,4 +14,4 @@ services:
     ports:
       - 8098:8098 # Packer http server port: published via [--packer] 
     volumes:
-      - ../../:/workspace
+      - ../../../:/workspace
