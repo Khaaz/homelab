@@ -7,18 +7,18 @@
   <DownMixAudioBoost>2</DownMixAudioBoost>
   <DownMixStereoAlgorithm>None</DownMixStereoAlgorithm>
   <MaxMuxingQueueSize>2048</MaxMuxingQueueSize>
-  <EnableThrottling>false</EnableThrottling>
+  <EnableThrottling>true</EnableThrottling>
   <ThrottleDelaySeconds>180</ThrottleDelaySeconds>
-  <EnableSegmentDeletion>false</EnableSegmentDeletion>
+  <EnableSegmentDeletion>true</EnableSegmentDeletion>
   <SegmentKeepSeconds>720</SegmentKeepSeconds>
   <HardwareAccelerationType>qsv</HardwareAccelerationType>
   <EncoderAppPathDisplay>/usr/lib/jellyfin-ffmpeg/ffmpeg</EncoderAppPathDisplay>
   <VaapiDevice>/dev/dri/renderD129</VaapiDevice>
   <QsvDevice>/dev/dri/renderD129</QsvDevice>
-  <EnableTonemapping>false</EnableTonemapping>
+  <EnableTonemapping>true</EnableTonemapping>
   <EnableVppTonemapping>false</EnableVppTonemapping>
   <EnableVideoToolboxTonemapping>false</EnableVideoToolboxTonemapping>
-  <TonemappingAlgorithm>none</TonemappingAlgorithm>
+  <TonemappingAlgorithm>bt2390</TonemappingAlgorithm>
   <TonemappingMode>auto</TonemappingMode>
   <TonemappingRange>auto</TonemappingRange>
   <TonemappingDesat>0</TonemappingDesat>

@@ -204,3 +204,32 @@ Samsung and LG do not list Moonfin in their official TV stores, so it is install
    - Select **Quick Connect** on the TV to display a 6-digit code.
    - From a phone or PC, log in to `https://jellyfin.<EXTERNAL_DOMAIN>` (or `/Moonfin/Web/`) through Authelia SSO.
    - Open **User -> Quick Connect** and authorize the code shown on the TV.
+
+## Media Compatibility & Playback Guidelines
+
+### Recommended Universal Formats (Direct Play)
+
+These formats Direct Play across LG webOS, Samsung Tizen, desktop browsers, and mobile clients without transcoding:
+
+| Layer | Recommended Format | Notes |
+|---|---|---|
+| **Container** | `.mkv` (HDR10 / SDR), `.mp4` (if native DV is required on LG webOS) | `.mkv` is universally supported for HDR10 and SDR. |
+| **Video / HDR** | `H.265 / HEVC` 10-bit (`HDR10` or `HDR10+`), `H.264` (SDR) | `HDR10+` falls back cleanly to `HDR10` on displays without `HDR10+`. |
+| **Audio** | `EAC3` (`DD+` / `DD+ Atmos`), `AC3` (`DD`), `AAC` | Supported natively by both LG webOS and Samsung Tizen apps. |
+| **Subtitles** | `SRT` (text) | Avoids video burn-in transcoding. |
+
+### Formats to Avoid on Built-In Smart TV Apps
+
+- **Dolby Vision without HDR10 fallback (Profile 5)**: Fails or renders incorrect colors on non-DV displays (including Samsung TVs) unless tone-mapped server-side.
+- **Dolby Vision inside `.mkv` on LG webOS**: LG webOS does not Direct Play DV in `.mkv`, forcing HLS remuxing/transcoding.
+- **Dolby TrueHD / TrueHD Atmos**: Unsupported by built-in LG webOS and Samsung Tizen apps, forcing audio transcoding or HLS remuxing.
+- **DTS / DTS-HD / DTS:X**: Unsupported by Samsung Tizen TVs.
+- **Image subtitles (`PGS` / `VOBSUB`)**: Frequently trigger 4K video burn-in transcoding on Smart TV clients.
+
+The `Multi VO*` and `Multi VF*` quality profiles in `radarr`, `radarr4k`, `sonarr`, and `sonarr4k` enforce these preferences (favoring `HDR10+`/`HDR10` and `DD+`/`DD+ Atmos`/`AC3`/`AAC`, scoring hybrid `DV+HDR10` and `TrueHD`/`DTS` neutral at `0` so they remain available as fallbacks without blocking releases, penalizing `DV HLG`/`DV SDR`, and rejecting DV-only Profile 5 releases).
+
+### Client & Server Best Practices
+
+- **Smart TV clients (LG webOS)**: Enable **Prefer fMP4-HLS Media Container** in playback settings so HLS remuxes remain compatible with HEVC/DV streams. This setting is unused during Direct Play.
+- **Reverse proxy & transcoding**: Keep `proxy_buffering off;` on Jellyfin Nginx routes, enable transcode throttling and segment deletion, and use OpenCL HDR/DV tone-mapping (`EnableTonemapping=true`, `EnableVppTonemapping=false`, `TonemappingAlgorithm=bt2390`). On Intel iGPU VMs running Alpine Linux, install `linux-firmware-i915` with `options i915 enable_guc=3` to initialize GuC/HuC firmware for QSV.
+- **Dedicated streaming hardware**: If native Dolby Vision `.mkv` and lossless `TrueHD`/`DTS-HD` Direct Play are required, use an external HDMI streaming device (e.g., Apple TV 4K, Nvidia Shield, or Android TV/CoreELEC box) instead of built-in Smart TV apps.

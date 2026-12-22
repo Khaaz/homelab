@@ -13,7 +13,9 @@
   <EnableRemoteAccess>true</EnableRemoteAccess>
   <LocalNetworkSubnets />
   <LocalNetworkAddresses />
-  <KnownProxies />
+  <KnownProxies>
+    <string>10.10.31.10</string>
+  </KnownProxies>
   <IgnoreVirtualInterfaces>true</IgnoreVirtualInterfaces>
   <VirtualInterfaceNames>
     <string>veth</string>
