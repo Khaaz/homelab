@@ -82,5 +82,5 @@ Load these `.agents/` files only when your task touches those domains:
 
 Active implementation plans live under `.agents/plan/`:
 
-- **Homelab Master Plan (Phases 1–4 Roadmap)**: [.agents/plan/README.md](.agents/plan/README.md)
+- **Homelab Master Plan (Active Roadmap)**: [.agents/plan/README.md](.agents/plan/README.md)
 - **Points of Attention & Open Decisions Tracker**: [.agents/plan/questions-and-decisions.md](.agents/plan/questions-and-decisions.md)
