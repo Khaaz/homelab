@@ -27,6 +27,8 @@ Provisioning:
 Operations:
   redeploy <vm> [service]        Pull latest code & images and recreate service/stack (no secrets)
   restart <vm> [service]         Restart container(s) only (no pull, no secrets)
+  refresh-networking [vm|routers]
+                                 Pull and apply firewall/networking rules (default: all routers)
   ssh <vm|jump|proxmox>          Open an SSH session
   exec <vm> (--command <name> | --raw "<cmd>")
                                  Run a command on a VM (sys_info|ram_usage|cpu_usage|disk_usage)
@@ -42,6 +44,7 @@ Examples:
   ./homelab setup media-management
   ./homelab redeploy media-server jellyfin
   ./homelab restart media-server jellyfin
+  ./homelab refresh-networking firewall-srv
   ./homelab ssh media-server
 EOF
 }
@@ -170,6 +173,9 @@ case "$CMD" in
 		;;
 	restart)
 		exec "$ENV_DIR/ops/restart_app.sh" "$@"
+		;;
+	refresh-networking)
+		exec "$ENV_DIR/ops/refresh_networking.sh" "$@"
 		;;
 	ssh)
 		TARGET="${1:-}"
