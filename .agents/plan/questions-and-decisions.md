@@ -25,7 +25,7 @@ Once an item is decided, remove it from here (or move it to `README.md` Confirme
 - **Decision**: `[TBD]`
 
 ### `Q8` — Central Notification Hub (Discord Routing)
-- **Requirements (Captured)**: Single centralized service receiving webhooks/events across the homelab—**backups**, **redeploys**, **container restarts**, and **container crashes/unhealthy states** (in addition to `Q7` uptime/metrics, `Q9` releases, and `Q10` CVEs)—routing to **Discord initially** and extensible later to other channels (e.g., **SMS**) without modifying upstream producers.
+- **Requirements (Captured — Post-Reinstall Wave, Plan Deferred)**: Paired with `ops` + `harness` in the post-reinstall wave (detailed plan to be written after full server reinstall). Single centralized service receiving webhooks/events across the homelab—**backups**, **every app redeploy**, **container restarts**, **container up/down & crash/unhealthy states** (e.g., via **Dozzle**), and **Seerr / Overseerr requests** (in addition to `Q7` uptime/metrics, `Q9` releases, and `Q10` CVEs)—routing to **Discord initially** and extensible later to other channels (e.g., **SMS**) without modifying upstream producers.
 - **Options**:
   1. **(Recommended)** **Apprise API (`caronc/apprise-api`)** — 100% declarative `apprise.yml` routing named tags (`updates`, `cve`, `infra`, `media`, `backups`) to Discord webhooks now and SMS/other backends later, stateless + ForwardAuth compliant.
   2. **ntfy** (if you also want mobile phone push notifications alongside Discord; *note: push clients use tokens, no native OIDC*).

@@ -44,7 +44,8 @@ Mirror `apps/_template/` and existing active VMs:
    - **Allow Inbound**: SSH (`22`) from `jump` (human admin) and from approved local LAN/Tailscale IDE client (to `agent-ro` only); monitoring (`7007`) from `management`; SWAG DMZ (`10.10.31.10`) if exposing `/api/mcp` behind Authelia/bearer token.
    - **Allow Outbound**: Only Dozzle MCP (`management:<dozzle_port>`), DNS (`53`), and HTTPS (`443`) to internet (LLM APIs, GitHub, package registries).
    - **Explicitly Block**: `jump`, Proxmox host (`192.168.1.200`), LAN (`192.168.1.0/24`), MGMT admin interfaces (`10.10.2.0/24`), `nas` (`nfs`/`smb`), `vault`, `media-*`, and `reverse-proxy` admin surfaces.
-4. **Two-Stage Evolution (Locked)**:
-   - **Stage 1 (Now)**: Gateway + `DOZZLE_ENABLE_MCP=true` + `homelab-debug` accessed by local IDE agents over **Tailscale + SSH forced-command (`agent-ro`)** *(locked)*.
-   - **Stage 2 (Deferred to Phase 6)**: Autonomous health-check agents inside `harness` using the exact same read-only MCP/CLI boundary + webhook alerts (tentatively **`OpenCode`**, to be revisited when implementing Phase 6 and notifications `Q8`).
-   - **Tier A (Stateless)**: Ephemeral VM reseeded from git; no NAS mount (`nas: null`) to preserve strict JAIL isolation.
+4. **Two-Stage Evolution (Post-Reinstall Wave — Detailed Plan Deferred)**:
+   - Scheduled for the **post-reinstall `ops` / `management` / `harness` wave** once the core server reinstall is stable; the detailed plan will be refined at that time.
+   - **Stage 1 (Initial Rollout)**: Gateway + `DOZZLE_ENABLE_MCP=true` + `homelab-debug` accessed by local IDE agents over **Tailscale + SSH forced-command (`agent-ro`)** *(locked)*.
+   - **Stage 2 (Planned Evolution)**: Make `harness` evolvable to host **continuous/autonomous agents** (tentatively **`OpenCode`** or similar) and hold **persistent knowledge / "second brain" data** alongside the same read-only MCP/CLI boundary + webhook alerts.
+   - **Persistence Note**: Stage 1 starts **Tier A (Stateless, `nas: null`)**; when adding persistent "second brain" data in Stage 2, revisit the `nas: null` vs scoped Tier B/C storage boundary in the dedicated post-reinstall plan.

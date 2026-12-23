@@ -30,10 +30,11 @@
 | **ntfy (`binwiederhier/ntfy`)** | Self-hosted pub-sub topic server with native Android/iOS push + web UI. Needs a Discord bridge/webhook script if Discord is primary. | **Caveat** — No auth by default (ForwardAuth for Web UI), but mobile push clients require ntfy tokens/Basic Auth (no native OIDC) | Config file `server.yml` + `curl -d "..."`. | Best if you also want phone push notifications alongside Discord. |
 | **Discord Webhooks Direct + Shared Script** | Apps (`Arr`, `Seerr`, `Release-Argus`, `Gatus`, `Beszel`) post to Discord webhooks directly; add a small `notify_discord.sh` helper for cron scripts. | **Compliant** — Headless (no UI) | Zero extra container, though rotating/splitting Discord channels later requires updating each app individually. | Simplest if deferred (`Q8`). |
 
-> **Integration Note (Centralized Event Routing)**: Keep all webhook/notification emitters pointing to a single central hub endpoint (forwarding to **Discord** initially, with pluggable outputs such as **SMS** added later in config only) covering:
+> **Integration Note (Post-Reinstall Wave — Detailed Plan Deferred)**: `management` monitoring and webhook routing are paired with `ops` + `harness` in the post-reinstall wave (dedicated plan to be written after the full bare-metal reinstall). Keep all webhook/notification emitters pointing to a single central hub endpoint (forwarding to **Discord** initially, with pluggable outputs such as **SMS** added later in config only) covering:
 > - **Tier C Backups**: `BACKUP_WEBHOOK_URL` in `src/app-bootstrap/backup_restore.sh` and `apps/media-server/src/docker-compose/backup.yml` (plus future Tier C stacks).
-> - **Redeploys & Restarts**: `redeploy_app.sh` / `apps/ops` webhook gateway completions.
-> - **Crashes / Health**: Docker container crash/die/OOM/restart/unhealthy event watcher across VMs alongside `Q7` (`Gatus`/`Beszel`), `Q9`, and `Q10`.
+> - **Redeploys & Restarts**: `redeploy` CLI / `apps/ops` webhook gateway completions on every app redeploy.
+> - **Container Up/Down & Health**: Container crash/die/OOM/restart/unhealthy/up-down alerts across VMs (e.g., via **Dozzle** alongside `Q7` `Gatus`/`Beszel`), `Q9`, and `Q10`.
+> - **Media Requests**: **Seerr / Overseerr** request notifications.
 
 ### 3. Simple Software Update Watcher (`Q9` — Custom Repo/Release List)
 
