@@ -212,6 +212,23 @@ docker logs --tail 35 gluetun
 docker exec gluetun wget -qO- --timeout=5 https://ipinfo.io/json
 ```
 
+## cross-seed Operations
+
+`cross-seed` caches indexer failure/capability states and per-torrent `first_searched` / `last_searched` timestamps in `/config/cross-seed.db`. After fixing broken Prowlarr indexers or adding a new private tracker, clear the cache and trigger a full rescan:
+
+```sh
+# 1. Clear cached indexer failures and capabilities
+docker exec cross-seed cross-seed clear-indexer-failures
+
+# 2. Reset excludeOlder / excludeRecentSearch timestamps without re-snatching existing matches
+docker exec cross-seed cross-seed clear-cache
+
+# 3. Trigger an immediate full search across all torrents (or wait for the scheduled run)
+docker exec cross-seed cross-seed search --no-exclude-older --no-exclude-recent-search
+```
+
+Monitor progress with `docker logs -f cross-seed`. Searches are rate-limited (~1 torrent per 30 seconds) to protect tracker API quotas, so a library of ~268 torrents takes roughly 2 hours to finish.
+
 ### Troubleshooting
 
 - Check container logs with `docker logs <container_name>`

@@ -105,6 +105,12 @@ access_control:
         - jellyfin.${INTERNAL_DOMAIN}
         - tracker.${INTERNAL_DOMAIN}
         - yamtrack.${INTERNAL_DOMAIN}
+        - nextcloud.${INTERNAL_DOMAIN}
+        - cloud.${INTERNAL_DOMAIN}
+        - immich.${INTERNAL_DOMAIN}
+        - photos.${INTERNAL_DOMAIN}
+        - home-assistant.${INTERNAL_DOMAIN}
+        - ha.${INTERNAL_DOMAIN}
       subject:
         - 'group:family'
       policy: 'one_factor'
@@ -292,4 +298,56 @@ identity_providers:
           - 'profile'
         authorization_policy: 'one_factor'
         claims_policy: 'default_id_token'
+        consent_mode: implicit
+
+      - client_id: 'nextcloud'
+        client_name: 'nextcloud'
+        client_secret: '${NEXTCLOUD_OIDC_CLIENT_SECRET}'
+        redirect_uris:
+          - 'https://cloud.${INTERNAL_DOMAIN}/apps/user_oidc/code'
+          - 'https://nextcloud.${INTERNAL_DOMAIN}/apps/user_oidc/code'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+          - 'groups'
+        authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
+        token_endpoint_auth_method: 'client_secret_post'
+        consent_mode: implicit
+
+      - client_id: 'immich'
+        client_name: 'immich'
+        client_secret: '${IMMICH_OIDC_CLIENT_SECRET}'
+        redirect_uris:
+          - 'https://photos.${INTERNAL_DOMAIN}/auth/login'
+          - 'https://photos.${INTERNAL_DOMAIN}/user-settings'
+          - 'https://immich.${INTERNAL_DOMAIN}/auth/login'
+          - 'https://immich.${INTERNAL_DOMAIN}/user-settings'
+          - 'app.immich:///oauth-callback'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+        authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
+        token_endpoint_auth_method: 'client_secret_post'
+        consent_mode: implicit
+
+      - client_id: 'home-assistant'
+        client_name: 'home-assistant'
+        client_secret: '${HA_OIDC_CLIENT_SECRET}'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        redirect_uris:
+          - 'https://home-assistant.${INTERNAL_DOMAIN}/auth/oidc/callback'
+          - 'https://ha.${INTERNAL_DOMAIN}/auth/oidc/callback'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+          - 'groups'
+        authorization_policy: 'one_factor'
+        claims_policy: 'default_id_token'
+        token_endpoint_auth_method: 'client_secret_post'
         consent_mode: implicit

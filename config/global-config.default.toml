@@ -55,13 +55,23 @@
 	KEYBOARD_LAYOUT="fr(azery)"
 
 [cloud] # apps/cloud
-	enabled=false
+	enabled=true
 
-	NEXTCLOUD_ADMIN_USER=""
-	NEXTCLOUD_ADMIN_PASSWORD=""
-	MYSQL_USER=""
-	MYSQL_PASSWORD=""
-	IMMICH_DB_PASSWORD=""
+	# Automated Tier C DB backups to NAS (/mnt/backups/{nextcloud-db,immich-db}) + first-boot auto-restore
+	BACKUP_ENABLED="true"
+
+	## Nextcloud
+	NEXTCLOUD_ADMIN_USER="admin"
+	NEXTCLOUD_ADMIN_PASSWORD="generate_password(24)"
+	NEXTCLOUD_OIDC_CLIENT_SECRET="generate_token(64)"
+	EURO_OFFICE_JWT_SECRET="generate_token(64)"
+	MYSQL_USER="nextcloud"
+	MYSQL_PASSWORD="generate_password(24)"
+	MYSQL_ROOT_PASSWORD="generate_password(24)"
+
+	## Immich
+	IMMICH_DB_PASSWORD="generate_password(24)"
+	IMMICH_OIDC_CLIENT_SECRET="generate_token(64)"
 
 [dns] # apps/dns
 	enabled=true
@@ -79,7 +89,18 @@
 	enabled=false
 
 [home-automation] # apps/home-automation
-	enabled=false
+	enabled=true
+
+	# Automated Tier C backups to NAS (/mnt/backups/{home-assistant,home-assistant-storage}) + first-boot auto-restore
+	BACKUP_ENABLED="true"
+
+	## Home Assistant
+	HA_OIDC_CLIENT_SECRET="generate_token(64)"
+	HA_LATITUDE="48.8566"
+	HA_LONGITUDE="2.3522"
+	HA_ELEVATION="35"
+	HA_CURRENCY="EUR"
+	HA_COUNTRY="FR"
 
 [jump] # apps/jump
 	enabled=true
