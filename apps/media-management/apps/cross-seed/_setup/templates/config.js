@@ -16,13 +16,13 @@ module.exports = {
   linkDirs: ["/data/cross-seed"],
   linkType: "hardlink",
   linkCategory: "cross-seed",
-  matchMode: "flexible",
-  skipRecheck: true,
-  includeSingleEpisodes: false,
+  matchMode: "partial",
+  skipRecheck: false,
+  includeSingleEpisodes: true,
   rssCadence: "30 minutes",
   searchCadence: "1 day",
-  excludeOlder: "2 weeks",
-  excludeRecentSearch: "3 days",
+  excludeOlder: "10 weeks",
+  excludeRecentSearch: "3 weeks",
   host: "0.0.0.0",
   port: 2468
 };
