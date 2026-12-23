@@ -1,0 +1,25 @@
+services:
+  # Scheduled Tier C backups to NAS (/mnt/backups/{home-assistant,home-assistant-storage})
+  ha-backup:
+    image: alpine:3.25.0
+    container_name: ha-backup
+    restart: unless-stopped
+    networks:
+      home-automation:
+        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.49
+    depends_on:
+      home-assistant:
+        condition: service_started
+        restart: false
+    command:
+      - /bin/sh
+      - /_setup/bash/start_cron.sh
+    volumes:
+      - ${APPS_FOLDER:?err}/home-assistant/config:/config
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${APPS_FOLDER:?err}/backup/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_WEBHOOK_URL=${BACKUP_WEBHOOK_URL:-}

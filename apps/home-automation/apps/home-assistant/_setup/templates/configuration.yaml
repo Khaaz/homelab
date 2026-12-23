@@ -1,0 +1,25 @@
+default_config:
+
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 10.10.32.10
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 127.0.0.1
+
+auth_oidc:
+  client_id: "home-assistant"
+  client_secret: !secret oidc_client_secret
+  discovery_url: "https://auth.${INTERNAL_DOMAIN}/.well-known/openid-configuration"
+  display_name: "Authelia"
+  roles:
+    admin: "admin"
+    user: "family"
+  features:
+    automatic_user_linking: true
+    automatic_person_creation: true
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml

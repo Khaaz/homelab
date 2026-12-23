@@ -1,17 +1,62 @@
 services:
+  home-assistant-pre-start:
+    image: alpine:3.25.0
+    container_name: home-assistant-pre-start
+    networks:
+      home-automation:
+        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.31
+    command:
+      - /bin/sh
+      - /_setup/bash/pre_start.sh
+    volumes:
+      - ${APPS_FOLDER:?err}/home-assistant/config:/config
+      - ${APPS_FOLDER:?err}/home-assistant/_setup:/_setup:ro
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${INIT_SCRIPTS_FOLDER:?err}:/init:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
+      - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_ROOT=/mnt/backups
+      - HA_OIDC_CLIENT_SECRET=${HA_OIDC_CLIENT_SECRET:?err}
+
   home-assistant:
-    image: lscr.io/linuxserver/homeassistant:latest
+    image: ghcr.io/home-assistant/home-assistant:2026.12.2
     container_name: home-assistant
     restart: unless-stopped
     networks:
       home-automation:
-        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.10
+        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.11
+    depends_on:
+      home-assistant-pre-start:
+        condition: service_completed_successfully
     ports:
-      - ${PORT_UI_HOME_ASSISTANT:?err}:8123
-      - 8123:8123 #optional
+      - "${PORT_UI_HOME_ASSISTANT:?err}:8123"
     volumes:
-      - /path/to/homeassistant/data:/config
+      - ${APPS_FOLDER:?err}/home-assistant/config:/config
+      - ${APPS_FOLDER:?err}/home-assistant/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Etc/UTC
+      - TZ=${TIMEZONE:?err}
+      - SSL_CERT_FILE=/config/ca/ca-bundle.crt
+      - REQUESTS_CA_BUNDLE=/config/ca/ca-bundle.crt
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8123/manifest.json || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    post_start:
+      - command: /_setup/bash/onboarding.sh
+        user: root
+        environment:
+          - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+          - ADMIN_PASSWORD=${ADMIN_PASSWORD:?err}
+          - TIMEZONE=${TIMEZONE:?err}
+          - HA_LATITUDE=${HA_LATITUDE:-48.8566}
+          - HA_LONGITUDE=${HA_LONGITUDE:-2.3522}
+          - HA_ELEVATION=${HA_ELEVATION:-35}
+          - HA_CURRENCY=${HA_CURRENCY:-EUR}
+          - HA_COUNTRY=${HA_COUNTRY:-FR}
