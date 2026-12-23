@@ -126,7 +126,7 @@ while [ "$idx" -lt "$tracker_count" ]; do
      | .priority = $prio
      | .appProfileId = 1
      | .tags = $tags
-     | .fields |= map(if ($f | has(.name)) then .value = $f[.name] else . end)')
+     | .fields |= ((. // []) | map(if ((.name | type) == "string" and ($f | has(.name))) then .value = $f[.name] else . end))')
 
   existing_id=$(printf '%s' "$existing_json" | jq -r --arg d "$tdef" 'first(.[] | select(.definitionName == $d) | .id) // empty')
 
