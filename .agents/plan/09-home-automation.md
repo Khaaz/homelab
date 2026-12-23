@@ -1,5 +1,7 @@
 # Phase 4D: Home Assistant Setup (`apps/home-automation`)
 
+> **Status**: **Done (Verified Locally)** — Internal-only (`home-assistant.${INTERNAL_DOMAIN}`, `ha.${INTERNAL_DOMAIN}`), accessible via LAN + Tailscale to `admin` + `family`. Verified `hass-oidc-auth` `v1.4.0` (`client_secret_post` + PKCE `S256`), automated `/api/onboarding/*`, SWAG WebSocket proxy, `minica` CA trust bundle, and Tier C SQLite + `.storage` tar backups.
+
 **Goal**: Enable `apps/home-automation` as a clean, automated **Home Assistant** stack (`2026.12.2`) with declarative `configuration.yaml` seeding, SWAG WebSocket reverse proxy support, and optional IoT/Zigbee/MQTT extensions.
 
 ---

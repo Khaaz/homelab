@@ -1,5 +1,7 @@
 # Phase 4E: Unified Cloud & Photos Setup (`apps/cloud` — `INTERN` VLAN `32`)
 
+> **Status**: **Done (Verified Locally)** — Internal-only (`cloud.${INTERNAL_DOMAIN}` / `nextcloud.${INTERNAL_DOMAIN}`, `office.${INTERNAL_DOMAIN}`, `photos.${INTERNAL_DOMAIN}` / `immich.${INTERNAL_DOMAIN}`), accessible via LAN + Tailscale to `admin` + `family`. Verified Nextcloud `35.0.4.3` (`nextcloud_html` named volume) + **Euro-Office `v9.3.10`** (`eurooffice` `11.0.7` connector, `JWT_SECRET`, internal `StorageUrl=http://nextcloud/`) + Immich `v3.4.2` (`passwordLogin: false`, `oauthAutoLaunch: true`, `isOnboarded: true`), Authelia OIDC (`client_secret_post`), `minica` CA trust, and Tier C MariaDB/PostgreSQL backups.
+
 **Goal**: Enable a unified **`apps/cloud`** VM hosting **Nextcloud 35 + Collabora Online (Docs/Sheets/Slides)** (`cloud.<domain>`) and **Immich v3.4.2 + VectorChord** (`photos.<domain>`), with zero-touch `occ`/config seeding, **native Authelia OIDC SSO** (password login disabled), **Safe NAS HDD file/photo storage** (`/data/cloud/{nextcloud,immich}`), and **opt-in daily DB backup + first-boot auto-restore** via `/data/backups/intern/cloud`.
 
 ---
