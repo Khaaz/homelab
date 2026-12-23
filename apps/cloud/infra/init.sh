@@ -4,6 +4,6 @@
 
 # Ensure backup directories are writable by Tier C backup cron container
 if [ -d /mnt/backups ]; then
-	chown -R nobody:nogroup /mnt/backups/nextcloud-db /mnt/backups/immich-db
-	chmod -R 2777 /mnt/backups/nextcloud-db /mnt/backups/immich-db
+	chown -R nobody:nogroup /mnt/backups/nextcloud /mnt/backups/immich
+	chmod -R 2777 /mnt/backups/nextcloud /mnt/backups/immich
 fi

@@ -11,7 +11,7 @@ BACKUPS_DIR="${2:-/mnt/backups}"
 		"$DATA_DIR/immich"
 	if [ -n "$BACKUPS_DIR" ]; then
 		mkdir -p \
-			"$BACKUPS_DIR/nextcloud-db" \
-			"$BACKUPS_DIR/immich-db"
+			"$BACKUPS_DIR/nextcloud" \
+			"$BACKUPS_DIR/immich"
 	fi
 )

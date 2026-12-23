@@ -12,7 +12,7 @@ sh /init/create_dirs.sh /mnt/backups
 
 # 2. Restore Tier C backups on first boot (no-op if files already exist or no backup present)
 sh /scripts/backup_restore.sh --mode restore --type sqlite --app home-assistant --source /config/home-assistant_v2.db
-sh /scripts/backup_restore.sh --mode restore --type tar --app home-assistant-storage --source /config/.storage
+sh /scripts/backup_restore.sh --mode restore --type tar --app home-assistant --source /config/.storage
 
 # 3. Install hass-oidc-auth custom component (idempotent by manifest version)
 OIDC_DIR="/config/custom_components/auth_oidc"

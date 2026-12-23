@@ -48,7 +48,7 @@
 [cloud] # apps/cloud
 	enabled=true
 
-	# Automated Tier C DB backups to NAS (/mnt/backups/{nextcloud-db,immich-db}) + first-boot auto-restore
+	# Automated Tier C DB backups to NAS (/mnt/backups/{nextcloud,immich}) + first-boot auto-restore
 	BACKUP_ENABLED="true"
 
 [dns] # apps/dns
@@ -69,7 +69,7 @@
 [home-automation] # apps/home-automation
 	enabled=true
 
-	# Automated Tier C backups to NAS (/mnt/backups/{home-assistant,home-assistant-storage}) + first-boot auto-restore
+	# Automated Tier C backups to NAS (/mnt/backups/home-assistant) + first-boot auto-restore
 	BACKUP_ENABLED="true"
 
 	## Home Assistant

@@ -1,5 +1,5 @@
 services:
-  # Scheduled Tier C DB backups to NAS (/mnt/backups/{nextcloud-db,immich-db})
+  # Scheduled Tier C DB backups to NAS (/mnt/backups/{nextcloud,immich})
   cloud-backup:
     image: alpine:3.25.0
     container_name: cloud-backup

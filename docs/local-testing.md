@@ -43,7 +43,7 @@ apps/_data/
   apps/{extern,intern}/
   backups/
     extern/{jellyfin,seerr,yamtrack}/
-    intern/{nextcloud-db,immich-db,home-assistant,home-assistant-storage}/
+    intern/{nextcloud,immich,home-assistant}/
   cloud/{nextcloud,immich}/
   media/{media/*,torrents/*,transcode}/
   share/

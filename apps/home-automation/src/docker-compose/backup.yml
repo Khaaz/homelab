@@ -1,5 +1,5 @@
 services:
-  # Scheduled Tier C backups to NAS (/mnt/backups/{home-assistant,home-assistant-storage})
+  # Scheduled Tier C backups to NAS (/mnt/backups/home-assistant)
   ha-backup:
     image: alpine:3.25.0
     container_name: ha-backup

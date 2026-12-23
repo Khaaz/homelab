@@ -52,7 +52,7 @@ services:
       retries: 10
       start_period: 20s
     post_start:
-      - command: /scripts/backup_restore.sh --mode restore --type mariadb --app nextcloud-db --source nextcloud
+      - command: /scripts/backup_restore.sh --mode restore --type mariadb --app nextcloud --source nextcloud
         user: root
         environment:
           - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
