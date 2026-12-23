@@ -22,4 +22,9 @@ module "vm_tier" {
   nft_rules_config  = fileexists("${local.root_path}/apps/${each.key}/infra/nftable.conf") ? file("${local.root_path}/apps/${each.key}/infra/nftable.conf") : null
   # additional init script (/infra/init.sh)
   init_script       = fileexists("${local.root_path}/apps/${each.key}/infra/init.sh") ? file("${local.root_path}/apps/${each.key}/infra/init.sh") : null
+  # additional init helper scripts (/infra/init/*)
+  init_scripts = {
+    for f in fileset(local.root_path, "apps/${each.key}/infra/init/*") :
+    basename(f) => file("${local.root_path}/${f}")
+  }
 }

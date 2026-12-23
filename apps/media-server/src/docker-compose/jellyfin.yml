@@ -9,6 +9,7 @@ services:
       - /bin/sh
       - -c
       - |
+        /_infra_init/create_dirs.sh /data
         /scripts/backup_restore.sh --mode restore --type sqlite --app jellyfin --source /config/data/data/jellyfin.db
         /scripts/parse_file.sh /_setup/templates/system.xml /config/system.xml false
         /scripts/parse_file.sh /_setup/templates/branding.xml /config/branding.xml
@@ -17,6 +18,8 @@ services:
         /scripts/parse_file.sh /_setup/templates/plugins/moonbase.xml /config/data/plugins/configurations/Moonfin.Server.xml
     volumes:
       - ${APPS_FOLDER:?err}/jellyfin/config:/config # config
+      - ${DATA_FOLDER:?err}:/data # data
+      - ${ROOT_PATH:?err}/infra/init:/_infra_init:ro # infra init scripts
       - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup     
       - ${BACKUPS_FOLDER:?err}:/mnt/backups
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts

@@ -54,7 +54,15 @@ resource "proxmox_virtual_environment_file" "vendordata" {
           permissions = "0755"
           encoding    = "b64"
           content     = base64encode(var.init_script)
-        }] : []
+        }] : [],
+        [
+          for name, content in var.init_scripts : {
+            path        = "/root/init/${name}"
+            permissions = "0755"
+            encoding    = "b64"
+            content     = base64encode(content)
+          }
+        ]
       )
       run_commands = concat(
         var.vm_cfg.config.router ? [
@@ -95,6 +103,9 @@ resource "proxmox_virtual_environment_file" "vendordata" {
         var.init_script != null ? [
           "[ /root/init_script.sh ]",
           "[ rm, /root/init_script.sh ]"
+        ] : [],
+        length(var.init_scripts) > 0 ? [
+          "[ rm, -rf, /root/init ]"
         ] : []
       )
     })

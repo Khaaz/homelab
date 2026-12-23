@@ -4,24 +4,4 @@
 modprobe tun
 echo "tun" >> /etc/modules
 
-# Create dl directories
-mkdir -p /mnt/data/media/anime
-mkdir -p /mnt/data/media/anime-4k
-mkdir -p /mnt/data/media/movies
-mkdir -p /mnt/data/media/movies-4k
-mkdir -p /mnt/data/media/series
-mkdir -p /mnt/data/media/series-4k
-
-mkdir -p /mnt/data/torrents/anime
-mkdir -p /mnt/data/torrents/anime-4k
-mkdir -p /mnt/data/torrents/cross-seed
-mkdir -p /mnt/data/torrents/incomplete
-mkdir -p /mnt/data/torrents/movies
-mkdir -p /mnt/data/torrents/movies-4k
-mkdir -p /mnt/data/torrents/series
-mkdir -p /mnt/data/torrents/series-4k
-mkdir -p /mnt/data/torrents/unsorted
-
-# Change permissions
-chown -R nobody:nogroup /mnt/data
-chmod -R 2777 /mnt/data
+"$(dirname "$0")/init/create_dirs.sh" /mnt/data

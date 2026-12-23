@@ -9,10 +9,13 @@ services:
       - /bin/sh
       - -c
       - |
+        /_infra_init/create_dirs.sh /data
         mkdir -p /config/qBittorrent
         /scripts/parse_file.sh /_setup/templates/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
     volumes:
       - ${APPS_FOLDER:?err}/qbittorrent:/config # config
+      - ${DATA_FOLDER:?err}:/data # data
+      - ${ROOT_PATH:?err}/infra/init:/_infra_init:ro # infra init scripts
       - ${APPS_FOLDER:?err}/qbittorrent/_setup:/_setup # setup
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
     environment:

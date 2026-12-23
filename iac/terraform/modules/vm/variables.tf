@@ -111,3 +111,9 @@ variable "init_script" {
   default     = null
   description = "Additional init script.sh, from /infra/init.sh file (optional)"
 }
+
+variable "init_scripts" {
+  type        = map(string)
+  default     = {}
+  description = "Additional helper scripts from /infra/init/ (optional)"
+}
