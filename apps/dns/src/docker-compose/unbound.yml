@@ -52,4 +52,4 @@ services:
       - ${PORT_DNS_UNBOUND:?err}:5335/tcp
       - ${PORT_DNS_UNBOUND:?err}:5335/udp
     volumes:
-      - ${APPS_FOLDER:?err}/unbound:/usr/local/unbound # config
+      - ${APPS_FOLDER:?err}/unbound/unbound.conf:/usr/local/unbound/unbound.conf:ro # config
