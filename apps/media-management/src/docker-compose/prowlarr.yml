@@ -50,6 +50,40 @@ services:
           - C411_API_KEY=${C411_API_KEY:-}
           - V3X_API_KEY=${V3X_API_KEY:-}
 
+  # One-shot sync of Prowlarr indexers to Radarr/Sonarr once all apps are started
+  prowlarr-sync:
+    image: alpine:3.25.0
+    container_name: prowlarr-sync
+    networks:
+      media-management:
+        ipv4_address: ${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}.45
+    depends_on:
+      prowlarr:
+        condition: service_started
+        restart: false
+      radarr:
+        condition: service_started
+        restart: false
+      radarr4k:
+        condition: service_started
+        restart: false
+      sonarr:
+        condition: service_started
+        restart: false
+      sonarr4k:
+        condition: service_started
+        restart: false
+    command:
+      - /bin/sh
+      - -c
+      - /_setup/bash/sync_apps.sh
+    volumes:
+      - ${APPS_FOLDER:?err}/prowlarr/_setup:/_setup:ro # setup
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro # scripts
+    environment:
+      - DOCKER_SUBNET=${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}
+      - API_KEY_PROWLARR=${API_KEY_PROWLARR:?err}
+
   # Flaresolverr - Cloudflare Proxy Server 
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:v3.5.2

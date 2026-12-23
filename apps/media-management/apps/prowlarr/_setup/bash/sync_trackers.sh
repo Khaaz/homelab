@@ -173,8 +173,5 @@ printf '%s' "$existing_json" | jq -c '.[] | {id: .id, name: .name, def: (.defini
   fi
 done
 
-# Sync updated indexers to Radarr / Sonarr instances
-curl -fsS -X POST -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
-  -d '{"name":"ApplicationIndexerSync"}' "$PROWLARR_URL/api/v1/command" >/dev/null || true
-
+# Note: ApplicationIndexerSync is triggered by the prowlarr-sync service once all *arr apps are ready.
 echo "PROWLARR_TRACKERS: Reconciliation complete."

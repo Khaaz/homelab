@@ -6,39 +6,7 @@ INSERT INTO AppSyncProfiles (Id, Name, EnableRss, EnableInteractiveSearch, Enabl
 VALUES
 (1, 'Standard', 1, 1, 1, 1);
 
--- ApplicationIndexerMapping
-DELETE FROM ApplicationIndexerMapping;
-INSERT INTO ApplicationIndexerMapping (Id, IndexerId, AppId, RemoteIndexerId, RemoteIndexerName)
-VALUES
-(1, 1, 1, 1, NULL),
-(2, 1, 2, 1, NULL),
-(3, 2, 1, 2, NULL),
-(4, 2, 2, 2, NULL),
-(5, 3, 1, 3, NULL),
-(6, 3, 2, 3, NULL),
-(7, 4, 1, 4, NULL),
-(8, 5, 1, 5, NULL),
-(9, 5, 2, 4, NULL),
-(10, 7, 1, 6, NULL),
-(11, 7, 2, 5, NULL),
-(12, 8, 1, 7, NULL),
-(13, 9, 1, 8, NULL),
-(14, 9, 2, 6, NULL),
-(15, 10, 1, 9, NULL),
-(16, 10, 2, 7, NULL),
-(17, 11, 1, 10, NULL),
-(18, 11, 2, 8, NULL),
-(19, 1, 3, 1, NULL),
-(20, 5, 3, 2, NULL),
-(21, 7, 3, 3, NULL),
-(22, 9, 3, 4, NULL),
-(23, 10, 3, 5, NULL),
-(24, 2, 3, 6, NULL),
-(25, 11, 3, 7, NULL),
-(26, 3, 3, 8, NULL),
-(27, 6, 1, 11, NULL),
-(28, 6, 2, 9, NULL),
-(29, 6, 3, 9, NULL);
+-- ApplicationIndexerMapping is managed dynamically by Prowlarr via ApplicationIndexerSync
 
 -- Applications
 DELETE FROM Applications;
