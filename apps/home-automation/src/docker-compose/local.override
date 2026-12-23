@@ -1,0 +1,20 @@
+networks:
+  dns:
+    name: dns
+    external: true
+
+services:
+  home-assistant-pre-start:
+    networks:
+      home-automation:
+        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.31
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}
+  home-assistant:
+    networks:
+      home-automation:
+        ipv4_address: ${HOME_AUTOMATION_DOCKER_SUBNET:?err}.11
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}

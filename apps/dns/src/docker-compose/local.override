@@ -1,0 +1,20 @@
+services:
+  unbound-pre-start:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        GW_IP=$$(getent hosts host.docker.internal | awk '{print $$1; exit}')
+        echo "LOCAL_UNBOUND: Mapping host & *.srv.${INTERNAL_DOMAIN} -> $$GW_IP"
+        export HOST_LAN_IP="$$GW_IP" CLD_IP="$$GW_IP" HA_IP="$$GW_IP" MS_IP="$$GW_IP" MM_IP="$$GW_IP" MGMT_IP="$$GW_IP" SBX_IP="$$GW_IP" RP_IP="10.255.255.10" DNS_IP="$$GW_IP"
+        /scripts/parse_file.sh /_setup/templates/unbound.conf /usr/local/unbound/unbound.conf
+        sed -i \
+          -e 's|^[[:space:]]*interface: 0\.0\.0\.0$|    interface: 0.0.0.0@5335\n    interface: 0.0.0.0@53|' \
+          -e 's|access-control-view: '"$$GW_IP"'/32 host|access-control-view: '"$$GW_IP"'/32 host\n    access-control-view: 172.16.0.0/12 host\n    access-control-view: 192.168.65.0/24 host|' \
+          /usr/local/unbound/unbound.conf
+
+  unbound:
+    cap_add:
+      - NET_BIND_SERVICE

@@ -1,0 +1,13 @@
+networks:
+  dns:
+    name: dns
+    external: true
+
+services:
+  homarr:
+    networks:
+      management:
+        ipv4_address: ${MANAGEMENT_DOCKER_SUBNET:?err}.11
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}

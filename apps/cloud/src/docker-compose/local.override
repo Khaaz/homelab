@@ -1,0 +1,34 @@
+networks:
+  dns:
+    name: dns
+    external: true
+
+services:
+  nextcloud-pre-start:
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.31
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}
+  nextcloud:
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.11
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}
+  immich-pre-start:
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.32
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}
+  immich-server:
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.14
+      dns:
+    dns: !override
+      - ${LOCAL_DNS_IP:-172.18.1.11}

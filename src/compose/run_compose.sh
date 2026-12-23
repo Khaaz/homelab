@@ -89,6 +89,16 @@ done
 
 if [ "$LOCAL_FLAG" = "false" ]; then
 	for f in "$STACK_DIR"/src/docker-compose/*.override; do
+		case "$f" in
+			*/local.override|*.local.override) continue ;;
+		esac
+		[ -f "$f" ] && COMPOSE_FILE="$COMPOSE_FILE -f $f"
+	done
+else
+	if [ -f "$STACK_DIR/src/docker-compose/local.override" ]; then
+		COMPOSE_FILE="$COMPOSE_FILE -f $STACK_DIR/src/docker-compose/local.override"
+	fi
+	for f in "$STACK_DIR"/src/docker-compose/*.local.override; do
 		[ -f "$f" ] && COMPOSE_FILE="$COMPOSE_FILE -f $f"
 	done
 fi

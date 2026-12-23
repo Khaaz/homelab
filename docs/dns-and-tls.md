@@ -2,7 +2,7 @@
 
 Split-horizon internal/LAN DNS resolution (`dns` VM) and dual-domain TLS certificate management (`reverse-proxy` VM).
 
-> **Sources**: `apps/dns/`, `apps/reverse-proxy/apps/{ca,swag,ddns-updater}/`, `apps/firewall-gw/infra/nftable.conf`, and `src/app-bootstrap/trust_certificate.sh`.
+> **Sources**: `apps/dns/`, `apps/reverse-proxy/apps/{ca,swag,ddns-updater}/`, `apps/firewall-gw/infra/nftable.conf`, and `src/app-bootstrap/trust_certificate.sh`. For local workstation testing without Unbound, see [local-testing.md](local-testing.md).
 
 ---
 
