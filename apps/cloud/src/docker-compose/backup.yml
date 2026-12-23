@@ -1,0 +1,28 @@
+services:
+  # Scheduled Tier C DB backups to NAS (/mnt/backups/{nextcloud-db,immich-db})
+  cloud-backup:
+    image: alpine:3.25.0
+    container_name: cloud-backup
+    restart: unless-stopped
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.49
+    depends_on:
+      nextcloud-db:
+        condition: service_healthy
+      immich-db:
+        condition: service_healthy
+    command:
+      - /bin/sh
+      - /_setup/bash/start_cron.sh
+    volumes:
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${APPS_FOLDER:?err}/backup/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+      - BACKUP_WEBHOOK_URL=${BACKUP_WEBHOOK_URL:-}
+      - MYSQL_USER=${MYSQL_USER:?err}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?err}
+      - IMMICH_DB_PASSWORD=${IMMICH_DB_PASSWORD:?err}

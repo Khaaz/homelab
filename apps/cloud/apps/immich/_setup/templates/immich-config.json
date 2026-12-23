@@ -1,0 +1,21 @@
+{
+  "machineLearning": {
+    "enabled": false
+  },
+  "passwordLogin": {
+    "enabled": false
+  },
+  "oauth": {
+    "enabled": true,
+    "issuerUrl": "https://auth.${INTERNAL_DOMAIN}",
+    "clientId": "immich",
+    "clientSecret": "${IMMICH_OIDC_CLIENT_SECRET}",
+    "scope": "openid email profile",
+    "signingAlgorithm": "RS256",
+    "buttonText": "Login with Authelia",
+    "autoRegister": true,
+    "autoLaunch": true,
+    "storageLabelClaim": "preferred_username",
+    "mobileOverrideEnabled": false
+  }
+}

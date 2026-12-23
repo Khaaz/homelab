@@ -1,60 +1,117 @@
 services:
-  # Immich - Cloud for photos (immich-machine-learning omitted per Phase 4E)
-  immich-server:
-    image: ghcr.io/immich-app/immich-server:release
-    container_name: immich-server
-    restart: always
+  immich-pre-start:
+    image: alpine:3.25.0
+    container_name: immich-pre-start
     networks:
       cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.40
-    depends_on:
-      - immich-redis
-      - immich-postgres
-    # extends:
-    #   file: hwaccel.transcoding.yml
-    #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
-    ports:
-      - ${PORT_UI_IMMICH}:2283
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.32
+    command:
+      - /bin/sh
+      - -c
+      - |
+        sh /init/create_dirs.sh /mnt/data /mnt/backups
+        mkdir -p /config/ca
+        sh /scripts/trust_certificate.sh "${INTERNAL_DOMAIN:?err}" /config/ca || echo "WARN: Could not fetch CA cert from https://${INTERNAL_DOMAIN}/ca."
+        sh /scripts/parse_file.sh /_setup/templates/immich-config.json /config/immich-config.json
     volumes:
-      - ${DATA_FOLDER}/immich:/usr/src/app/upload
-      - /etc/localtime:/etc/localtime:ro
-
-  # Redis - Immich redis server
-  immich-redis:
-    image: docker.io/redis:6.2-alpine@sha256:148bb5411c184abd288d9aaed139c98123eeb8824c5d3fce03cf721db58066d8
-    container_name: immich-redis
-    restart: always
-    networks:
-      cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.41
-    healthcheck:
-      test: redis-cli ping || exit 1
-
-  # Postgres - Immich postgres server
-  immich-postgres:
-    image: docker.io/tensorchord/pgvecto-rs:pg14-v0.2.0@sha256:739cdd626151ff1f796dc95a6591b55a714f341c737e27f045019ceabf8e8c52
-    container_name: immich-postgres
-    restart: always
-    networks:
-      cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.42
-    healthcheck:
-      test: pg_isready --dbname="$${POSTGRES_DB}" --username="$${POSTGRES_USER}" || exit 1; Chksum="$$(psql --dbname="$${POSTGRES_DB}" --username="$${POSTGRES_USER}" --tuples-only --no-align --command='SELECT COALESCE(SUM(checksum_failures), 0) FROM pg_stat_database')"; echo "checksum failure count is $$Chksum"; [ "$$Chksum" = '0' ] || exit 1
-      interval: 5m
-      start_interval: 30s
-      start_period: 5m
-    command: >-
-      postgres
-      -c shared_preload_libraries=vectors.so
-      -c 'search_path="$$user", public, vectors'
-      -c logging_collector=on
-      -c max_wal_size=2GB
-      -c shared_buffers=512MB
-      -c wal_compression=on
-    volumes:
-      - ${APPS_FOLDER}/immich-postgres:/var/lib/postgresql/data
+      - ${DATA_FOLDER:?err}:/mnt/data
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${INIT_SCRIPTS_FOLDER:?err}:/init:ro
+      - ${APPS_FOLDER:?err}/immich/config:/config
+      - ${APPS_FOLDER:?err}/immich/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
     environment:
-      POSTGRES_DB: immich
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
-      POSTGRES_INITDB_ARGS: --data-checksums
+      - PUID=${PUID:?err}
+      - PGID=${PGID:?err}
+      - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+      - IMMICH_OIDC_CLIENT_SECRET=${IMMICH_OIDC_CLIENT_SECRET:?err}
+
+  immich-db:
+    image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0
+    container_name: immich-db
+    restart: unless-stopped
+    shm_size: 128mb
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.23
+    volumes:
+      - ${APPS_FOLDER:?err}/immich-postgres/data:/var/lib/postgresql/data
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD:?err}
+      - POSTGRES_DB=immich
+      - POSTGRES_INITDB_ARGS=--data-checksums
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d immich"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    post_start:
+      - command: /scripts/backup_restore.sh --mode restore --type postgres --app immich-db --source immich
+        user: root
+        environment:
+          - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+          - BACKUP_ROOT=/mnt/backups
+          - DB_HOST=127.0.0.1
+          - DB_USER=postgres
+          - DB_PASSWORD=${IMMICH_DB_PASSWORD:?err}
+
+  immich-redis:
+    image: valkey/valkey:9-alpine
+    container_name: immich-redis
+    restart: unless-stopped
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.24
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:v3.4.2
+    container_name: immich-server
+    restart: unless-stopped
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.14
+    depends_on:
+      immich-pre-start:
+        condition: service_completed_successfully
+      immich-db:
+        condition: service_healthy
+      immich-redis:
+        condition: service_healthy
+    ports:
+      - "${PORT_UI_IMMICH:?err}:2283"
+    volumes:
+      - ${DATA_FOLDER:?err}/immich:/data
+      - ${APPS_FOLDER:?err}/immich/config:/config:ro
+      - ${APPS_FOLDER:?err}/immich/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - DB_HOSTNAME=immich-db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD:?err}
+      - DB_DATABASE_NAME=immich
+      - REDIS_HOSTNAME=immich-redis
+      - IMMICH_CONFIG_FILE=/config/immich-config.json
+      - NODE_EXTRA_CA_CERTS=/config/ca/${INTERNAL_DOMAIN}.crt
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:2283/api/server/ping || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 45s
+    post_start:
+      - command: /_setup/bash/init.sh
+        user: root
+        environment:
+          - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+          - ADMIN_PASSWORD=${ADMIN_PASSWORD:?err}

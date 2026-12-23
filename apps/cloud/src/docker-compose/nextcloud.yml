@@ -1,79 +1,142 @@
+volumes:
+  nextcloud_html:
+
 services:
-  # Nextcloud - Cloud
+  nextcloud-pre-start:
+    image: alpine:3.25.0
+    container_name: nextcloud-pre-start
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.31
+    command:
+      - /bin/sh
+      - -c
+      - |
+        sh /init/create_dirs.sh /mnt/data /mnt/backups
+        mkdir -p /mnt/data/nextcloud /ca
+        chown 33:33 /mnt/data/nextcloud 2>/dev/null || true
+        chmod 0770 /mnt/data/nextcloud 2>/dev/null || true
+        sh /scripts/trust_certificate.sh "${INTERNAL_DOMAIN:?err}" /ca || echo "WARN: Could not fetch CA cert from https://${INTERNAL_DOMAIN}/ca (will retry in post_start)."
+    volumes:
+      - ${DATA_FOLDER:?err}:/mnt/data
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${INIT_SCRIPTS_FOLDER:?err}:/init:ro
+      - ${APPS_FOLDER:?err}/nextcloud/ca:/ca
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+
+  nextcloud-db:
+    image: mariadb:11.8
+    container_name: nextcloud-db
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --innodb-read-only-compressed=OFF
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.21
+    volumes:
+      - ${APPS_FOLDER:?err}/nextcloud/db:/var/lib/mysql
+      - ${BACKUPS_FOLDER:?err}:/mnt/backups
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - MARIADB_DATABASE=nextcloud
+      - MARIADB_USER=${MYSQL_USER:?err}
+      - MARIADB_PASSWORD=${MYSQL_PASSWORD:?err}
+      - MARIADB_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?err}
+      - MARIADB_AUTO_UPGRADE=1
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    post_start:
+      - command: /scripts/backup_restore.sh --mode restore --type mariadb --app nextcloud-db --source nextcloud
+        user: root
+        environment:
+          - BACKUP_ENABLED=${BACKUP_ENABLED:-true}
+          - BACKUP_ROOT=/mnt/backups
+          - DB_HOST=127.0.0.1
+          - DB_USER=${MYSQL_USER:?err}
+          - DB_PASSWORD=${MYSQL_PASSWORD:?err}
+
+  nextcloud-redis:
+    image: valkey/valkey:9-alpine
+    container_name: nextcloud-redis
+    restart: unless-stopped
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.22
+    volumes:
+      - ${APPS_FOLDER:?err}/redis:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   nextcloud:
-    image: nextcloud
+    image: nextcloud:35.0.4
     container_name: nextcloud
     restart: unless-stopped
     networks:
       cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.10
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.11
     depends_on:
-      - mariadb
-      - redis
+      nextcloud-pre-start:
+        condition: service_completed_successfully
+      nextcloud-db:
+        condition: service_healthy
+      nextcloud-redis:
+        condition: service_healthy
     ports:
-      - ${PORT_UI_NEXTCLOUD:?err}:80
-    volumes: # These are important. This will map a file directory inside the container to a directory on your actual computer
-      - ${APPS_FOLDER:?err}/nextcloud/html:/var/www/html # Map the /var/www/html directory in the container to the html folder in the same folder as the docker-compose.yml
-      - ${APPS_FOLDER:?err}/nextcloud/custom_apps:/var/www/html/custom_apps # These volumes allow us to easily interact with the files in the container
-      - ${APPS_FOLDER:?err}/nextcloud/config:/var/www/html/config
-      - ${DATA_FOLDER:?err}/nextcloud/data:/var/www/html/data
+      - "${PORT_UI_NEXTCLOUD:?err}:80"
+    volumes:
+      - nextcloud_html:/var/www/html
+      - ${DATA_FOLDER:?err}/nextcloud:/var/www/html/data
+      - ${APPS_FOLDER:?err}/nextcloud/_setup:/_setup:ro
+      - ${SCRIPTS_FOLDER:?err}:/scripts:ro
     environment:
-      - PUID=${PUID:?err}
-      - PGID=${PGID:?err}
       - TZ=${TIMEZONE:?err}
+      - MYSQL_HOST=nextcloud-db
       - MYSQL_DATABASE=nextcloud
       - MYSQL_USER=${MYSQL_USER:?err}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:?err}
-      - MYSQL_HOST=mariadb
-      - REDIS_HOST=redis # The redis container to use
+      - REDIS_HOST=nextcloud-redis
       - NEXTCLOUD_ADMIN_USER=${NEXTCLOUD_ADMIN_USER:?err}
       - NEXTCLOUD_ADMIN_PASSWORD=${NEXTCLOUD_ADMIN_PASSWORD:?err}
-      - APACHE_SERVER_NAME=nextcloud.local
-  nextcloud_post_processing:
-    image: nextcloud
-    container_name: nextcloud_post_processing
-    restart: "no"
-    networks:
-      cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.20
-    depends_on:
-      - nextcloud
-    entrypoint: >
-      sh -c "sleep 30 &&
-      su -s /bin/sh -c ' \
-      php /var/www/html/occ config:system:set skeletondirectory --value=\"\" \
-      && php /var/www/html/occ config:system:set trusted_domains 0 --value=\"*\"' \ 
-      www-data" 
-    volumes:
-      - ${APPS_FOLDER:?err}/nextcloud/html:/var/www/html # Mount Nextcloud files
-      - ${APPS_FOLDER:?err}/nextcloud/custom_apps:/var/www/html/custom_apps
-      - ${APPS_FOLDER:?err}/nextcloud/config:/var/www/html/config
-      - ${DATA_FOLDER:?err}/nextcloud/data:/var/www/html/data
-  # MariaDB - DB for Netcloud
-  mariadb:
-    image: mariadb
-    container_name: mariadb
+      - NEXTCLOUD_TRUSTED_DOMAINS=cloud.${INTERNAL_DOMAIN} nextcloud.${INTERNAL_DOMAIN} nextcloud localhost 127.0.0.1
+      - OVERWRITEPROTOCOL=https
+      - OVERWRITECLIURL=https://cloud.${INTERNAL_DOMAIN}
+      - TRUSTED_PROXIES=10.10.32.10 172.16.0.0/12 192.168.0.0/16 127.0.0.1
+      - PHP_MEMORY_LIMIT=1024M
+      - PHP_UPLOAD_LIMIT=10G
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/status.php"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    post_start:
+      - command: /_setup/bash/init.sh
+        user: root
+        environment:
+          - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
+          - NEXTCLOUD_OIDC_CLIENT_SECRET=${NEXTCLOUD_OIDC_CLIENT_SECRET:?err}
+          - EURO_OFFICE_JWT_SECRET=${EURO_OFFICE_JWT_SECRET:?err}
+
+  nextcloud-cron:
+    image: nextcloud:35.0.4
+    container_name: nextcloud-cron
     restart: unless-stopped
+    entrypoint: /cron.sh
     networks:
       cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.31
-    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW # I honestly cant remember. If you know why let me know.
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.12
+    depends_on:
+      nextcloud:
+        condition: service_healthy
     volumes:
-      - ${APPS_FOLDER:?err}/mariadb:/var/lib/mysql
-    environment:
-      - PUID=${PUID:?err}
-      - PGID=${PGID:?err}
-      - TZ=${TIMEZONE:?err}
-      - MYSQL_RANDOM_ROOT_PASSWORD=true
-      - MYSQL_DATABASE=nextcloud
-      - MYSQL_USER=${MYSQL_USER:?err}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?err}
-  # Redis - Redis for Nextcloud
-  redis:
-    image: redis:alpine
-    container_name: redis
-    networks:
-      cloud:
-        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.32
-    volumes:
-      - ${APPS_FOLDER:?err}/redis:/data
+      - nextcloud_html:/var/www/html
+      - ${DATA_FOLDER:?err}/nextcloud:/var/www/html/data

@@ -1,0 +1,29 @@
+volumes:
+  euro_office_data:
+  euro_office_logs:
+
+services:
+  euro-office:
+    image: ghcr.io/euro-office/documentserver:v9.3.10
+    container_name: euro-office
+    restart: unless-stopped
+    networks:
+      cloud:
+        ipv4_address: ${CLOUD_DOCKER_SUBNET:?err}.13
+    ports:
+      - "${PORT_UI_EURO_OFFICE:?err}:80"
+    volumes:
+      - euro_office_data:/var/lib/euro-office
+      - euro_office_logs:/var/log/euro-office
+    environment:
+      - TZ=${TIMEZONE:?err}
+      - JWT_ENABLED=true
+      - JWT_SECRET=${EURO_OFFICE_JWT_SECRET:?err}
+      - JWT_HEADER=AuthorizationJwt
+      - ALLOW_PRIVATE_IP_ADDRESS=true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/healthcheck | grep -qx true || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s

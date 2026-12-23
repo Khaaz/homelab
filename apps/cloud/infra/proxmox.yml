@@ -1,9 +1,9 @@
 vm_id: 123
 kernel: virt
 specs:
-  cores: 1
-  ram_size: 2048 # MB
-  disk_size: 10 # GB
+  cores: 4
+  ram_size: 8192 # MB
+  disk_size: 30 # GB
   additional_disks: []
   pci_devices: []
 order_tier: 3
@@ -13,10 +13,17 @@ config:
   routes:
     - network: 10.10.31.0/24 # extern
       via: 10.10.32.2 # firewall-srv
-  dns_servers: [1.1.1.1, 8.8.8.8]
+  dns_servers: [10.10.1.200, 1.1.1.1, 8.8.8.8]
 nics:
   - bridge: vmbr3 # srv
     vlan: 32 # intern
     ipv4: 10.10.32.12/24
     gateway: 10.10.32.1
-nas: null
+# Mount NAS /cloud and /backups/intern shares
+nas:
+  - ip: "10.10.32.30"
+    mount_path: "/mnt/data"
+    nfs_export: "/cloud"
+  - ip: "10.10.32.30"
+    mount_path: "/mnt/backups"
+    nfs_export: "/backups/intern"
