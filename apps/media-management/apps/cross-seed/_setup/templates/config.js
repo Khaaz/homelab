@@ -16,7 +16,7 @@ module.exports = {
   linkDirs: ["/data/cross-seed"],
   linkType: "hardlink",
   linkCategory: "cross-seed",
-  matchMode: "safe",
+  matchMode: "flexible",
   skipRecheck: true,
   includeSingleEpisodes: false,
   rssCadence: "30 minutes",

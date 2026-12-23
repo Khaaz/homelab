@@ -4,7 +4,8 @@
 DELETE FROM AppSyncProfiles;
 INSERT INTO AppSyncProfiles (Id, Name, EnableRss, EnableInteractiveSearch, EnableAutomaticSearch, MinimumSeeders)
 VALUES
-(1, 'Standard', 1, 1, 1, 1);
+(1, 'Standard', 1, 1, 1, 1),
+(2, 'Public Fallback', 0, 1, 1, 5);
 
 -- ApplicationIndexerMapping is managed dynamically by Prowlarr via ApplicationIndexerSync
 

@@ -17,6 +17,7 @@
     </MediaPathInfo>
   </PathInfos>
   <SaveLocalMetadata>true</SaveLocalMetadata>
+  <EnableInternetProviders>false</EnableInternetProviders>
   <EnableAutomaticSeriesGrouping>false</EnableAutomaticSeriesGrouping>
   <EnableEmbeddedTitles>true</EnableEmbeddedTitles>
   <EnableEmbeddedExtrasTitles>true</EnableEmbeddedExtrasTitles>
@@ -81,6 +82,10 @@
         <string>Screen Grabber</string>
       </ImageFetcherOrder>
       <ImageOptions />
+      <SimilarItemProviders>
+        <string>Local Genre/Tag</string>
+      </SimilarItemProviders>
+      <SimilarItemProviderOrder />
     </TypeOptions>
   </TypeOptions>
 </LibraryOptions>

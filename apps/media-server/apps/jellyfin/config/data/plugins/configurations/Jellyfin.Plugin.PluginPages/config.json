@@ -5,7 +5,10 @@
       "Url": "/ModularHomeViews/settings",
       "DisplayText": "Modular Home",
       "Icon": "ballot",
-      "Version": 1
+      "Version": 2,
+      "IsEnabledAssembly": "Jellyfin.Plugin.HomeScreenSections, Version=3.0.4.0, Culture=neutral, PublicKeyToken=null",
+      "IsEnabledClass": "PluginInterface",
+      "IsEnabledMethod": "IsModularHomePageEnabled"
     }
   ]
 }

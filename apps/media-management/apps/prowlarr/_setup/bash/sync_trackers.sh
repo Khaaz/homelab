@@ -76,6 +76,7 @@ while [ "$idx" -lt "$tracker_count" ]; do
   tname=$(printf '%s' "$entry" | jq -r '.name')
   tdef=$(printf '%s' "$entry" | jq -r '.definitionName')
   tprio=$(printf '%s' "$entry" | jq -r '.priority')
+  tprofile=$(printf '%s' "$entry" | jq -r '.appProfileId // (if .privacy == "public" then 2 else 1 end)')
   tfs=$(printf '%s' "$entry" | jq -r '.flaresolverr')
 
   if ! is_id_enabled "$tid"; then
@@ -119,12 +120,13 @@ while [ "$idx" -lt "$tracker_count" ]; do
   payload=$(printf '%s' "$schema" | jq -c \
     --arg name "$tname" \
     --argjson prio "$tprio" \
+    --argjson appProfile "$tprofile" \
     --argjson tags "$tags_array" \
     --argjson f "$resolved_fields" \
     '.name = $name
      | .enable = true
      | .priority = $prio
-     | .appProfileId = 1
+     | .appProfileId = $appProfile
      | .tags = $tags
      | .fields |= ((. // []) | map(.name as $n | if ($n | type) == "string" and ($f | has($n)) then .value = $f[$n] else . end))')
 

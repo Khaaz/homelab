@@ -20,7 +20,6 @@ PLUGINS=(
     "File Transformation"
     "InPlayerEpisodePreview"
     "Home Screen Sections"
-    "Skin Manager"
     "Merge Versions"
     "SSO Authentication"
 	"Open Subtitles"
@@ -35,7 +34,7 @@ REPOS=(
 	"File Transformation|https://www.iamparadox.dev/jellyfin/plugins/manifest.json"
 	"InPlayerEpisodePreview|https://raw.githubusercontent.com/Namo2/InPlayerEpisodePreview/master/manifest.json"
 	"jellyfin-plugin-home-sections|https://www.iamparadox.dev/jellyfin/plugins/manifest.json"
-	"Skin manager|https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json"
+	"Merge Versions (danieladov)|https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json"
 	"Jellyfin SSO|https://raw.githubusercontent.com/Buco7854/jellyfin-plugin-sso/manifest-release/manifest.json"
 	"Moonbase|https://raw.githubusercontent.com/Moonfin-Client/Plugin/refs/heads/master/manifest.json"
 )
@@ -104,7 +103,7 @@ echo "INFO: Installing plugins..."
 # Endpoint: /Packages -> https://api.jellyfin.org/#tag/Package/operation/GetPackages
 # echo "DEBUG: Fetching available packages list..."
 # AVAILABLE_PACKAGES=$(curl -s -X GET "$JELLYFIN_URL/Packages" \
-#     -H "X-Emby-Token: $TOKEN")
+#     -H "Authorization: $AUTH_HEADER, Token=\"$TOKEN\"")
 # echo "DEBUG: Available packages found:"
 # echo "$AVAILABLE_PACKAGES" | jq -r '.[].name' || echo "Raw response: $AVAILABLE_PACKAGES"
 

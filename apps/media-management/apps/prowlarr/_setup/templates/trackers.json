@@ -4,7 +4,7 @@
     "name": "1337x",
     "definitionName": "1337x",
     "privacy": "public",
-    "priority": 25,
+    "priority": 40,
     "flaresolverr": true,
     "requiredEnvs": [],
     "fields": {
@@ -16,7 +16,7 @@
     "name": "The Pirate Bay",
     "definitionName": "thepiratebay",
     "privacy": "public",
-    "priority": 25,
+    "priority": 40,
     "flaresolverr": false,
     "requiredEnvs": [],
     "fields": {
@@ -28,7 +28,7 @@
     "name": "Torrent9",
     "definitionName": "torrent9",
     "privacy": "public",
-    "priority": 25,
+    "priority": 40,
     "flaresolverr": true,
     "requiredEnvs": [],
     "fields": {
@@ -40,7 +40,7 @@
     "name": "LimeTorrents",
     "definitionName": "limetorrents",
     "privacy": "public",
-    "priority": 25,
+    "priority": 40,
     "flaresolverr": false,
     "requiredEnvs": [],
     "fields": {
@@ -52,7 +52,7 @@
     "name": "C411",
     "definitionName": "c411",
     "privacy": "private",
-    "priority": 15,
+    "priority": 10,
     "flaresolverr": false,
     "requiredEnvs": [
       "C411_API_KEY"
@@ -67,7 +67,7 @@
     "name": "V3X",
     "definitionName": "v3x",
     "privacy": "private",
-    "priority": 15,
+    "priority": 10,
     "flaresolverr": false,
     "requiredEnvs": [
       "V3X_API_KEY"
