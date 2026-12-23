@@ -45,8 +45,8 @@ DELETE FROM Applications;
 INSERT INTO Applications (Id, Name, Implementation, Settings, ConfigContract, SyncLevel, Tags)
 VALUES
 (1, 'Sonarr', 'Sonarr', '{
-  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:${PORT_UI_PROWLARR}",
-  "baseUrl": "http://${DOCKER_SUBNET}.24:${PORT_UI_SONARR}",
+  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:9696",
+  "baseUrl": "http://${DOCKER_SUBNET}.24:8989",
   "apiKey": "${API_KEY_SONARR}",
   "syncCategories": [
     5000,
@@ -65,8 +65,8 @@ VALUES
   "syncRejectBlocklistedTorrentHashesWhileGrabbing": false
 }', 'SonarrSettings', 2, '[]'),
 (2, 'Radarr', 'Radarr', '{
-  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:${PORT_UI_PROWLARR}",
-  "baseUrl": "http://${DOCKER_SUBNET}.22:${PORT_UI_RADARR}",
+  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:9696",
+  "baseUrl": "http://${DOCKER_SUBNET}.22:7878",
   "apiKey": "${API_KEY_RADARR}",
   "syncCategories": [
     2000,
@@ -84,8 +84,8 @@ VALUES
   "syncRejectBlocklistedTorrentHashesWhileGrabbing": false
 }', 'RadarrSettings', 2, '[]'),
 (3, 'Radarr-4k', 'Radarr', '{
-  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:${PORT_UI_PROWLARR}",
-  "baseUrl": "http://${DOCKER_SUBNET}.23:${PORT_UI_RADARR4K}",
+  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:9696",
+  "baseUrl": "http://${DOCKER_SUBNET}.23:7878",
   "apiKey": "${API_KEY_RADARR4K}",
   "syncCategories": [
     2000,
@@ -103,8 +103,8 @@ VALUES
   "syncRejectBlocklistedTorrentHashesWhileGrabbing": false
 }', 'RadarrSettings', 2, '[]'),
 (4,'Sonarr 4K','Sonarr','{
-  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:${PORT_UI_PROWLARR}",
-  "baseUrl": "http://${DOCKER_SUBNET}.25:${PORT_UI_SONARR4K}",
+  "prowlarrUrl": "http://${DOCKER_SUBNET}.15:9696",
+  "baseUrl": "http://${DOCKER_SUBNET}.25:8989",
   "apiKey": "${API_KEY_SONARR4K}",
   "syncCategories": [
     5000,
@@ -160,7 +160,7 @@ DELETE FROM IndexerProxies;
 INSERT INTO IndexerProxies (Id, Name, Settings, Implementation, ConfigContract, Tags)
 VALUES
 (1, 'FlareSolverr', '{
-  "host": "http://${DOCKER_SUBNET}.16:${PORT_SERVICE_FLARESOLVERR}/",
+  "host": "http://${DOCKER_SUBNET}.16:8191/",
   "requestTimeout": 60
 }', 'FlareSolverr', 'FlareSolverrSettings', '[1]');
 

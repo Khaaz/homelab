@@ -12,6 +12,9 @@
     <MediaPathInfo>
       <Path>/data/media/movies</Path>
     </MediaPathInfo>
+    <MediaPathInfo>
+      <Path>/data/media/movies-4k</Path>
+    </MediaPathInfo>
   </PathInfos>
   <SaveLocalMetadata>true</SaveLocalMetadata>
   <EnableAutomaticSeriesGrouping>false</EnableAutomaticSeriesGrouping>

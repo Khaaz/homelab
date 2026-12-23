@@ -64,6 +64,7 @@ services:
           - PORT_UI_PROWLARR=${PORT_UI_PROWLARR:?err}
           - PORT_UI_QBITTORRENT=${PORT_UI_QBITTORRENT:?err}
           - PORT_UI_BAZARR=${PORT_UI_BAZARR:?err}
+          - PORT_UI_BAZARR4K=${PORT_UI_BAZARR4K:?err}
           - PORT_UI_RADARR=${PORT_UI_RADARR:?err}
           - PORT_UI_RADARR4K=${PORT_UI_RADARR4K:?err}
           - PORT_UI_SONARR=${PORT_UI_SONARR:?err}

@@ -21,6 +21,7 @@ PLUGINS=(
     "InPlayerEpisodePreview"
     "Home Screen Sections"
     "Skin Manager"
+    "Merge Versions"
     "SSO Authentication"
 	"Open Subtitles"
 	"TheTVDB"

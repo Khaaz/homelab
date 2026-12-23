@@ -110,6 +110,7 @@
 	# Generator:  https://it-tools.tech/token-generator
 	API_KEY_PROWLARR="generate_token(64)"
 	API_KEY_BAZARR="generate_token(64)"
+	API_KEY_BAZARR4K="generate_token(64)"
 	API_KEY_RADARR="generate_token(64)"
 	API_KEY_RADARR4K="generate_token(64)"
 	API_KEY_SONARR="generate_token(64)"

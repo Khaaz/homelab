@@ -83,8 +83,8 @@
     "apiKey": "${API_KEY_RADARR4K}",
     "useSsl": false,
     "activeProfileId": 5,
-    "activeProfileName": "Ultra-HD",
-    "activeDirectory": "/data/media/movies",
+    "activeProfileName": "Multi VO 4K",
+    "activeDirectory": "/data/media/movies-4k",
     "minimumAvailability": "announced",
     "tags": [
       1
@@ -103,7 +103,7 @@
     "apiKey": "${API_KEY_RADARR}",
     "useSsl": false,
     "activeProfileId": 4,
-    "activeProfileName": "HD-1080p",
+    "activeProfileName": "Multi VO",
     "activeDirectory": "/data/media/movies",
     "minimumAvailability": "announced",
     "tags": [
@@ -124,14 +124,14 @@
     "port": ${PORT_UI_SONARR4K},
     "apiKey": "${API_KEY_SONARR4K}",
     "useSsl": false,
-    "activeProfileId": 5,
+    "activeProfileId": 160,
     "activeLanguageProfileId": 1,
-    "activeProfileName": "Ultra-HD",
-    "activeDirectory": "/data/media/series",
-    "activeAnimeProfileId": 5,
+    "activeProfileName": "Multi VO 4K",
+    "activeDirectory": "/data/media/series-4k",
+    "activeAnimeProfileId": 163,
     "activeAnimeLanguageProfileId": 1,
-    "activeAnimeProfileName": "Ultra-HD",
-    "activeAnimeDirectory": "/data/media/anime",
+    "activeAnimeProfileName": "Anime 4K",
+    "activeAnimeDirectory": "/data/media/anime-4k",
     "tags": [
      3
     ],
@@ -152,12 +152,12 @@
     "port": ${PORT_UI_SONARR},
     "apiKey": "${API_KEY_SONARR}",
     "useSsl": false,
-    "activeProfileId": 4,
+    "activeProfileId": 160,
     "activeLanguageProfileId": 1,
-    "activeProfileName": "HD-1080p",
+    "activeProfileName": "Multi VO",
     "activeDirectory": "/data/media/series",
-    "activeAnimeProfileId": 4,
-    "activeAnimeProfileName": "HD-1080p",
+    "activeAnimeProfileId": 163,
+    "activeAnimeProfileName": "Anime",
     "activeAnimeDirectory": "/data/media/anime",
     "tags": [
      3

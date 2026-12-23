@@ -2,13 +2,22 @@
     "anime": {
         "save_path": "/data/anime"
     },
+    "anime-4k": {
+        "save_path": "/data/anime-4k"
+    },
     "movies": {
         "save_path": "/data/movies"
+    },
+    "movies-4k": {
+        "save_path": "/data/movies-4k"
     },
     "prowlarr": {
         "save_path": "/data/unsorted"
     },
     "series": {
         "save_path": "/data/series"
+    },
+    "series-4k": {
+        "save_path": "/data/series-4k"
     }
 }

@@ -19,7 +19,7 @@ services:
       - PUID=${PUID:?err}
       - PGID=${PGID:?err}
       - DOCKER_SUBNET=${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}
-      - PORT_SERVICE_CROSS_SEED=${PORT_SERVICE_CROSS_SEED:?err}
+      - PORT_UI_QBITTORRENT=${PORT_UI_QBITTORRENT:?err}
       - API_KEY_CROSS_SEED=${API_KEY_CROSS_SEED:?err}
 
   # Qbittorrent - Torrent client

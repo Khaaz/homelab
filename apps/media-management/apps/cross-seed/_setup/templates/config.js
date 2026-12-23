@@ -6,12 +6,12 @@ module.exports = {
   torrentClients: ["qbittorrent:http://${DOCKER_SUBNET}.10:${PORT_UI_QBITTORRENT}"],
   torznab: ${TORZNAB_URLS},
   sonarr: [
-    "http://${DOCKER_SUBNET}.24:${PORT_UI_SONARR}/?apikey=${API_KEY_SONARR}",
-    "http://${DOCKER_SUBNET}.25:${PORT_UI_SONARR4K}/?apikey=${API_KEY_SONARR4K}"
+    "http://${DOCKER_SUBNET}.24:8989/?apikey=${API_KEY_SONARR}",
+    "http://${DOCKER_SUBNET}.25:8989/?apikey=${API_KEY_SONARR4K}"
   ],
   radarr: [
-    "http://${DOCKER_SUBNET}.22:${PORT_UI_RADARR}/?apikey=${API_KEY_RADARR}",
-    "http://${DOCKER_SUBNET}.23:${PORT_UI_RADARR4K}/?apikey=${API_KEY_RADARR4K}"
+    "http://${DOCKER_SUBNET}.22:7878/?apikey=${API_KEY_RADARR}",
+    "http://${DOCKER_SUBNET}.23:7878/?apikey=${API_KEY_RADARR4K}"
   ],
   linkDirs: ["/data/cross-seed"],
   linkType: "hardlink",

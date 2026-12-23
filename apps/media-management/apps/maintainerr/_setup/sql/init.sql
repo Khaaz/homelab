@@ -6,11 +6,11 @@ INSERT INTO settings (id, clientId, applicationTitle, applicationUrl, apikey, se
 -- Radarr Configuration
 DELETE FROM radarr_settings;
 INSERT INTO radarr_settings (id, serverName, url, apiKey) VALUES
-(1, 'Radarr', '${DOCKER_SUBNET}.22:${PORT_UI_RADARR}', '${API_KEY_RADARR}'),
-(2, 'Radarr 4K', '${DOCKER_SUBNET}.23:${PORT_UI_RADARR4K}', '${API_KEY_RADARR4K}');
+(1, 'Radarr', '${DOCKER_SUBNET}.22:7878', '${API_KEY_RADARR}'),
+(2, 'Radarr 4K', '${DOCKER_SUBNET}.23:7878', '${API_KEY_RADARR4K}');
 
 -- Sonarr Configuration
 DELETE FROM sonarr_settings;
 INSERT INTO sonarr_settings (id, serverName, url, apiKey) VALUES
-(1, 'Sonarr', '${DOCKER_SUBNET}.24:${PORT_UI_SONARR}', '${API_KEY_SONARR}'),
-(2, 'Sonarr 4K', '${DOCKER_SUBNET}.25:${PORT_UI_SONARR4K}', '${API_KEY_SONARR4K}');
+(1, 'Sonarr', '${DOCKER_SUBNET}.24:8989', '${API_KEY_SONARR}'),
+(2, 'Sonarr 4K', '${DOCKER_SUBNET}.25:8989', '${API_KEY_SONARR4K}');

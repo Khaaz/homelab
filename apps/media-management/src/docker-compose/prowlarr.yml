@@ -41,13 +41,7 @@ services:
           - API_KEY_RADARR4K=${API_KEY_RADARR4K:?err}
           - API_KEY_SONARR=${API_KEY_SONARR:?err}
           - API_KEY_SONARR4K=${API_KEY_SONARR4K:?err}
-          - PORT_SERVICE_FLARESOLVERR=${PORT_SERVICE_FLARESOLVERR:?err}
-          - PORT_UI_PROWLARR=${PORT_UI_PROWLARR:?err}
           - PORT_UI_QBITTORRENT=${PORT_UI_QBITTORRENT:?err}
-          - PORT_UI_RADARR=${PORT_UI_RADARR:?err}
-          - PORT_UI_RADARR4K=${PORT_UI_RADARR4K:?err}
-          - PORT_UI_SONARR=${PORT_UI_SONARR:?err}
-          - PORT_UI_SONARR4K=${PORT_UI_SONARR4K:?err}
       - command: /_setup/bash/sync_trackers.sh
         user: root
         environment:
@@ -64,8 +58,6 @@ services:
     networks:
       media-management:
         ipv4_address: ${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}.16
-    ports:
-      - ${PORT_SERVICE_FLARESOLVERR:?err}:8191
     dns:
       - 1.1.1.1
     environment:

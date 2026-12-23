@@ -26,15 +26,17 @@ services:
       - PORT_UI_JELLYFIN=${PORT_UI_JELLYFIN:?err}
       - API_KEY_JELLYFIN=${API_KEY_JELLYFIN:?err}
       - MEDIA_SERVER_NAME=${MEDIA_SERVER_NAME:?err}
-      - PORT_UI_RADARR=${PORT_UI_RADARR:?err}
       - API_KEY_RADARR=${API_KEY_RADARR:?err}
-      - PORT_UI_RADARR4K=${PORT_UI_RADARR4K:?err}
       - API_KEY_RADARR4K=${API_KEY_RADARR4K:?err}
-      - PORT_UI_SONARR=${PORT_UI_SONARR:?err}
       - API_KEY_SONARR=${API_KEY_SONARR:?err}
-      - PORT_UI_SONARR4K=${PORT_UI_SONARR4K:?err}
       - API_KEY_SONARR4K=${API_KEY_SONARR4K:?err}
       # - DEBUG=true # uncomment (remove the hashtag) to enable debug logs
+    healthcheck:
+      test: ["CMD", "/opt/app/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
     post_start:
       - command: /scripts/execute_sql.sh /opt/data/maintainerr.sqlite
         user: root

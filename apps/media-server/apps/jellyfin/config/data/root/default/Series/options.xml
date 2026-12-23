@@ -12,9 +12,12 @@
     <MediaPathInfo>
       <Path>/data/media/series</Path>
     </MediaPathInfo>
+    <MediaPathInfo>
+      <Path>/data/media/series-4k</Path>
+    </MediaPathInfo>
   </PathInfos>
   <SaveLocalMetadata>false</SaveLocalMetadata>
-  <EnableAutomaticSeriesGrouping>false</EnableAutomaticSeriesGrouping>
+  <EnableAutomaticSeriesGrouping>true</EnableAutomaticSeriesGrouping>
   <EnableEmbeddedTitles>true</EnableEmbeddedTitles>
   <EnableEmbeddedExtrasTitles>true</EnableEmbeddedExtrasTitles>
   <EnableEmbeddedEpisodeInfos>true</EnableEmbeddedEpisodeInfos>

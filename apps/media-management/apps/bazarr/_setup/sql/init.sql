@@ -4,7 +4,9 @@ VALUES (1, NULL, 1, '/data/media/movies');
 
 DELETE FROM table_shows_rootfolder;
 INSERT INTO table_shows_rootfolder (accessible, error, id, path)
-VALUES (1, NULL, 3, '/data/media/series');
+VALUES
+(1, NULL, 3, '/data/media/series'),
+(1, NULL, 4, '/data/media/anime');
 
 UPDATE table_settings_languages
 SET enabled = 1

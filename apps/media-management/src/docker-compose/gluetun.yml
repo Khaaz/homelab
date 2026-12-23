@@ -18,7 +18,6 @@ services:
       - 8388:8388/udp # Gluetun Local Network Shadowsocks
       - ${PORT_SERVICE_GLUETUN:?err}:${PORT_SERVICE_GLUETUN:?err} # Gluetun Status Port
       - ${PORT_UI_QBITTORRENT:?err}:${PORT_UI_QBITTORRENT:?err} # WebUI Portal: qBittorrent
-      - ${PORT_SERVICE_QBITTORRENT:?err}:6881 # Transmission Torrent Port
       # - "${WEBUI_PORT_UI_SABNZBD:?err}:8080"       # WebUI Portal: SABnzbd
     dns:
       - 1.1.1.1          # IPv4

@@ -12,9 +12,12 @@
     <MediaPathInfo>
       <Path>/data/media/anime</Path>
     </MediaPathInfo>
+    <MediaPathInfo>
+      <Path>/data/media/anime-4k</Path>
+    </MediaPathInfo>
   </PathInfos>
   <SaveLocalMetadata>true</SaveLocalMetadata>
-  <EnableAutomaticSeriesGrouping>false</EnableAutomaticSeriesGrouping>
+  <EnableAutomaticSeriesGrouping>true</EnableAutomaticSeriesGrouping>
   <EnableEmbeddedTitles>true</EnableEmbeddedTitles>
   <EnableEmbeddedExtrasTitles>true</EnableEmbeddedExtrasTitles>
   <EnableEmbeddedEpisodeInfos>true</EnableEmbeddedEpisodeInfos>

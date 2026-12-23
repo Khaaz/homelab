@@ -12,7 +12,7 @@ Automates downloads and organizes the media library. This stack combines qBittor
 - **Prowlarr**: Manages indexers
 - **Radarr/Radarr4K**: Movie organization
 - **Sonarr/Sonarr4K**: Series organization
-- **Bazarr**: Subtitle management
+- **Bazarr/Bazarr4K**: Subtitle management
 - **FlareSolverr**: Bypasses Cloudflare checks
 - **Homarr**: Dashboard for quick links
 - **Maintainerr**: Health overview
@@ -36,7 +36,7 @@ Automates downloads and organizes the media library. This stack combines qBittor
 ### File structure
 
 - `apps/`: Contains all apps for this stack.
-  - `bazarr/`, `gluetun/`, `homarr/`, `maintainerr/`, `prowlarr/`, `qbittorrent/`, `radarr/`, `radarr4k/`, `sabnzbd/`, `sonarr/`, `sonarr4k/`, `tdarr/`, `unpackerr/`, etc.
+  - `bazarr/`, `bazarr4k/`, `gluetun/`, `homarr/`, `maintainerr/`, `prowlarr/`, `qbittorrent/`, `radarr/`, `radarr4k/`, `sabnzbd/`, `sonarr/`, `sonarr4k/`, `tdarr/`, `unpackerr/`, etc.
 - `src/`: Docker Compose file and configuration templates for media-management.
   - `docker-compose.yaml`
   - `config/`: Stores environment files and configuration templates.
@@ -94,6 +94,7 @@ A setup directory look like this:
 | VPN_PASSWORD              | OpenVPN password (only for `VPN_TYPE=openvpn`) | pass            |
 | API_KEY_PROWLARR          | API key for Prowlarr                        | randomstring       |
 | API_KEY_BAZARR            | API key for Bazarr                          | randomstring       |
+| API_KEY_BAZARR4K          | API key for Bazarr4K                        | randomstring       |
 | API_KEY_RADARR            | API key for Radarr                          | randomstring       |
 | API_KEY_RADARR4K          | API key for Radarr4K                        | randomstring       |
 | API_KEY_SONARR            | API key for Sonarr                          | randomstring       |
@@ -132,6 +133,7 @@ This will launch all containers and apply configuration templates from `_setup` 
 - Sonarr - `8989`
 - Sonarr4k - `8988`
 - Bazarr - `6767`
+- Bazarr4k - `6768`
 - Homarr - `7575`
 - Maintainerr - `8081`
 - Gluetun - internal only

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-PROWLARR_URL="http://${DOCKER_SUBNET:?err}.15:${PORT_UI_PROWLARR:?err}"
+PROWLARR_URL="http://${DOCKER_SUBNET:?err}.15:9696"
 
 sh /scripts/lib/install_dependencies.sh curl jq
 

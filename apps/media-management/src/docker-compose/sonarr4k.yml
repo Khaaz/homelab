@@ -41,6 +41,4 @@ services:
         environment:
           # setup
           - DOCKER_SUBNET=${MEDIA_MANAGEMENT_DOCKER_SUBNET:?err}
-          - API_KEY_PROWLARR=${API_KEY_PROWLARR:?err}
-          - PORT_UI_PROWLARR=${PORT_UI_PROWLARR:?err}
           - PORT_UI_QBITTORRENT=${PORT_UI_QBITTORRENT:?err}

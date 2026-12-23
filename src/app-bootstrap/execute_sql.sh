@@ -54,7 +54,7 @@ PREPROCESSED_SQL=$(preprocess_sql_script "$SQL_SCRIPT_PATH")
 
 # Execute DB file
 echo "SQL_EXECUTOR: Executing SQL script '$SQL_SCRIPT_PATH' against database '$DB_PATH'..."
-echo "$PREPROCESSED_SQL" | sqlite3 "$DB_PATH"
+echo "$PREPROCESSED_SQL" | sqlite3 -cmd ".timeout 30000" "$DB_PATH"
 
 if [ $? -eq 0 ]; then
 	echo "SQL_EXECUTOR: Success => Successfully executed SQL script."

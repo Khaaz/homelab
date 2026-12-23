@@ -23,6 +23,7 @@ HOMARR_OIDC_CLIENT_SECRET="${HOMARR_OIDC_CLIENT_SECRET}"
 # For homarr config
 API_KEY_PROWLARR="${media-management.API_KEY_PROWLARR}"
 API_KEY_BAZARR="${media-management.API_KEY_BAZARR}"
+API_KEY_BAZARR4K="${media-management.API_KEY_BAZARR4K}"
 API_KEY_RADARR="${media-management.API_KEY_RADARR}"
 API_KEY_RADARR4K="${media-management.API_KEY_RADARR4K}"
 API_KEY_SONARR="${media-management.API_KEY_SONARR}"

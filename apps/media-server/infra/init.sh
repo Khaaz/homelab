@@ -13,9 +13,11 @@ addgroup app video
 
 # Create dl directories
 mkdir -p /mnt/data/media/anime
+mkdir -p /mnt/data/media/anime-4k
 mkdir -p /mnt/data/media/movies
+mkdir -p /mnt/data/media/movies-4k
 mkdir -p /mnt/data/media/series
-mkdir -p /mnt/data/media/unsorted
+mkdir -p /mnt/data/media/series-4k
 
 mkdir -p /mnt/data/transcode
 

@@ -109,11 +109,12 @@ flowchart LR
 |---|---|---|---|---|---|
 | `mm-dozzle-agent` | `172.19.10.9` | `7007:7007/tcp` | `DOZZLE_AGENT_PORT` | — | Internal only (`mgmt`) |
 | `gluetun` *(VPN)* | `172.19.10.10` | `8320:8320`, `8888:8888/tcp`, `8388:8388/tcp,udp` | `PORT_SERVICE_GLUETUN=8320` | — | Internal VPN gateway (`FIREWALL_OUTBOUND_SUBNETS` includes Docker `.0/24`) |
-| `qbittorrent` *(via `gluetun`, pre-start `.42`)* | `service:gluetun` | `8200:8200/tcp`, `6881:6881/tcp,udp` | `PORT_UI_QBITTORRENT=8200`, `PORT_SERVICE_QBITTORRENT=6881` | `{qbittorrent,qbit,torrents}.<INTERNAL>` | Authelia ForwardAuth (UI bypass on local subnet) |
+| `qbittorrent` *(via `gluetun`, pre-start `.42`)* | `service:gluetun` | `8200:8200/tcp` | `PORT_UI_QBITTORRENT=8200` | `{qbittorrent,qbit,torrents}.<INTERNAL>` | Authelia ForwardAuth (UI bypass on local subnet) |
 | `prowlarr` | `172.19.10.15` | `9696:9696/tcp` | `PORT_UI_PROWLARR=9696` | `{prowlarr,indexers}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
-| `flaresolverr` | `172.19.10.16` | `8191:8191/tcp` | `PORT_SERVICE_FLARESOLVERR=8191` | — | Internal only |
-| `cross-seed` *(pre-start `.47`)* | `172.19.10.17` | `2468:2468/tcp` | `PORT_SERVICE_CROSS_SEED=2468` | — | Internal only (`API_KEY_CROSS_SEED` webhook from qBittorrent) |
+| `flaresolverr` | `172.19.10.16` | `8191/tcp` *(internal)* | — | — | Internal only |
+| `cross-seed` *(pre-start `.47`)* | `172.19.10.17` | `2468/tcp` *(internal)* | — | — | Internal only (`API_KEY_CROSS_SEED` webhook from qBittorrent) |
 | `bazarr` | `172.19.10.21` | `6767:6767/tcp` | `PORT_UI_BAZARR=6767` | `{bazarr,subtitles}.<INTERNAL>` | Authelia ForwardAuth |
+| `bazarr4k` | `172.19.10.26` | `6768:6767/tcp` | `PORT_UI_BAZARR4K=6768` | `{bazarr4k,subtitles4k}.<INTERNAL>` | Authelia ForwardAuth |
 | `radarr` | `172.19.10.22` | `7878:7878/tcp` | `PORT_UI_RADARR=7878` | `{radarr,movies}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
 | `radarr4k` | `172.19.10.23` | `7879:7878/tcp` | `PORT_UI_RADARR4K=7879` | `{radarr4k,movies4k}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
 | `sonarr` | `172.19.10.24` | `8989:8989/tcp` | `PORT_UI_SONARR=8989` | `{sonarr,series}.<INTERNAL>` | Authelia ForwardAuth (`External` auth disabled) |
