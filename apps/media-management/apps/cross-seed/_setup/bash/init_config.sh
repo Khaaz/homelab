@@ -16,19 +16,26 @@ until curl -fsS -H "X-Api-Key: ${API_KEY_PROWLARR:?err}" "$PROWLARR_URL/api/v1/s
   sleep 3
 done
 
-# Give Prowlarr post_start tracker reconciliation a moment to finish on fresh boot
-sleep 5
-
+# Poll briefly so Prowlarr post_start tracker reconciliation finishes on fresh boot
 TORZNAB_URLS="[]"
-if indexers=$(curl -fsS -H "X-Api-Key: ${API_KEY_PROWLARR:?err}" "$PROWLARR_URL/api/v1/indexer" 2>/dev/null); then
-  TORZNAB_URLS=$(printf '%s' "$indexers" | jq -c \
-    --arg base "$PROWLARR_URL" \
-    --arg key "${API_KEY_PROWLARR:?err}" \
-    '[.[] | select(.enable == true and .privacy == "private") | "\($base)/\(.id)/api?apikey=\($key)"]')
-fi
+count=0
+sync_attempts=0
+while [ "$sync_attempts" -lt 10 ]; do
+  sync_attempts=$((sync_attempts + 1))
+  if indexers=$(curl -fsS -H "X-Api-Key: ${API_KEY_PROWLARR:?err}" "$PROWLARR_URL/api/v1/indexer" 2>/dev/null); then
+    TORZNAB_URLS=$(printf '%s' "$indexers" | jq -c \
+      --arg base "$PROWLARR_URL" \
+      --arg key "${API_KEY_PROWLARR:?err}" \
+      '[.[] | select(.enable == true and (.privacy == "private" or .privacy == "semiPrivate")) | "\($base)/\(.id)/api?apikey=\($key)"]')
+    count=$(printf '%s' "$TORZNAB_URLS" | jq 'length')
+    if [ "$count" -gt 0 ]; then
+      break
+    fi
+  fi
+  sleep 3
+done
 export TORZNAB_URLS
 
-count=$(printf '%s' "$TORZNAB_URLS" | jq 'length')
-echo "CROSS_SEED: Discovered $count private Prowlarr indexer(s) for torznab."
+echo "CROSS_SEED: Discovered $count private/semi-private Prowlarr indexer(s) for torznab."
 
 /scripts/parse_file.sh /_setup/templates/config.js /config/config.js

@@ -126,20 +126,34 @@ while [ "$idx" -lt "$tracker_count" ]; do
      | .priority = $prio
      | .appProfileId = 1
      | .tags = $tags
-     | .fields |= ((. // []) | map(if ((.name | type) == "string" and ($f | has(.name))) then .value = $f[.name] else . end))')
+     | .fields |= ((. // []) | map(.name as $n | if ($n | type) == "string" and ($f | has($n)) then .value = $f[$n] else . end))')
 
   existing_id=$(printf '%s' "$existing_json" | jq -r --arg d "$tdef" 'first(.[] | select(.definitionName == $d) | .id) // empty')
 
+  resp_file=$(mktemp)
   if [ -n "$existing_id" ]; then
     put_payload=$(printf '%s' "$payload" | jq -c --argjson id "$existing_id" '.id = $id')
-    curl -fsS -X PUT -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
-      -d "$put_payload" "$PROWLARR_URL/api/v1/indexer/${existing_id}?forceSave=true" >/dev/null
+    http_code=$(curl -sS -o "$resp_file" -w "%{http_code}" -X PUT -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
+      -d "$put_payload" "$PROWLARR_URL/api/v1/indexer/${existing_id}?forceSave=true" || echo "000")
+    if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+      err_msg=$(jq -r 'if type == "array" then (.[0].errorMessage // .[0].message // "error") elif type == "object" then (.message // .errorMessage // "error") else "error" end' "$resp_file" 2>/dev/null || echo "HTTP $http_code")
+      rm -f "$resp_file"
+      echo "PROWLARR_TRACKERS: ERROR updating '$tname' (id=$existing_id, def=$tdef, HTTP $http_code): $err_msg" >&2
+      exit 1
+    fi
     echo "PROWLARR_TRACKERS: Updated '$tname' (id=$existing_id, def=$tdef)"
   else
-    curl -fsS -X POST -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
-      -d "$payload" "$PROWLARR_URL/api/v1/indexer?forceSave=true" >/dev/null
+    http_code=$(curl -sS -o "$resp_file" -w "%{http_code}" -X POST -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
+      -d "$payload" "$PROWLARR_URL/api/v1/indexer?forceSave=true" || echo "000")
+    if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+      err_msg=$(jq -r 'if type == "array" then (.[0].errorMessage // .[0].message // "error") elif type == "object" then (.message // .errorMessage // "error") else "error" end' "$resp_file" 2>/dev/null || echo "HTTP $http_code")
+      rm -f "$resp_file"
+      echo "PROWLARR_TRACKERS: ERROR creating '$tname' (def=$tdef, HTTP $http_code): $err_msg" >&2
+      exit 1
+    fi
     echo "PROWLARR_TRACKERS: Created '$tname' (def=$tdef)"
   fi
+  rm -f "$resp_file"
 
   printf '%s\n' "$tdef" >> "$active_defs_file"
 done
@@ -150,7 +164,11 @@ printf '%s' "$existing_json" | jq -c '.[] | {id: .id, name: .name, def: (.defini
   ename=$(printf '%s' "$row" | jq -r '.name')
   edef=$(printf '%s' "$row" | jq -r '.def')
   if [ -z "$edef" ] || ! grep -Fqx "$edef" "$active_defs_file"; then
-    curl -fsS -X DELETE -H "X-Api-Key: $API_KEY" "$PROWLARR_URL/api/v1/indexer/${eid}" >/dev/null
+    del_code=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE -H "X-Api-Key: $API_KEY" "$PROWLARR_URL/api/v1/indexer/${eid}" || echo "000")
+    if [ "$del_code" -lt 200 ] || [ "$del_code" -ge 300 ]; then
+      echo "PROWLARR_TRACKERS: ERROR removing inactive/legacy indexer '$ename' (id=$eid, HTTP $del_code)" >&2
+      exit 1
+    fi
     echo "PROWLARR_TRACKERS: Removed inactive/legacy indexer '$ename' (id=$eid)"
   fi
 done
