@@ -6,4 +6,58 @@
   <SeerrUrl>http://${DOCKER_SUBNET}.21:5055</SeerrUrl>
   <PublicServerUrl>https://jellyfin.${EXTERNAL_DOMAIN}</PublicServerUrl>
   <ArrInclude4kServers>true</ArrInclude4kServers>
+  <DefaultUserSettings>
+    <NavbarPosition>left</NavbarPosition>
+    <NavbarColor>teal</NavbarColor>
+    <NavbarOpacity>20</NavbarOpacity>
+    <NavbarAlwaysExpanded>false</NavbarAlwaysExpanded>
+    <SidebarStyle>classic</SidebarStyle>
+    <FocusColor>white</FocusColor>
+    <VisualTheme>glass</VisualTheme>
+    <CustomThemeId>glass</CustomThemeId>
+    <OledMode>subtle</OledMode>
+    <WatchedIndicator>always</WatchedIndicator>
+    <CardFocusExpansion>true</CardFocusExpansion>
+    <ShowShuffleButton>false</ShowShuffleButton>
+    <ShowGenresButton>true</ShowGenresButton>
+    <ShowFavoritesButton>true</ShowFavoritesButton>
+    <ShowSyncPlayButton>true</ShowSyncPlayButton>
+    <ShowLibrariesInToolbar>true</ShowLibrariesInToolbar>
+    <ShowLibrariesIndividually>false</ShowLibrariesIndividually>
+    <EnableFolderView>true</EnableFolderView>
+    <ConfirmExit>true</ConfirmExit>
+    <BrowsingBlur>8</BrowsingBlur>
+    <ScreensaverTimeout>m5</ScreensaverTimeout>
+    <ScreensaverDimming>70</ScreensaverDimming>
+    <ScreensaverLibraryIds>
+      <!-- Movies library (/config/data/root/default/Movies) -->
+      <string>f137a2dd21bbc1b99aa5c0f6bf02a805</string>
+    </ScreensaverLibraryIds>
+    <ShowDescriptionOnPause>false</ShowDescriptionOnPause>
+    <ResumeSubtractDuration>10</ResumeSubtractDuration>
+    <UnpauseRewindDuration>0</UnpauseRewindDuration>
+    <SkipBackLength>10000</SkipBackLength>
+    <SkipForwardLength>15000</SkipForwardLength>
+    <ControlsHideDelay>3000</ControlsHideDelay>
+    <OsdLockEnabled>false</OsdLockEnabled>
+    <ShowChapterMarkers>true</ShowChapterMarkers>
+    <ShowCalendarButton>false</ShowCalendarButton>
+    <LanguageOverride>fr</LanguageOverride>
+    <InterfaceStyle>material</InterfaceStyle>
+    <DesktopUiScale>medium</DesktopUiScale>
+    <KeyboardStyle>native</KeyboardStyle>
+    <ClockBehavior>always</ClockBehavior>
+    <Use24HourClock>true</Use24HourClock>
+    <DateFormat>dayMonth</DateFormat>
+    <ShowSeerrButton>true</ShowSeerrButton>
+    <ShowDownloadsButton>false</ShowDownloadsButton>
+    <ShowLiveTvButton>false</ShowLiveTvButton>
+    <ShowServerMessagesButton>false</ShowServerMessagesButton>
+    <ShowFriendsButton>false</ShowFriendsButton>
+    <LoadingAnimationImage>runner</LoadingAnimationImage>
+    <LoadingAnimationSize>medium</LoadingAnimationSize>
+    <LoadingAnimationPosition>middle</LoadingAnimationPosition>
+    <LoadingAnimationSpeed>moderate</LoadingAnimationSpeed>
+    <ShowLoadingAnimationText>true</ShowLoadingAnimationText>
+  </DefaultUserSettings>
 </PluginConfiguration>
