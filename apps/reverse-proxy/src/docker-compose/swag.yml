@@ -6,7 +6,7 @@ services:
   # @doc.icon: nginx
   # @doc.category: Reverse Proxy
   swag:
-    image: lscr.io/linuxserver/swag:5.11.0
+    image: lscr.io/linuxserver/swag:5.12.1
     container_name: swag
     restart: unless-stopped
     networks:
