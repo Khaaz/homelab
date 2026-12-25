@@ -5,7 +5,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.125.2"
+      version = "~> 0.127.0"
     }
     toml = {
       source  = "Tobotimus/toml"
