@@ -5,7 +5,7 @@ services:
   # @doc.icon: alpine-linux
   # @doc.category: Backup
   cloud-backup:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: cloud-backup
     restart: unless-stopped
     networks:

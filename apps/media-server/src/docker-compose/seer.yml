@@ -1,6 +1,6 @@
 services:
   seerr-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: seerr-pre-start
     networks:
       media-server:

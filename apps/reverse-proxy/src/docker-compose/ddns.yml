@@ -1,7 +1,7 @@
 services:
   # DDNS-Updater - Pre-start
   ddns-updater-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: ddns-updater-pre-start
     networks:
       reverse-proxy:

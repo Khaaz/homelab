@@ -1,6 +1,6 @@
 services:
   qbittorrent-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: qbittorrent-pre-start
     networks:
       media-management:
@@ -33,7 +33,7 @@ services:
   # @doc.icon: qbittorrent
   # @doc.category: Downloads
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    image: lscr.io/linuxserver/qbittorrent:5.3.2
     container_name: qbittorrent
     restart: unless-stopped
     network_mode: service:gluetun
