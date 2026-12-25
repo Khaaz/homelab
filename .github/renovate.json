@@ -4,7 +4,9 @@
     "config:recommended"
   ],
   "timezone": "Europe/Paris",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "prHourlyLimit": 0,
   "prConcurrentLimit": 20,
   "separateMajorMinor": true,
