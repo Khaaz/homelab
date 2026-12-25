@@ -30,7 +30,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
    - Whenever adding, removing, or modifying VMs, Docker services, ports, domains/SWAG routes, auth/OIDC, firewall rules, NAS mounts/exports, backups, or hardware passthrough:
      - Maintain `# @doc.name`, `# @doc.description`, `# @doc.repo`, `# @doc.icon`, and `# @doc.category` comments directly above each service in `apps/*/src/docker-compose/*.yml` (and `apps/<vm>/docs/meta.json` for non-Docker infrastructure VMs).
      - Update affected reference guides (`docs/*.md`), root `README.md`, and stack `apps/<vm>/README.md` so documentation stays aligned with code.
-     - Verify `docs/website/parser.py` handles any new file or config structure and run `python3 docs/website/server.py --build` to keep `docs/website/data.js` valid (never read or embed secret `.env`/TOML files).
+     - Verify `docs/website/server/` (`parser.py` and `parsers/*.py`) handles any new file or config structure and run `./docs/website/scripts/build.sh` to keep `docs/website/build/data.js` valid (never read or embed secret `.env`/TOML files).
 
 ---
 
