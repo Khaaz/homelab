@@ -95,7 +95,7 @@ services:
   # @doc.category: Database
   yamtrack-redis:
     container_name: yamtrack-redis
-    image: redis:8.4.10-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     networks:
       media-server:
