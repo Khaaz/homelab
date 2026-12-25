@@ -1,0 +1,23 @@
+extends: default
+
+rules:
+  # Keep structural / correctness checks strict
+  key-duplicates: enable
+  anchors: enable
+  empty-values: disable
+
+  # Relax noisy formatting rules across existing repo YAML
+  line-length: disable
+  comments: disable
+  comments-indentation: disable
+  trailing-spaces: disable
+  document-start: disable
+  indentation: disable
+  empty-lines: disable
+  new-line-at-end-of-file: disable
+  truthy: disable
+  colons: disable
+  brackets: disable
+  braces: disable
+  hyphens: disable
+  quoted-strings: disable

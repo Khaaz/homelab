@@ -10,19 +10,22 @@ Zero-dependency interactive documentation website generated directly from the re
   - `docs/index.html` — Entry point opened directly in a browser or served via HTTP.
   - `docs/website/src/` — Frontend CSS and vanilla JS read directly by the browser.
   - `docs/website/server/` — Python 3.9+ stdlib parser and live HTTP server that generates `build/data.js` or serves `/api/data.json`.
-  - `docs/website/scripts/` — Convenience shell wrappers (`build.sh`, `serve.sh`).
+  - `docs/website/scripts/` — Convenience shell wrappers (`build.sh`, `lint.sh`, `serve.sh`).
 
 ## Folder Structure
 
 ```text
 docs/
+├── .nojekyll
 ├── index.html
+├── assets/
 └── website/
     ├── README.md
     ├── build/
     │   └── data.js
     ├── scripts/
     │   ├── build.sh
+    │   ├── lint.sh
     │   └── serve.sh
     ├── server/
     │   ├── server.py
@@ -54,7 +57,7 @@ docs/
 
 ### 1. Open Static Snapshot (No Server Required)
 
-Open `docs/index.html` directly in a browser. It loads `docs/website/build/data.js` and resolves images via `../assets/`.
+Open `docs/index.html` directly in a browser. It loads `docs/website/build/data.js` and resolves images from `docs/assets/` (`assets/`).
 
 ### 2. Rebuild Static Snapshot
 
@@ -70,22 +73,28 @@ Regenerates `docs/website/build/data.js` for `file://` viewing.
 ./docs/website/scripts/serve.sh
 ```
 
-Serves `http://127.0.0.1:8088/`, serves repository images at `/assets/`, and exposes `GET /api/data.json`, which rescans the repository on every request. Extra flags are forwarded to `server.py` (e.g., `--port 9000 --no-open`).
+Serves `http://127.0.0.1:8088/` (including `docs/assets/` at `/assets/`), and exposes `GET /api/data.json`, which rescans the repository on every request. Extra flags are forwarded to `server.py` (e.g., `--port 9000 --no-open`).
 
-### 4. Stage Static Bundle (GitHub Pages)
+### 4. Check Docs Data & Lint Website
 
 ```bash
-./docs/website/scripts/build.sh --pages-dir _site
+./docs/website/scripts/build.sh --check   # Content-based check (ignores generated_at)
+./docs/website/scripts/lint.sh            # Up-to-date check + Python (py_compile / ruff) + JS (node --check / eslint)
 ```
 
-Outputs a self-contained static bundle into `_site/` (`index.html`, `website/src/`, `website/build/data.js`, `assets/`, and `.nojekyll`).
+Configs live at `docs/website/server/ruff.toml` and `docs/website/src/eslint.config.mjs`.
 
 ## GitHub Pages & CI Workflows
 
-- `.github/workflows/deploy-docs.yml`: Runs `./docs/website/scripts/build.sh --pages-dir _site` on every push to `main` (and validates on PRs) and deploys directly to GitHub Pages without committing generated files back to the branch.
-- `.github/workflows/update-docs-snapshot.yml`: Manual (`workflow_dispatch`) workflow that runs `./docs/website/scripts/build.sh` and commits `docs/website/build/data.js` with `git pull --rebase` and `[skip ci]`.
+GitHub Pages serves `docs/` directly from `main` with no build/deploy workflow (an empty `docs/.nojekyll` disables Jekyll processing).
 
-To enable GitHub Pages: open **Repository Settings → Pages → Source** and select **GitHub Actions**.
+To enable GitHub Pages: open **Repository Settings → Pages → Build and deployment → Source**, select **Deploy from a branch**, and set **Branch** to `main` / `/docs`.
+
+- `.github/workflows/website.yml`: Runs three jobs — `lint-python` (`py_compile` + `ruff`), `lint-js` (`node --check` + `eslint`), and `docs-up-to-date` (`build.sh --check` ignoring `generated_at` + secret hygiene check on `data.js`).
+- `.github/workflows/lint.yml`: Runs one job per check — `line-endings` (LF), `shell-syntax` (`sh -n` / `bash -n`), `shellcheck`, `yamllint`, `docker-compose`, `json` (`jq`), and `markdownlint`.
+- `.github/workflows/labels.yml`: Syncs repository labels from `.github/labels.yml` on push to `main` or manual dispatch.
+- `.github/workflows/labeler.yml`: Auto-labels pull requests based on changed paths defined in `.github/labeler.yml`.
+- `.github/renovate.json`: Mend Renovate configuration (Docker Compose, Terraform, Packer plugins, GitHub Actions) grouping patch/digest updates into one PR (`update:patch`) and opening separate PRs for minor (`update:minor`) and major (`update:major`, `risk:breaking`) updates.
 
 ## Adding Metadata
 

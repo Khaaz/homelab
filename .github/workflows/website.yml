@@ -1,0 +1,55 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-python:
+    name: Lint Python
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install --quiet ruff
+
+      - name: Syntax check & lint Python (docs/website/server/)
+        run: |
+          python3 -m py_compile docs/website/server/*.py docs/website/server/parsers/*.py
+          ruff check --config docs/website/server/ruff.toml docs/website/server
+
+  lint-js:
+    name: Lint JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check & lint JavaScript (docs/website/src/js/)
+        run: |
+          for f in docs/website/build/data.js docs/website/src/js/*.js docs/website/src/js/pages/*.js; do
+            node --check "$f"
+          done
+          npx --yes eslint@9 --no-config-lookup -c docs/website/src/eslint.config.mjs docs/website/src/js

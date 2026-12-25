@@ -1,0 +1,45 @@
+name: Task
+description: Structured task or bug report (also suitable for future autonomous agent workflows)
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Clear, concise description of what should be accomplished.
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: Target Stack / Files
+      description: Relevant stack, VM, or file paths (e.g., `apps/media-server/`, `iac/terraform/`).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Concrete conditions that define when this task is complete.
+      placeholder: |
+        - [ ] Config is declarative (zero manual UI setup)
+        - [ ] Seeding / `_setup/` updated if API or schema changed
+        - [ ] `docs/website/build/data.js` rebuilt if applicable
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification Steps
+      description: Commands or checks to run to verify the change.
+      placeholder: |
+        - `./docs/website/scripts/lint.sh`
+        - `yamllint` / `shellcheck`
+    validations:
+      required: false
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of Scope
+      description: Anything explicitly excluded or requiring human approval (e.g., firewall rules, secrets, NAS changes).
+    validations:
+      required: false

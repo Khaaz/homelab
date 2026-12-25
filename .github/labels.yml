@@ -1,0 +1,72 @@
+# Type
+- name: type:feat
+  color: "0e8a16"
+  description: New feature or service
+- name: type:fix
+  color: "d73a4a"
+  description: Bug fix
+- name: type:chore
+  color: "cfd3d7"
+  description: Maintenance or refactoring
+- name: type:docs
+  color: "0075ca"
+  description: Documentation update
+- name: type:deps
+  color: "0366d6"
+  description: Dependency or software version update
+- name: type:security
+  color: "b60205"
+  description: Security fix or hardening
+
+# Dependency update semver level
+- name: update:patch
+  color: "2da44e"
+  description: Patch or digest update
+- name: update:minor
+  color: "fbca04"
+  description: Minor version update
+- name: update:major
+  color: "d93f0b"
+  description: Major version update (check upstream changes)
+
+# Area (auto-applied by labeler.yml)
+- name: area:apps
+  color: "1d76db"
+  description: Application stacks under apps/
+- name: area:iac
+  color: "5319e7"
+  description: Proxmox, Packer, Terraform, Ansible, preseed, or scripts
+- name: area:networking
+  color: "006b75"
+  description: Firewalls, VLANs, DNS, VPN, or reverse proxy
+- name: area:website
+  color: "c5def5"
+  description: Documentation website under docs/website/ and docs/assets/
+- name: area:ci
+  color: "bfdadc"
+  description: GitHub workflows, linters, Renovate, and templates
+- name: area:docs
+  color: "0075ca"
+  description: Markdown documentation files
+
+# Agent lifecycle
+- name: agent:ready
+  color: "a2eeef"
+  description: Well-scoped task approved for an autonomous agent
+- name: agent:in-progress
+  color: "f9d0c4"
+  description: Currently being worked on by an agent
+- name: agent:pr
+  color: "7057ff"
+  description: Pull request opened by an agent
+- name: agent:blocked
+  color: "e99695"
+  description: Agent is blocked and needs human input
+
+# Risk flags
+- name: risk:breaking
+  color: "b60205"
+  description: Potential breaking change (DB schema, API, or seeding impact)
+- name: risk:infra
+  color: "e11d48"
+  description: Touches sensitive infrastructure (firewall, Proxmox, NAS, IaC)

@@ -1,0 +1,42 @@
+name: Docs Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-up-to-date:
+    name: Docs Up-to-Date Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check docs data is up to date (ignoring timestamp)
+        run: ./docs/website/scripts/build.sh --check
+
+      - name: Secret hygiene check on generated data.js
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          txt = Path("docs/website/build/data.js").read_text(encoding="utf-8")
+          for pat in [r"BEGIN [A-Z ]*PRIVATE KEY", r"tskey-auth-[A-Za-z0-9]{16,}", r"ghp_[A-Za-z0-9]{30,}", r"AKIA[0-9A-Z]{16}"]:
+              assert not re.search(pat, txt), f"Secret pattern found: {pat}"
+          print("Secret check passed.")
+          PY

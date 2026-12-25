@@ -43,7 +43,7 @@ application stack sits in its own virtual machine so services remain
 isolated from one another. The reverse proxy VM acts as the single entry
 point for all external traffic and forwards requests to the other VMs.
 
-![proxmox](./assets/proxmox.png)
+![proxmox](./docs/assets/proxmox.png)
 
 The following VMs are planned:
 
@@ -61,7 +61,7 @@ Additional machines can easily be added using the Ansible playbooks.
 
 ### Network
 
-![network](./assets/network.png)
+![network](./docs/assets/network.png)
 
 ### Repository structure
 
@@ -70,7 +70,7 @@ Additional machines can easily be added using the Ansible playbooks.
 - `preseed/` – Unattended / automatic Debian installer files
 - `src/` – Scripts and utils for the repo
 - `config/` – Shared and global configuration (global config and SSH keys)
-- `assets/` – Diagrams and images
+- `docs/assets/` – Diagrams and images
 
 ## Setup
 

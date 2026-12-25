@@ -2,9 +2,9 @@
 """Zero-dependency live documentation server and static snapshot builder.
 
 Usage:
-  ./docs/website/scripts/serve.sh                    # Start live dynamic server
-  ./docs/website/scripts/build.sh                    # Rebuild docs/website/build/data.js
-  ./docs/website/scripts/build.sh --pages-dir _site  # Stage GitHub Pages bundle
+  ./docs/website/scripts/serve.sh          # Start live dynamic server
+  ./docs/website/scripts/build.sh          # Rebuild docs/website/build/data.js
+  ./docs/website/scripts/build.sh --check  # Verify data.js matches repo content
 """
 from __future__ import annotations
 
@@ -12,9 +12,6 @@ import argparse
 import functools
 import http.server
 import json
-import mimetypes
-import os
-import shutil
 import sys
 import urllib.parse
 import webbrowser
@@ -25,7 +22,6 @@ SERVER_DIR = Path(__file__).resolve().parent
 WEBSITE_DIR = SERVER_DIR.parent
 DOCS_DIR = WEBSITE_DIR.parent
 REPO_ROOT = DOCS_DIR.parent
-ASSETS_DIR = REPO_ROOT / "assets"
 SNAPSHOT_PATH = WEBSITE_DIR / "build" / "data.js"
 
 if str(SERVER_DIR) not in sys.path:
@@ -128,52 +124,9 @@ def check_snapshot_up_to_date(repo_root: Path = REPO_ROOT, target: Path = SNAPSH
     return 1
 
 
-def build_pages_dir(pages_dir: Path, data: Dict[str, Any]) -> Path:
-    """Assemble a self-contained static site directory suitable for GitHub Pages."""
-    if pages_dir.exists():
-        shutil.rmtree(pages_dir)
-    pages_dir.mkdir(parents=True, exist_ok=True)
-
-    shutil.copy2(DOCS_DIR / "index.html", pages_dir / "index.html")
-    web_out = pages_dir / "website"
-    shutil.copytree(WEBSITE_DIR / "src", web_out / "src")
-    write_snapshot(data, web_out / "build" / "data.js")
-
-    if ASSETS_DIR.is_dir():
-        shutil.copytree(ASSETS_DIR, pages_dir / "assets")
-
-    (pages_dir / ".nojekyll").write_text("", encoding="utf-8")
-    return pages_dir
-
-
 class HomelabDocsHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         clean_path = urllib.parse.unquote(self.path.split("?", 1)[0])
-        if clean_path.startswith("/assets/"):
-            rel = clean_path[len("/assets/") :]
-            assets_root = ASSETS_DIR.resolve()
-            if ".." in Path(rel).parts or rel.startswith("/"):
-                self.send_response(403)
-                self.end_headers()
-                return
-            target = (assets_root / rel).resolve()
-            try:
-                is_inside = os.path.commonpath([str(assets_root), str(target)]) == str(assets_root)
-            except ValueError:
-                is_inside = False
-            if not is_inside or not target.is_file():
-                self.send_response(404)
-                self.end_headers()
-                return
-            ctype, _ = mimetypes.guess_type(str(target))
-            body = target.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", ctype or "application/octet-stream")
-            self.send_header("Cache-Control", "public, max-age=300")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
         if clean_path == "/api/data.json":
             try:
                 data = collect_homelab_data(REPO_ROOT)
@@ -231,7 +184,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Homelab dynamic documentation server & snapshot builder")
     ap.add_argument("--build", action="store_true", help="Generate static docs/website/build/data.js snapshot and exit")
     ap.add_argument("--check", action="store_true", help="Verify docs/website/build/data.js matches current repo content (ignores generated_at)")
-    ap.add_argument("--pages-dir", metavar="DIR", help="Stage complete static site (for GitHub Pages) into DIR and exit")
     ap.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     ap.add_argument("--port", type=int, default=8088, help="Bind port (default: 8088)")
     ap.add_argument("--no-open", action="store_true", help="Do not automatically open the browser")
@@ -239,18 +191,6 @@ def main() -> int:
 
     if args.check:
         return check_snapshot_up_to_date(REPO_ROOT, SNAPSHOT_PATH)
-
-    if args.pages_dir:
-        data = collect_homelab_data(REPO_ROOT)
-        out_dir = build_pages_dir(Path(args.pages_dir), data)
-        s = data["summary"]
-        print(
-            f"Staged static site in {out_dir} — "
-            f"{s['total_vms']} VMs ({s['active_vms']} active, {s['planned_vms']} planned), "
-            f"{s['active_services']} active apps, {s['docs_pages']} docs guides, "
-            f"{s['swag_routes']} SWAG routes, {s['nas_exports']} NAS exports, {s['backup_jobs']} backup jobs."
-        )
-        return 0
 
     if args.build:
         data = collect_homelab_data(REPO_ROOT)

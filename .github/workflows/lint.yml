@@ -1,0 +1,184 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  line-endings:
+    name: Line Endings (LF)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check LF line endings on shell, YAML, and JSON files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          crlf = []
+          for pat in ("*.sh", "*.yml", "*.yaml", "*.json"):
+              for p in Path(".").rglob(pat):
+                  if ".git" in p.parts or ".agents" in p.parts:
+                      continue
+                  if p.is_file() and b"\r\n" in p.read_bytes():
+                      crlf.append(str(p))
+          if crlf:
+              raise SystemExit("CRLF line endings found:\n  " + "\n  ".join(sorted(crlf)))
+          print("All checked files use LF line endings.")
+          PY
+
+  shell-syntax:
+    name: Shell Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check shell syntax (sh -n / bash -n)
+        run: |
+          FAIL=0
+          while IFS= read -r -d '' f; do
+            head1=$(head -n 1 "$f")
+            if echo "$head1" | grep -q "bash"; then
+              bash -n "$f" || { echo "FAIL (bash -n): $f"; FAIL=1; }
+            else
+              sh -n "$f" || { echo "FAIL (sh -n): $f"; FAIL=1; }
+            fi
+          done < <(find . -name '*.sh' -not -path './.git/*' -print0)
+          exit "$FAIL"
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run shellcheck (errors only)
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          fi
+          FAIL=0
+          while IFS= read -r -d '' f; do
+            shellcheck --severity=error "$f" || FAIL=1
+          done < <(find . -name '*.sh' -not -path './.git/*' -print0)
+          exit "$FAIL"
+
+  yamllint:
+    name: YAML Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yamllint
+        run: pip install --quiet yamllint
+
+      - name: Lint YAML files with yamllint
+        run: |
+          mapfile -t FILES < <(
+            find apps iac .github \( -name '*.yml' -o -name '*.yaml' \) \
+              -not -path '*/_setup/templates/*' \
+              -not -name '*.tpl.*' \
+              | sort
+          )
+          yamllint -c .github/linters/yamllint.yml "${FILES[@]}"
+
+  docker-compose:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+
+      - name: Validate Docker Compose structure
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          ALLOWED_TOP = {"services", "networks", "volumes", "secrets", "configs", "name"}
+          errors = []
+          files = sorted(Path("apps").glob("*/src/docker-compose/*.yml"))
+          for path in files:
+              if "_template" in path.parts:
+                  continue
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              if not isinstance(data, dict):
+                  errors.append(f"{path}: root must be a YAML mapping")
+                  continue
+              unknown = set(data.keys()) - ALLOWED_TOP
+              if unknown:
+                  errors.append(f"{path}: unexpected top-level keys: {sorted(unknown)}")
+              svcs = data.get("services") or {}
+              if not isinstance(svcs, dict):
+                  errors.append(f"{path}: 'services' must be a mapping")
+                  continue
+              for sname, sdef in svcs.items():
+                  if not isinstance(sdef, dict):
+                      errors.append(f"{path}: service '{sname}' must be a mapping")
+                      continue
+                  if "image" not in sdef and "build" not in sdef:
+                      errors.append(f"{path}: service '{sname}' missing 'image' or 'build'")
+          if errors:
+              raise SystemExit("Compose validation errors:\n  " + "\n  ".join(errors))
+          print(f"Validated {len(files)} Docker Compose files.")
+          PY
+
+  json:
+    name: JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate non-template JSON files
+        run: |
+          FAIL=0
+          for f in $({ find apps/*/docs .github/linters -name '*.json' 2>/dev/null; find .github -maxdepth 1 -name '*.json' 2>/dev/null; } | sort); do
+            jq empty "$f" || { echo "FAIL (jq): $f"; FAIL=1; }
+          done
+          exit "$FAIL"
+
+  markdownlint:
+    name: Markdown Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run markdownlint-cli2
+        run: |
+          npx --yes markdownlint-cli2 \
+            --config .github/linters/.markdownlint.jsonc \
+            "README.md" "docs/*.md" "docs/website/README.md" "apps/*/README.md"

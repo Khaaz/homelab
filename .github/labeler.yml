@@ -1,0 +1,49 @@
+area:apps:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/**
+
+area:iac:
+  - changed-files:
+      - any-glob-to-any-file:
+          - iac/**
+          - preseed/**
+          - environment/**
+          - src/**
+
+area:networking:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/firewall-*/**
+          - apps/*/infra/nftable.conf
+          - apps/reverse-proxy/**
+          - apps/dns/**
+          - apps/vpn/**
+
+area:website:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/index.html
+          - docs/website/**
+          - docs/assets/**
+
+area:ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+
+area:docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - README.md
+          - docs/*.md
+          - apps/*/README.md
+
+risk:infra:
+  - changed-files:
+      - any-glob-to-any-file:
+          - iac/**
+          - preseed/**
+          - apps/nas/**
+          - apps/firewall-*/**
+          - apps/*/infra/nftable.conf

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Paris",
+  "dependencyDashboard": true,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
+  "separateMajorMinor": true,
+  "separateMinorPatch": true,
+  "semanticCommits": "enabled",
+  "labels": [
+    "type:deps"
+  ],
+  "ignorePaths": [
+    "apps/_template/**"
+  ],
+  "docker-compose": {
+    "managerFilePatterns": [
+      "/(^|/)apps/[^/]+/src/docker-compose/[^/]+\\.ya?ml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track HashiCorp Packer plugin versions in .pkr.hcl files",
+      "managerFilePatterns": [
+        "/(^|/)iac/packer/[^/]+\\.pkr\\.hcl$/"
+      ],
+      "matchStrings": [
+        "version\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*\\n\\s*source\\s*=\\s*\"github\\.com/(?<org>[^/]+)/(?<name>[^\"]+)\""
+      ],
+      "depNameTemplate": "{{{org}}}/packer-plugin-{{{name}}}",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group all patch and digest updates into a single PR",
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "groupName": "all patch updates",
+      "groupSlug": "all-patch",
+      "addLabels": [
+        "update:patch"
+      ]
+    },
+    {
+      "description": "Open separate PRs for minor updates",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "addLabels": [
+        "update:minor"
+      ]
+    },
+    {
+      "description": "Open separate PRs for major updates and flag breaking risk",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "update:major",
+        "risk:breaking"
+      ]
+    }
+  ]
+}

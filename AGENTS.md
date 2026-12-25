@@ -62,7 +62,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 | `environment/` | Grouped orchestration scripts (`init/`, `dev/`, `provision/`, `ops/`), control-plane Docker container (`dev/docker/`), local dev Vagrant VM (`dev/vagrant/`), and CLI dispatcher (`environment/homelab`). |
 | `iac/` | Step-by-step IaC: `1.setup_proxmox.sh` (Ansible host setup) -> `2.create_proxmox_vm_template.sh` (Packer Alpine `virt` 9000 & `standard` 9001 templates) -> `3.manage_proxmox_vms.sh` (Terraform 4-tier VMs) -> `4.setup_vm_jump.sh` -> `5.setup_vm.sh` (app deploy). |
 | `apps/` | Per-VM stacks: `infra/` (`proxmox.yml`, `nftable.conf`, `init.sh`, `local.env*`), `config/` (`app-config.template.toml`, `.env*`, `networking.env*`), `src/docker-compose/` (`_base.yml` + service files), `apps/<svc>/_setup/` (SQL/bash/templates), and `compose.sh`. |
-| `docs/` | Reference guides (`docs/*.md`) and zero-dependency dynamic documentation website (`docs/index.html`, `docs/website/`) built/deployed to GitHub Pages via `.github/workflows/deploy-docs.yml`. |
+| `docs/` | Reference guides (`docs/*.md`) and zero-dependency dynamic documentation website (`docs/index.html`, `docs/website/`) deployed directly to GitHub Pages from `main` / `/docs` (with `docs/.nojekyll`). |
 
 ---
 
