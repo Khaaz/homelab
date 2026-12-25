@@ -32,7 +32,7 @@ services:
   # @doc.icon: mariadb
   # @doc.category: Database
   nextcloud-db:
-    image: mariadb:11.8
+    image: mariadb:13.1
     container_name: nextcloud-db
     restart: unless-stopped
     command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --innodb-read-only-compressed=OFF
