@@ -6,7 +6,7 @@ services:
   # @doc.icon: radarr
   # @doc.category: Movies
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     container_name: radarr
     restart: unless-stopped
     networks:
