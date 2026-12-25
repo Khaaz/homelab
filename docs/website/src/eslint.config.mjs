@@ -1,4 +1,4 @@
-// ESLint v9 flat config for zero-dependency classic browser scripts.
+// ESLint flat config for zero-dependency classic browser scripts.
 export default [
   {
     files: ["**/*.js"],

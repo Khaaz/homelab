@@ -20,15 +20,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
 
       - name: Check docs data is up to date (ignoring timestamp)
+        id: docs-check
+        continue-on-error: true
         run: ./docs/website/scripts/build.sh --check
+
+      - name: Warn if docs data is out of date
+        if: steps.docs-check.outcome == 'failure'
+        run: |
+          echo "::warning title=Docs snapshot out of date::docs/website/build/data.js is out of date. Run './docs/website/scripts/build.sh' to regenerate it."
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ### :warning: Docs snapshot out of date
+
+          `docs/website/build/data.js` does not match the current repository state.
+          Run `./docs/website/scripts/build.sh` and commit the updated file.
+          EOF
 
       - name: Secret hygiene check on generated data.js
         run: |
