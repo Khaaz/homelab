@@ -1,6 +1,6 @@
 services:
   immich-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: immich-pre-start
     networks:
       cloud:
@@ -89,7 +89,7 @@ services:
   # @doc.icon: immich
   # @doc.category: Photos
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v3.4.3
     container_name: immich-server
     restart: unless-stopped
     networks:

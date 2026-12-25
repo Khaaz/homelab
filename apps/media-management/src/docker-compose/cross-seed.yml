@@ -1,6 +1,6 @@
 services:
   cross-seed-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: cross-seed-pre-start
     networks:
       media-management:

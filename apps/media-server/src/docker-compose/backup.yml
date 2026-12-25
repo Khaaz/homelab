@@ -5,7 +5,7 @@ services:
   # @doc.icon: alpine-linux
   # @doc.category: Backup
   media-server-backup:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: media-server-backup
     restart: unless-stopped
     networks:

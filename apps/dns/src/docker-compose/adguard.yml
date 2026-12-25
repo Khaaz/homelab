@@ -1,6 +1,6 @@
 services:
   adguard-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: adguard-pre-start
     networks:
       dns:
@@ -24,7 +24,7 @@ services:
   # @doc.icon: adguard-home
   # @doc.category: DNS
   adguard:
-    image: adguard/adguardhome:v1.0.2
+    image: adguard/adguardhome:v1.0.3
     container_name: adguard
     restart: unless-stopped
     networks:

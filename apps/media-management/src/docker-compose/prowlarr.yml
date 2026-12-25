@@ -57,7 +57,7 @@ services:
 
   # One-shot sync of Prowlarr indexers to Radarr/Sonarr once all apps are started
   prowlarr-sync:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: prowlarr-sync
     networks:
       media-management:

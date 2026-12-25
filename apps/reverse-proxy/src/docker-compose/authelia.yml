@@ -1,7 +1,7 @@
 services:
   # Authelia - Pre-start [config]
   authelia-pre-start-config:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: authelia-pre-start-config
     networks:
       reverse-proxy:
@@ -42,7 +42,7 @@ services:
 
   # Authelia - Pre-start [users]
   authelia-pre-start-users:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: authelia-pre-start-users
     networks:
       reverse-proxy:

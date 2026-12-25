@@ -3,7 +3,7 @@ volumes:
 
 services:
   nextcloud-pre-start:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: nextcloud-pre-start
     networks:
       cloud:

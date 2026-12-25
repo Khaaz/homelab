@@ -10,7 +10,7 @@ networks:
 services:
   # Dozzle Agent - for remote log streaming & container actions
   dozzle-agent:
-    image: amir20/dozzle:v11.6.3
+    image: amir20/dozzle:v11.6.7
     container_name: prs-dozzle-agent
     command: agent
     restart: unless-stopped
