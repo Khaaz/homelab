@@ -1,5 +1,10 @@
 services:
   # SWAG - Reverse proxy with Certbot, for Let's Encrypt / ZeroSSL
+  # @doc.name: SWAG
+  # @doc.description: Nginx reverse proxy with automated Let's Encrypt DNS-01 TLS
+  # @doc.repo: https://github.com/linuxserver/docker-swag
+  # @doc.icon: nginx
+  # @doc.category: Reverse Proxy
   swag:
     image: lscr.io/linuxserver/swag:5.11.0
     container_name: swag
@@ -80,6 +85,11 @@ services:
           - PORT_UI_EURO_OFFICE=${PORT_UI_EURO_OFFICE:?err}
   
   # Minica - Generate self signed certificat
+  # @doc.name: Minica (Internal CA)
+  # @doc.description: Internal root CA and wildcard certificate generator
+  # @doc.repo: https://github.com/Khaaz/homelab/tree/main/apps/reverse-proxy/apps/ca
+  # @doc.icon: letsencrypt
+  # @doc.category: PKI / CA
   minica:
     container_name: minica
     build:

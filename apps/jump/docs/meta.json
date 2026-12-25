@@ -1,0 +1,21 @@
+{
+  "description": "Key-only SSH bastion host on vmbr2 for human administration and Ansible/scripted stack deployments.",
+  "category": "Administration",
+  "icon": "openssh",
+  "components": [
+    {
+      "name": "OpenSSH",
+      "description": "Key-only SSH bastion reachable from LAN and Tailscale via DNAT 2222 -> 22",
+      "repo": "https://www.openssh.com/",
+      "icon": "openssh",
+      "category": "Access"
+    },
+    {
+      "name": "nftables",
+      "description": "Host firewall restricting SSH ingress to LAN and VPN CGNAT",
+      "repo": "https://netfilter.org/projects/nftables/",
+      "icon": "linux",
+      "category": "Firewall"
+    }
+  ]
+}

@@ -38,6 +38,11 @@ services:
       - VPN_IP=${VPN_IP:?err}
   
   # Unbound - DNS server for local resolution
+  # @doc.name: Unbound
+  # @doc.description: Validating recursive DNS resolver with split-horizon local zones
+  # @doc.repo: https://github.com/NLnetLabs/unbound
+  # @doc.icon: unbound
+  # @doc.category: DNS
   unbound:
     image: madnuttah/unbound:1.26.3-0
     container_name: unbound

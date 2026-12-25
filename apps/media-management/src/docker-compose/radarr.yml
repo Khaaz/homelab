@@ -1,5 +1,10 @@
 services:
   # Radarr - Movie library
+  # @doc.name: Radarr
+  # @doc.description: Automated movie collection manager (1080p)
+  # @doc.repo: https://github.com/Radarr/Radarr
+  # @doc.icon: radarr
+  # @doc.category: Movies
   radarr:
     image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr

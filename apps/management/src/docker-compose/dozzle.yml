@@ -1,5 +1,10 @@
 services:
   # Dozzle - Lightweight Docker log viewer & container manager
+  # @doc.name: Dozzle
+  # @doc.description: Real-time Docker container log viewer and manager across VMs
+  # @doc.repo: https://github.com/amir20/dozzle
+  # @doc.icon: dozzle
+  # @doc.category: Observability
   dozzle:
     image: amir20/dozzle:v11.6.3
     container_name: dozzle

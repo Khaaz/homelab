@@ -3,6 +3,11 @@ volumes:
   euro_office_logs:
 
 services:
+  # @doc.name: Euro-Office Document Server
+  # @doc.description: Collaborative office document editing backend for Nextcloud
+  # @doc.repo: https://github.com/Euro-Office/DocumentServer
+  # @doc.icon: onlyoffice
+  # @doc.category: Cloud
   euro-office:
     image: ghcr.io/euro-office/documentserver:v9.3.10
     container_name: euro-office

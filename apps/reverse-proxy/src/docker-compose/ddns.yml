@@ -24,6 +24,11 @@ services:
       - DNS_PROVIDER_USERNAME=${DNS_PROVIDER_USERNAME}
 
   # DDNS-Updater - Dynamically update registrar (CF / google etc) with the host ip address to correctly map domain -> ip
+  # @doc.name: DDNS Updater
+  # @doc.description: Dynamic DNS updater keeping external domain records synced
+  # @doc.repo: https://github.com/qdm12/ddns-updater
+  # @doc.icon: ddns-updater
+  # @doc.category: DNS
   ddns-updater:
     image: qmcgaw/ddns-updater:v2.10.0
     container_name: ddns-updater

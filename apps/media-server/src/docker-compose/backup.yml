@@ -1,5 +1,9 @@
 services:
   # Scheduled Tier C SQLite backups to NAS (/mnt/backups/{yamtrack,jellyfin,seerr})
+  # @doc.name: Media Server Backup
+  # @doc.description: Scheduled SQLite backups for Yamtrack, Jellyfin, and Seerr to NAS
+  # @doc.icon: alpine-linux
+  # @doc.category: Backup
   media-server-backup:
     image: alpine:3.25.0
     container_name: media-server-backup

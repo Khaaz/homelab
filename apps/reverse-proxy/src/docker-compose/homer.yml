@@ -2,6 +2,11 @@ services:
   # Homer - Dashboard
   # generic service name for internal.conf to work out of the box
   # generic port 8080 for internal.conf to work out of the box
+  # @doc.name: Homer
+  # @doc.description: Static internal landing page and service bookmark directory
+  # @doc.repo: https://github.com/bastienwirtz/homer
+  # @doc.icon: homer
+  # @doc.category: Dashboard
   dashboard:
     image: b4bz/homer:v26.12.1
     container_name: homer

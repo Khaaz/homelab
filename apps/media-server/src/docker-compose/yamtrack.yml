@@ -20,6 +20,11 @@ services:
       - PGID=${PGID:?err}
 
   # Yamtrack - Media tracker / watchlist
+  # @doc.name: Yamtrack
+  # @doc.description: Media consumption tracker and watchlist with Authelia OIDC
+  # @doc.repo: https://github.com/FuzzyGrim/Yamtrack
+  # @doc.icon: yamtrack
+  # @doc.category: Media
   yamtrack:
     container_name: yamtrack
     image: ghcr.io/fuzzygrim/yamtrack:0.26.3
@@ -83,6 +88,11 @@ services:
         user: root
 
   # Yamtrack - Redis
+  # @doc.name: Yamtrack Redis
+  # @doc.description: Redis cache and task queue for Yamtrack
+  # @doc.repo: https://github.com/redis/redis
+  # @doc.icon: redis
+  # @doc.category: Database
   yamtrack-redis:
     container_name: yamtrack-redis
     image: redis:8.4.10-alpine

@@ -1,5 +1,10 @@
 services:
   # Bazarr - Subtitle library
+  # @doc.name: Bazarr
+  # @doc.description: Automated subtitle downloader for 1080p movies and series
+  # @doc.repo: https://github.com/morpheus65535/bazarr
+  # @doc.icon: bazarr
+  # @doc.category: Subtitles
   bazarr:
     image: lscr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr

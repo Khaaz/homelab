@@ -26,6 +26,11 @@ services:
     environment:
       - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
 
+  # @doc.name: Nextcloud DB (MariaDB)
+  # @doc.description: MariaDB database for Nextcloud
+  # @doc.repo: https://github.com/MariaDB/server
+  # @doc.icon: mariadb
+  # @doc.category: Database
   nextcloud-db:
     image: mariadb:11.8
     container_name: nextcloud-db
@@ -61,6 +66,11 @@ services:
           - DB_USER=${MYSQL_USER:?err}
           - DB_PASSWORD=${MYSQL_PASSWORD:?err}
 
+  # @doc.name: Nextcloud Cache (Valkey)
+  # @doc.description: In-memory Valkey cache and file locking for Nextcloud
+  # @doc.repo: https://github.com/valkey-io/valkey
+  # @doc.icon: valkey
+  # @doc.category: Database
   nextcloud-redis:
     image: valkey/valkey:9-alpine
     container_name: nextcloud-redis
@@ -76,6 +86,11 @@ services:
       timeout: 5s
       retries: 5
 
+  # @doc.name: Nextcloud
+  # @doc.description: Self-hosted file sync, share, and collaboration platform
+  # @doc.repo: https://github.com/nextcloud/server
+  # @doc.icon: nextcloud
+  # @doc.category: Cloud
   nextcloud:
     image: nextcloud:35.0.4
     container_name: nextcloud
@@ -126,6 +141,11 @@ services:
           - NEXTCLOUD_OIDC_CLIENT_SECRET=${NEXTCLOUD_OIDC_CLIENT_SECRET:?err}
           - EURO_OFFICE_JWT_SECRET=${EURO_OFFICE_JWT_SECRET:?err}
 
+  # @doc.name: Nextcloud Cron
+  # @doc.description: Periodic background job runner for Nextcloud
+  # @doc.repo: https://github.com/nextcloud/server
+  # @doc.icon: nextcloud
+  # @doc.category: Cloud
   nextcloud-cron:
     image: nextcloud:35.0.4
     container_name: nextcloud-cron

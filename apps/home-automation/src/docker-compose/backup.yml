@@ -1,5 +1,9 @@
 services:
   # Scheduled Tier C backups to NAS (/mnt/backups/home-assistant)
+  # @doc.name: Home Assistant Backup
+  # @doc.description: Scheduled SQLite and .storage archive backups to NAS
+  # @doc.icon: alpine-linux
+  # @doc.category: Backup
   ha-backup:
     image: alpine:3.25.0
     container_name: ha-backup

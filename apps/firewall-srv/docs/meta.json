@@ -1,0 +1,21 @@
+{
+  "description": "East-west router strictly gating cross-VLAN traffic between extern (VLAN 31) and intern (VLAN 32) services and NAS.",
+  "category": "Network & Security",
+  "icon": "opnsense",
+  "components": [
+    {
+      "name": "nftables",
+      "description": "East-west VLAN 31/32 packet filter for *arr, Jellyfin, Seerr, and NFSv4",
+      "repo": "https://netfilter.org/projects/nftables/",
+      "icon": "linux",
+      "category": "Firewall"
+    },
+    {
+      "name": "Alpine Linux",
+      "description": "Lightweight virt-kernel service router VM",
+      "repo": "https://alpinelinux.org/",
+      "icon": "alpine-linux",
+      "category": "OS"
+    }
+  ]
+}

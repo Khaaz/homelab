@@ -1,0 +1,21 @@
+{
+  "description": "Dedicated storage VM with 8 TB SATA HDD PCI passthrough serving zone-isolated NFSv4 exports and guest LAN Samba shares.",
+  "category": "Storage",
+  "icon": "truenas-scale",
+  "components": [
+    {
+      "name": "NFSv4 Server",
+      "description": "NFSv4-only server (all_squash) exporting /data/{apps,backups,media,cloud,share}",
+      "repo": "https://linux-nfs.org/",
+      "icon": "linux",
+      "category": "Storage"
+    },
+    {
+      "name": "Samba (SMB2+)",
+      "description": "LAN-only SMB shares for [share] and [media]",
+      "repo": "https://www.samba.org/",
+      "icon": "samba",
+      "category": "Storage"
+    }
+  ]
+}

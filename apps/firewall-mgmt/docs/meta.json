@@ -1,0 +1,21 @@
+{
+  "description": "Management plane router mediating SSH (22/tcp) from jump and Dozzle agent (7007/tcp) from management into all internal zones.",
+  "category": "Network & Security",
+  "icon": "opnsense",
+  "components": [
+    {
+      "name": "nftables",
+      "description": "Management-zone packet filter with .9 masquerade gateways per subnet",
+      "repo": "https://netfilter.org/projects/nftables/",
+      "icon": "linux",
+      "category": "Firewall"
+    },
+    {
+      "name": "Alpine Linux",
+      "description": "Lightweight virt-kernel management router VM",
+      "repo": "https://alpinelinux.org/",
+      "icon": "alpine-linux",
+      "category": "OS"
+    }
+  ]
+}

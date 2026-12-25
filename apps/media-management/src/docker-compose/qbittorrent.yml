@@ -27,6 +27,11 @@ services:
 
   # Qbittorrent - Torrent client
   # default user/password: admin/admin!
+  # @doc.name: qBittorrent
+  # @doc.description: BitTorrent client routed exclusively through Gluetun VPN
+  # @doc.repo: https://github.com/qbittorrent/qBittorrent
+  # @doc.icon: qbittorrent
+  # @doc.category: Downloads
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent

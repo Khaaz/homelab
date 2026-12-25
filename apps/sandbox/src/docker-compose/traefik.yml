@@ -1,4 +1,9 @@
 services:
+  # @doc.name: Traefik
+  # @doc.description: Sandbox edge router for wildcard *.sandbox workloads
+  # @doc.repo: https://github.com/traefik/traefik
+  # @doc.icon: traefik
+  # @doc.category: Reverse Proxy
   traefik:
     image: traefik:v3.8.2
     container_name: traefik

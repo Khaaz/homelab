@@ -1,5 +1,10 @@
 services:
   # Gluetun - VPN Client
+  # @doc.name: Gluetun
+  # @doc.description: WireGuard/OpenVPN client container routing torrent traffic
+  # @doc.repo: https://github.com/qdm12/gluetun
+  # @doc.icon: gluetun
+  # @doc.category: VPN
   gluetun:
     image: qmcgaw/gluetun:v3.41.3
     container_name: gluetun

@@ -1,5 +1,10 @@
 services:
   # Radarr - Movie library (4k)
+  # @doc.name: Radarr 4K
+  # @doc.description: Automated movie collection manager (4K)
+  # @doc.repo: https://github.com/Radarr/Radarr
+  # @doc.icon: radarr-4k
+  # @doc.category: Movies
   radarr4k:
     image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr4k

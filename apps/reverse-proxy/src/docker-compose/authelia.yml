@@ -65,6 +65,11 @@ services:
       - USERS=${AUTHELIA_USERS:?err}
   
   # Authelia - Multi-factor authentication portal
+  # @doc.name: Authelia
+  # @doc.description: Single sign-on, ForwardAuth, and OIDC identity provider
+  # @doc.repo: https://github.com/authelia/authelia
+  # @doc.icon: authelia
+  # @doc.category: SSO / Auth
   authelia:
     image: ghcr.io/authelia/authelia:4.39.28
     container_name: authelia

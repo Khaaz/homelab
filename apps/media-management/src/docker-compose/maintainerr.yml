@@ -1,5 +1,10 @@
 services:
   # Maintainerr - Media Cleanup & Rules Automation
+  # @doc.name: Maintainerr
+  # @doc.description: Automated media retention and library cleanup rules
+  # @doc.repo: https://github.com/Maintainerr/Maintainerr
+  # @doc.icon: maintainerr
+  # @doc.category: Media Cleanup
   maintainerr:
     image: ghcr.io/maintainerr/maintainerr:3.34.0
     container_name: maintainerr

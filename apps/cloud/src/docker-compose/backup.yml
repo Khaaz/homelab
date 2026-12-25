@@ -1,5 +1,9 @@
 services:
   # Scheduled Tier C DB backups to NAS (/mnt/backups/{nextcloud,immich})
+  # @doc.name: Cloud Backup
+  # @doc.description: Scheduled MariaDB and PostgreSQL backups to NAS
+  # @doc.icon: alpine-linux
+  # @doc.category: Backup
   cloud-backup:
     image: alpine:3.25.0
     container_name: cloud-backup

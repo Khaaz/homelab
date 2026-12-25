@@ -1,5 +1,10 @@
 services:
   # Prowlarr - Indexer and Search Manager
+  # @doc.name: Prowlarr
+  # @doc.description: Indexer manager syncing torrent trackers to Radarr and Sonarr
+  # @doc.repo: https://github.com/Prowlarr/Prowlarr
+  # @doc.icon: prowlarr
+  # @doc.category: Indexers
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:3.1.0
     container_name: prowlarr
@@ -85,6 +90,11 @@ services:
       - API_KEY_PROWLARR=${API_KEY_PROWLARR:?err}
 
   # Flaresolverr - Cloudflare Proxy Server 
+  # @doc.name: FlareSolverr
+  # @doc.description: Headless browser proxy solving Cloudflare challenges for Prowlarr
+  # @doc.repo: https://github.com/FlareSolverr/FlareSolverr
+  # @doc.icon: flaresolverr
+  # @doc.category: Indexers
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
     container_name: flaresolverr

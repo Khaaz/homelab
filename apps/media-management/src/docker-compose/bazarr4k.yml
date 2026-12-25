@@ -1,5 +1,10 @@
 services:
   # Bazarr 4K - Subtitle library (4K)
+  # @doc.name: Bazarr 4K
+  # @doc.description: Automated subtitle downloader for 4K movies and series
+  # @doc.repo: https://github.com/morpheus65535/bazarr
+  # @doc.icon: bazarr
+  # @doc.category: Subtitles
   bazarr4k:
     image: lscr.io/linuxserver/bazarr:1.6.3
     container_name: bazarr4k

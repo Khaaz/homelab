@@ -26,6 +26,11 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 6. **Single Auth Gate — Native OIDC or Disable-Auth Only (Mandatory)**:
    - Every web-facing service MUST either (a) support **native OIDC** integrated with Authelia (with local password login disabled/hidden when supported), or (b) have **no built-in auth / allow disabling auth** (or trust ForwardAuth headers like `Remote-User`) so SWAG + Authelia is the sole authentication gate.
    - **Any software that forces its own non-OIDC login is disqualified.**
+7. **Documentation & Website Maintenance (Mandatory)**:
+   - Whenever adding, removing, or modifying VMs, Docker services, ports, domains/SWAG routes, auth/OIDC, firewall rules, NAS mounts/exports, backups, or hardware passthrough:
+     - Maintain `# @doc.name`, `# @doc.description`, `# @doc.repo`, `# @doc.icon`, and `# @doc.category` comments directly above each service in `apps/*/src/docker-compose/*.yml` (and `apps/<vm>/docs/meta.json` for non-Docker infrastructure VMs).
+     - Update affected reference guides (`docs/*.md`), root `README.md`, and stack `apps/<vm>/README.md` so documentation stays aligned with code.
+     - Verify `docs/website/parser.py` handles any new file or config structure and run `python3 docs/website/server.py --build` to keep `docs/website/data.js` valid (never read or embed secret `.env`/TOML files).
 
 ---
 
@@ -57,6 +62,7 @@ This repository contains a fully automated, reproducible homelab built on **Debi
 | `environment/` | Grouped orchestration scripts (`init/`, `dev/`, `provision/`, `ops/`), control-plane Docker container (`dev/docker/`), local dev Vagrant VM (`dev/vagrant/`), and CLI dispatcher (`environment/homelab`). |
 | `iac/` | Step-by-step IaC: `1.setup_proxmox.sh` (Ansible host setup) -> `2.create_proxmox_vm_template.sh` (Packer Alpine `virt` 9000 & `standard` 9001 templates) -> `3.manage_proxmox_vms.sh` (Terraform 4-tier VMs) -> `4.setup_vm_jump.sh` -> `5.setup_vm.sh` (app deploy). |
 | `apps/` | Per-VM stacks: `infra/` (`proxmox.yml`, `nftable.conf`, `init.sh`, `local.env*`), `config/` (`app-config.template.toml`, `.env*`, `networking.env*`), `src/docker-compose/` (`_base.yml` + service files), `apps/<svc>/_setup/` (SQL/bash/templates), and `compose.sh`. |
+| `docs/` | Reference guides (`docs/*.md`) and zero-dependency dynamic documentation website (`docs/index.html`, `docs/website/`) built/deployed to GitHub Pages via `.github/workflows/deploy-docs.yml`. |
 
 ---
 

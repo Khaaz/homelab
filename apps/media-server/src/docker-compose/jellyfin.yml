@@ -39,6 +39,11 @@ services:
       - JELLYFIN_OPENSUBTITLES_PASSWORD=${JELLYFIN_OPENSUBTITLES_PASSWORD}
       
   # Jellyfin - Media Server
+  # @doc.name: Jellyfin
+  # @doc.description: Open-source media server with Intel Quick Sync hardware transcoding
+  # @doc.repo: https://github.com/jellyfin/jellyfin
+  # @doc.icon: jellyfin
+  # @doc.category: Media
   jellyfin:
     image: jellyfin/jellyfin:12.4
     container_name: jellyfin

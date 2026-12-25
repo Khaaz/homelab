@@ -1,4 +1,9 @@
 services:
+  # @doc.name: Tailscale
+  # @doc.description: Mesh VPN subnet router advertising LAN entry IP 192.168.1.200/32
+  # @doc.repo: https://github.com/tailscale/tailscale
+  # @doc.icon: tailscale
+  # @doc.category: VPN
   tailscale:
     image: tailscale/tailscale:v1.106.6
     container_name: tailscale

@@ -1,4 +1,9 @@
 services:
+  # @doc.name: Sandbox 1
+  # @doc.description: Test Nginx workload served under sb1.sandbox
+  # @doc.repo: https://github.com/nginx/nginx
+  # @doc.icon: nginx
+  # @doc.category: Sandbox
   sandbox1:
     image: nginx:1.28-alpine
     container_name: sandbox1
@@ -16,6 +21,11 @@ services:
       - "traefik.http.routers.sandbox1-internal.rule=Host(`sb1.sandbox.${INTERNAL_DOMAIN:?err}`)"
       - "traefik.http.routers.sandbox1-internal.service=sandbox1"
 
+  # @doc.name: Sandbox 2
+  # @doc.description: Test Nginx workload served under sb2.sandbox
+  # @doc.repo: https://github.com/nginx/nginx
+  # @doc.icon: nginx
+  # @doc.category: Sandbox
   sandbox2:
     image: nginx:1.28-alpine
     container_name: sandbox2
