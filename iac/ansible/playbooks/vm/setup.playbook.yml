@@ -13,10 +13,10 @@
 
     # App name from controller env var APP_NAME
     app_name: "{{ lookup('env', 'APP_NAME') | default('', true) }}"
-    
+
     # Options (can be overridden by environment variables)
-    # opt - refresh config: 
-    # - level 1 "none": do nothing 
+    # opt - refresh config:
+    # - level 1 "none": do nothing
     # - level 2 "generated": Copy paste the .env.generated file
     # - level 3 "full": also copy .env and networking.env that exist in the controller root (always copy and override if one already exist)
     refresh_config: "{{ lookup('env','REFRESH_CONFIG') | default('full', true) }}" # none|generated|full
@@ -37,7 +37,7 @@
       when:
         - refresh_config == 'full'
       failed_when: false
-   
+
     # Copy each apps/**/config/proxmox.env -> target/apps/**/config/proxmox.env if exists
     - name: Copy each apps/**/config/proxmox.env -> target/apps/**/config/proxmox.env
       ansible.builtin.copy:

@@ -9,9 +9,9 @@
     controller_repo_root: "{{ inventory_dir }}/../.."
 
     # Options (can be overridden by environment variables)
-    # opt - refresh config: 
-    # - level 1 "none": do nothing 
-    # - level 2 "config": copy paste the global-config.toml (default) + run the environment/init/generate_env.sh --auto script 
+    # opt - refresh config:
+    # - level 1 "none": do nothing
+    # - level 2 "config": copy paste the global-config.toml (default) + run the environment/init/generate_env.sh --auto script
     # - level 3 "full": also copy .env and networking.env that exist in the controller root (always copy and override if one already exist)
     refresh_config: "{{ lookup('env','REFRESH_CONFIG') | default('config', true) }}" # none|config|full
 
@@ -20,7 +20,7 @@
       ansible.builtin.debug:
         var: refresh_config
       run_once: true
-    
+
     ## Global config
     # => refresh_config: config/full <=
     # Copy the global-config.toml
@@ -30,7 +30,7 @@
       delegate_to: localhost
       run_once: true
       register: st_controller_global_toml
-    
+
     - name: Copy controller config/global-config.toml -> target/config/global-config.toml
       ansible.builtin.copy:
         src: "{{ controller_repo_root }}/config/global-config.toml"
@@ -38,7 +38,7 @@
         owner: admin
         group: admin
         mode: "0644"
-        force: yes
+        force: true
       when:
         - refresh_config in ['config','full']
         - st_controller_global_toml.stat.exists
@@ -51,7 +51,7 @@
       delegate_to: localhost
       run_once: true
       register: st_controller_global_generated_toml
-    
+
     - name: Copy controller config/global-config.generated.toml -> target/config/global-config.generated.toml
       ansible.builtin.copy:
         src: "{{ controller_repo_root }}/config/global-config.generated.toml"
@@ -59,11 +59,11 @@
         owner: admin
         group: admin
         mode: "0644"
-        force: yes
-      when: 
+        force: true
+      when:
         - refresh_config in ['config','full']
         - st_controller_global_generated_toml.stat.exists
-    
+
     # => refresh_config: config/full <=
     # Copy the users-config.toml
     - name: Check if controller config/users-config.toml exists
@@ -72,7 +72,7 @@
       delegate_to: localhost
       run_once: true
       register: st_controller_users_toml
-    
+
     - name: Copy controller config/users-config.toml -> target/config/users-config.toml
       ansible.builtin.copy:
         src: "{{ controller_repo_root }}/config/users-config.toml"
@@ -80,8 +80,8 @@
         owner: admin
         group: admin
         mode: "0644"
-        force: yes
-      when: 
+        force: true
+      when:
         - refresh_config in ['config','full']
         - st_controller_users_toml.stat.exists
 
@@ -105,9 +105,9 @@
     - name: Find .env, proxmox.env and networking.env files under controller apps/**/config
       ansible.builtin.find:
         paths: "{{ controller_repo_root }}/apps/"
-        recurse: yes
+        recurse: true
         file_type: file
-        hidden: yes
+        hidden: true
         patterns:
           - '.env'
           - 'networking.env'
@@ -125,7 +125,7 @@
 
     - name: Ensure destination config directories
       ansible.builtin.file:
-        path:  >-
+        path: >-
           {{
             (item | dirname)
             | regex_replace('^.*/apps/', work_dir + '/apps/')
@@ -142,7 +142,7 @@
     - name: Copy files from controller apps/**/config -> target/apps/**/config
       ansible.builtin.copy:
         src: "{{ item }}"
-        dest:  >-
+        dest: >-
           {{
             item | regex_replace('^.*/apps/', work_dir + '/apps/')
           }}
@@ -154,11 +154,11 @@
       when:
         - refresh_config == 'full'
         - found_app_env_files.matched is defined and found_app_env_files.matched > 0
-  
+
   post_tasks:
     - name: Assign entire homelab directory to admin user
       ansible.builtin.file:
         path: "{{ work_dir }}"
         owner: admin
         group: admin
-        recurse: yes
+        recurse: true

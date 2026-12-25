@@ -20,7 +20,7 @@ services:
       - ${APPS_FOLDER:?err}/jellyfin/config:/config # config
       - ${DATA_FOLDER:?err}:/data # data
       - ${ROOT_PATH:?err}/infra/init:/_infra_init:ro # infra init scripts
-      - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup     
+      - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup
       - ${BACKUPS_FOLDER:?err}:/mnt/backups
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
     environment:
@@ -37,7 +37,7 @@ services:
       # optional
       - JELLYFIN_OPENSUBTITLES_USERNAME=${JELLYFIN_OPENSUBTITLES_USERNAME}
       - JELLYFIN_OPENSUBTITLES_PASSWORD=${JELLYFIN_OPENSUBTITLES_PASSWORD}
-      
+
   # Jellyfin - Media Server
   # @doc.name: Jellyfin
   # @doc.description: Open-source media server with Intel Quick Sync hardware transcoding
@@ -64,7 +64,7 @@ services:
     volumes:
       - ${APPS_FOLDER:?err}/jellyfin/config:/config # config
       - ${APPS_FOLDER:?err}/jellyfin/workdir:/workdir # workdir
-      - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup     
+      - ${APPS_FOLDER:?err}/jellyfin/_setup:/_setup # setup
       - ${SCRIPTS_FOLDER:?err}:/scripts # scripts
       - ${DATA_FOLDER:?err}/media:/data/media # data (media)
       - ${DATA_FOLDER:?err}/transcode:/transcode # data (transcode)

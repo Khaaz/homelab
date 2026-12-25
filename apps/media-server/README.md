@@ -37,10 +37,10 @@ Media streaming stack running Plex with Overseerr for managing user requests. Th
 
 A `_setup` directory can be added in each app in the stack to help automating the setup of the app.
 
-Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup. 
+Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup.
 
 - SQL files in `_setup/sql` are executed against the database (if any)
-- Template files in `_setup/templates` are parsed and filled with environment variable values. 
+- Template files in `_setup/templates` are parsed and filled with environment variable values.
 
 These operations are handled via the `post_start` hook in the Docker Compose configuration, using scripts located in `src/app-bootstrap` at the root of the monorepo.
 
@@ -55,14 +55,18 @@ A setup directory look like this:
 ### Initial setup
 
 1. Copy the networking environment template:
+
    ```bash
    cp src/config/networking.env.template src/config/networking.env
    ```
+
    Adjust the environment variables, see next section.
 2. Copy the main environment template:
+
    ```bash
    cp src/config/.env.template src/config/.env
    ```
+
    Adjust the environment variables, see next section.
 
 ### Environment files
@@ -79,10 +83,10 @@ A setup directory look like this:
 |----------------------------|---------------------------------------------------------------------|------------------------|
 | EXTERNAL_DOMAIN            | External domain (reverse proxy)                                     | example.com            |
 | INTERNAL_DOMAIN            | Internal domain (reverse proxy)                                     | l.ab            |
-| PLEX_CLAIM                 | Plex claim token (from https://plex.tv/claim or Preferences.xml)    | claim-xxxx             |
+| PLEX_CLAIM                 | Plex claim token (from <https://plex.tv/claim> or Preferences.xml)    | claim-xxxx             |
 | PLEX_MACHINE_IDENTIFIER    | Plex server machine identifier (Preferences.xml)                    | xxxxxxxx               |
 | PLEX_USERNAME              | Plex account username                                               | user                   |
-| PLEX_EMAIL                 | Plex account email                                                  | user@email.com         |
+| PLEX_EMAIL                 | Plex account email                                                  | <user@email.com>         |
 | PLEX_FRIENDLY_NAME         | Name of your Plex server in the UI (default: media-server)          | media-server           |
 | API_KEY_OVERSEERR          | API key for Overseerr to access Plex                                | randomstring           |
 | WEBHOOK_OVERSEERR_DISCORD  | Discord webhook URL for Overseerr notifications (optional)          | webhook-url            |
@@ -126,7 +130,7 @@ This will launch Plex and Overseerr containers and apply configuration templates
 - [Overseerr](https://overseerr.dev/)
 - <https://github.com/plexinc/pms-docker>
 - <https://github.com/sct/overseerr>
-- <https://support.plex.tv/articles/> 
+- <https://support.plex.tv/articles/>
 - <https://docs.overseerr.dev/>
 
 ### Troubleshooting
@@ -139,7 +143,7 @@ Notes:
 
 For transcoding (testing everything works)
 
-```
+```bash
 ls -la /dev/dri
 sudo apk add eudev
 sudo udevadm info --query=all --name=/dev/dri/renderD128

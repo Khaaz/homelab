@@ -96,10 +96,11 @@ jobs:
           mapfile -t FILES < <(
             find apps iac .github \( -name '*.yml' -o -name '*.yaml' \) \
               -not -path '*/_setup/templates/*' \
+              -not -path '*/_setup/examples/*' \
               -not -name '*.tpl.*' \
               | sort
           )
-          yamllint -c .github/linters/yamllint.yml "${FILES[@]}"
+          yamllint --strict -c .github/linters/yamllint.yml "${FILES[@]}"
 
   docker-compose:
     name: Docker Compose

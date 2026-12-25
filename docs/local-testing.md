@@ -56,6 +56,7 @@ apps/_data/
 ## 4. `*.lab.local` Domains, TLS & OIDC in a Browser
 
 ### Windows Hosts File
+
 Add entries to `C:\Windows\System32\drivers\etc\hosts` (run editor as Administrator):
 
 ```text
@@ -69,6 +70,7 @@ Add entries to `C:\Windows\System32\drivers\etc\hosts` (run editor as Administra
 > Do **not** point your Wi-Fi DNS at `127.0.0.1` unless you are running the `dns` stack on host port `53`. Using the hosts file keeps normal internet DNS untouched.
 
 ### Trust the Internal Root CA (`minica`)
+
 Import `apps/reverse-proxy/apps/swag/www/root.crt` into **Trusted Root Certification Authorities** (`certutil -user -addstore Root apps\reverse-proxy\apps\swag\www\root.crt`), or download it from `https://lab.local/ca`.
 
 ---

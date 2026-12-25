@@ -7,9 +7,9 @@ specs:
   # Additional disk for NAS storage with passthrough
   # 8TB Seagate ST8000VN002 (serial: ZPV0T1XZ)
   additional_disks: [] # Use PCI passthrough instead
-    # Disk passthrough requires root
-    # - passthrough: "/dev/disk/by-id/ata-ST8000VN002-2ZM188_ZPV0T1XZ"
-    # - passthrough: "/dev/sda"
+  # Disk passthrough requires root
+  # - passthrough: "/dev/disk/by-id/ata-ST8000VN002-2ZM188_ZPV0T1XZ"
+  # - passthrough: "/dev/sda"
   # PCI Passthrough: SATA Controller for direct disk access
   # Find your SATA controller PCI address with: lspci | grep -i sata
   # Common PCI address: 0000:00:17.0 (Intel AHCI SATA)

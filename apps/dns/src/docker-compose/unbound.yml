@@ -36,7 +36,7 @@ services:
       - SBX_IP=${SANDBOX_IP:?err}
       - SHR_IP=${SHARING_IP:?err}
       - VPN_IP=${VPN_IP:?err}
-  
+
   # Unbound - DNS server for local resolution
   # @doc.name: Unbound
   # @doc.description: Validating recursive DNS resolver with split-horizon local zones

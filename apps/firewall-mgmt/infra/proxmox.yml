@@ -19,7 +19,7 @@ nics:
   - bridge: vmbr1 # gw
     ipv4: 10.10.1.9/24
   - bridge: vmbr3 # srv
-    trunks: 
+    trunks:
       - id: 30 # dmz
         ipv4: 10.10.30.9/24
       - id: 31 # extern

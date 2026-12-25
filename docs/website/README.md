@@ -90,7 +90,8 @@ GitHub Pages serves `docs/` directly from `main` with no build/deploy workflow (
 
 To enable GitHub Pages: open **Repository Settings → Pages → Build and deployment → Source**, select **Deploy from a branch**, and set **Branch** to `main` / `/docs`.
 
-- `.github/workflows/website.yml`: Runs three jobs — `lint-python` (`py_compile` + `ruff`), `lint-js` (`node --check` + `eslint`), and `docs-up-to-date` (`build.sh --check` ignoring `generated_at` + secret hygiene check on `data.js`).
+- `.github/workflows/website.yml`: Runs two jobs — `lint-python` (`py_compile` + `ruff`) and `lint-js` (`node --check` + `eslint`).
+- `.github/workflows/docs-check.yml`: Runs `docs-up-to-date` (`build.sh --check` ignoring `generated_at` + secret hygiene check on `data.js`).
 - `.github/workflows/lint.yml`: Runs one job per check — `line-endings` (LF), `shell-syntax` (`sh -n` / `bash -n`), `shellcheck`, `yamllint`, `docker-compose`, `json` (`jq`), and `markdownlint`.
 - `.github/workflows/labels.yml`: Syncs repository labels from `.github/labels.yml` on push to `main` or manual dispatch.
 - `.github/workflows/labeler.yml`: Auto-labels pull requests based on changed paths defined in `.github/labeler.yml`.

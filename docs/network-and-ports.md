@@ -166,6 +166,7 @@ flowchart LR
 All routers and VMs enforce `policy drop` on `input` and `forward` chains (`loopback`, `ct state established,related`, and ICMP v4/v6 permitted).
 
 > **Packet-Path Behavior**:
+>
 > 1. On `firewall-gw`, `eth0` is attached to `vmbr1` (`10.10.1.0/24`), so the egress forward rule `oifname "eth0" accept` also forwards traffic toward `dns` (`10.10.1.200`), including SWAG -> AdGuard UI (`5301/tcp`).
 > 2. On Docker VMs, Docker publishes container ports via `PREROUTING` DNAT directly through `chain forward` (`ip daddr 172.17.0.0/12 accept`), bypassing host `chain input`. Cross-zone filtering for Docker ports is enforced on the router VMs (`firewall-gw`, `firewall-mgmt`, `firewall-srv`), while every Docker VM `chain forward` explicitly restricts `7007/tcp` (`dozzle-agent`) to `<subnet>.9` (`management`) before accepting container bridge traffic, and VM `chain input` filters host services (`22`, `2049`, `445`).
 

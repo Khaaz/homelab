@@ -18,7 +18,7 @@
             | first }}
     - name: Print default interface facts
       debug:
-       msg:
+        msg:
           - "Detected physical NIC: {{ physical_nic }}"
           - "ansible_default_ipv4 object: {{ ansible_default_ipv4 }}"
     - name: Write new /etc/network/interfaces

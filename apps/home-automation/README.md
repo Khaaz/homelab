@@ -42,10 +42,10 @@ Central hub for all home automation tasks using Home Assistant. This stack enabl
 
 A `_setup` directory can be added in each app in the stack to help automating the setup of the app.
 
-Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup. 
+Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup.
 
 - SQL files in `_setup/sql` are executed against the database
-- Template files in `_setup/templates` are parsed and filled with environment variable values. 
+- Template files in `_setup/templates` are parsed and filled with environment variable values.
 
 These operations are handled via the `post_start` hook in the Docker Compose configuration, using scripts located in `src/app-bootstrap` at the root of the monorepo.
 
@@ -60,14 +60,18 @@ A setup directory look like this:
 ### Initial setup
 
 1. Copy the networking environment template:
+
    ```bash
    cp src/config/networking.env.template src/config/networking.env
    ```
+
   Adjust the environment variables, see next section.
 2. Copy the main environment template:
+
    ```bash
    cp src/config/.env.template src/config/.env
    ```
+
   Adjust the environment variables, see next section.
 
 ### Environment files

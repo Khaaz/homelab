@@ -8,7 +8,7 @@ services:
         ipv4_address: ${TEMPLATE_DOCKER_SUBNET:?err}.10
     ports:
       - ${PORT_UI_HOME_ASSISTANT:?err}:8123
-      - 8123:8123 #optional
+      - 8123:8123 # optional
     volumes:
       - /path/to/homeassistant/data:/config
     environment:

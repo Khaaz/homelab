@@ -36,7 +36,7 @@
         path: /etc/modules
         line: "{{ item }}"
         state: present
-        create: yes
+        create: true
       loop:
         - vfio              # Virtual Function I/O framework
         - vfio_iommu_type1  # IOMMU support for VFIO
@@ -70,7 +70,7 @@
   hosts: homelab
   become: true
   tasks:
-    
+
     - name: Detect Intel iGPU PCI address
       ansible.builtin.shell: lspci -nn | grep -i "VGA.*Intel" | awk '{print $1}' | head -1
       register: igpu_pci_address

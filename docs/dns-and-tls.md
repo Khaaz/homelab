@@ -39,6 +39,7 @@ Queries outside local zones are forwarded to Cloudflare (`1.1.1.1`, `2606:4700:4
 ## 3. AdGuard Home (`v1.0.2`)
 
 Configured declaratively via `apps/dns/apps/adguard/_setup/templates/conf.yml` (`schema_version: 31`) and `apps/dns/apps/adguard/_setup/bash/render_config.sh`:
+
 - **Upstream & Bootstrap**: Points directly to `${UNBOUND_IP}:5335`.
 - **Caching**: `cache_optimistic: true` enabled for fast repeat lookups with asynchronous stale-entry refresh.
 - **Web UI & DoH**: Exposed on host port `5301` (`adguard.<INTERNAL_DOMAIN>` behind Authelia ForwardAuth).
@@ -61,6 +62,7 @@ Configured declaratively via `apps/dns/apps/adguard/_setup/templates/conf.yml` (
 ## 4. TLS Certificates & DDNS (`reverse-proxy`)
 
 ### Internal Domain (`${INTERNAL_DOMAIN}`) — `minica` Go CA
+
 - Built by `minica` (`apps/reverse-proxy/apps/ca/Dockerfile`, Go `1.26` multi-stage Alpine `3.25`).
 - Generates a self-signed root CA (`root.crt` / `root.key`) and leaf certificate covering:
   `${INTERNAL_DOMAIN}`, `*.${INTERNAL_DOMAIN}`, `*.sandbox.${INTERNAL_DOMAIN}`.
@@ -70,5 +72,6 @@ Configured declaratively via `apps/dns/apps/adguard/_setup/templates/conf.yml` (
 - Containers requiring internal HTTPS verification (such as `homarr`, `jellyfin`, `yamtrack` connecting to Authelia OIDC) install `root.crt` into their trust store at startup via `src/app-bootstrap/trust_certificate.sh`.
 
 ### External Domain (`${EXTERNAL_DOMAIN}`) — SWAG Certbot + DDNS
+
 - **Certbot (`lscr.io/linuxserver/swag:5.11.0`)**: Issues Let's Encrypt wildcard certificates via DNS-01 (`cloudflare` or `duckdns`) for `${EXTERNAL_DOMAIN}`, `*.${EXTERNAL_DOMAIN}`, and `*.sandbox.${EXTERNAL_DOMAIN}` (`EXTRA_DOMAINS`).
 - **DDNS (`qmcgaw/ddns-updater:v2.10.0`)**: Updates DNS A/AAAA records for `${EXTERNAL_DOMAIN}` every `5m` (`config.<DNS_PROVIDER>.json`), exposed internally at `ddns.${INTERNAL_DOMAIN}`.

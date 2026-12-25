@@ -46,10 +46,10 @@ Automates downloads and organizes the media library. This stack combines qBittor
 
 A `_setup` directory can be added in each app in the stack to help automating the setup of the app.
 
-Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup. 
+Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup.
 
 - SQL files in `_setup/sql` are executed against the database (if any)
-- Template files in `_setup/templates` are parsed and filled with environment variable values. 
+- Template files in `_setup/templates` are parsed and filled with environment variable values.
 
 These operations are handled via the `post_start` hook in the Docker Compose configuration, using scripts located in `src/app-bootstrap` at the root of the monorepo.
 
@@ -64,14 +64,18 @@ A setup directory look like this:
 ### Initial setup
 
 1. Copy the networking environment template:
+
    ```bash
    cp src/config/networking.env.template src/config/networking.env
    ```
+
    Adjust the environment variables, see next section.
 2. Copy the main environment template:
+
    ```bash
    cp src/config/.env.template src/config/.env
    ```
+
    Adjust the environment variables, see next section.
 
 ### Environment files
@@ -101,7 +105,7 @@ A setup directory look like this:
 | API_KEY_SONARR4K          | API key for Sonarr4K                        | randomstring       |
 | API_KEY_MAINTAINERR       | API key for Maintainerr                     | randomstring       |
 | API_KEY_OVERSEERR         | API key for Overseerr                       | randomstring       |
-| PLEX_CLAIM                | Plex claim token (https://plex.tv/claim)    | claim-xxxx         |
+| PLEX_CLAIM                | Plex claim token (<https://plex.tv/claim>)    | claim-xxxx         |
 | PLEX_FRIENDLY_NAME        | Name of the Plex server (default: media-server) | media-server       |
 | OPENSUBTITLE_USERNAME     | OpenSubtitles username (optional)            | user               |
 | OPENSUBTITLE_PASSWORD     | OpenSubtitles password (optional)            | pass               |
@@ -175,11 +179,13 @@ This will launch all containers and apply configuration templates from `_setup` 
 ### Generic WireGuard Configuration
 
 1. Under `[media-management]` in `config/global-config.toml`, set:
+
    ```toml
    VPN_SERVICE_PROVIDER="protonvpn"
    VPN_TYPE="wireguard"
    WIREGUARD_PRIVATE_KEY="<your_private_key>"
    ```
+
 2. Regenerate environment files (e.g., `./environment/homelab init` or `./environment/init/initialise.sh`).
 3. Optional WireGuard variables (`WIREGUARD_PUBLIC_KEY`, `WIREGUARD_PRESHARED_KEY`, `WIREGUARD_ADDRESSES`) remain blank for providers supported natively by Gluetun and are only required for providers that assign per-account IPs or for custom WireGuard endpoints. See the [Gluetun provider setup docs](https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers).
 4. Gluetun selects servers dynamically using `SERVER_COUNTRIES` and `PORT_FORWARD_ONLY=on`. With `VPN_PORT_FORWARDING=on`, `VPN_PORT_FORWARDING_UP_COMMAND` pushes the assigned port automatically to qBittorrent via `http://127.0.0.1:${PORT_UI_QBITTORRENT}/api/v2/app/setPreferences`.
@@ -249,7 +255,7 @@ ensuite la tu fais le manual import, tu change le path pour dire que tu veux man
 tu choisis hardlink en bas a gauche. Faut faire les matchings a la mains si ca ne match pas, mais en general ca fonctionne bien. Parfois il y a besoin de fere des actions manuelles.
 tu import et ca fait les matchings tout seul et boum ca te fait les links et ca te les met dans ta libraire normalement
 
-Du coup: 
+Du coup:
 aucune action manuelle a faire sur le disque
 pour un truc automatique sonarr/radarr c'est dans /torrents/series /torrents/movies puis dans /media/series /media/movies
 pour un truc manuel (prowlarr ou qbit direct), c'est dans /torrents/unsorted puis dans /media/series /media/movies

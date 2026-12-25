@@ -12,7 +12,7 @@ config:
 order_tier: 100
 nics:
   - bridge: vmbr3 # srv
-    trunks: 
+    trunks:
       - id: 30 # dmz
         ipv4: 10.10.30.2/24
         gateway: 10.10.30.1

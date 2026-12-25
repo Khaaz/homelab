@@ -35,7 +35,7 @@
       failed_when: false
 
     # Roles
-    # Create + modify (ensure idempotency) 
+    # Create + modify (ensure idempotency)
     - name: Create Or modify Packer role
       vars:
         packer_privs:
@@ -63,7 +63,7 @@
           - VM.PowerMgmt
           - SDN.Use
       ansible.builtin.shell: >
-        pveum role add {{ packer_role }} -privs '{{ packer_privs | join(" ") }}' 
+        pveum role add {{ packer_role }} -privs '{{ packer_privs | join(" ") }}'
         || pveum role modify {{ packer_role }} -privs '{{ packer_privs | join(" ") }}'
       changed_when: false
     - name: Create Or modify Terraform role
@@ -96,7 +96,7 @@
           - Mapping.Modify     # Required to modify PCI device resource mappings
           - Mapping.Audit      # Required to view PCI device resource mappings
       ansible.builtin.shell: >
-        pveum role add {{ terraform_role }} -privs '{{ terraform_privs | join(" ") }}' 
+        pveum role add {{ terraform_role }} -privs '{{ terraform_privs | join(" ") }}'
         || pveum role modify {{ terraform_role }} -privs '{{ terraform_privs | join(" ") }}'
       changed_when: false
 
@@ -154,7 +154,7 @@
             {{ _packer_token_json.value | default(_packer_token_json.data.value | default('')) }}
           {%- elif _packer_token_json is sequence -%}
             {{ (_packer_token_json|first).value | default(((_packer_token_json|first).data.value) | default('')) }}
-          {%- else -%} 
+          {%- else -%}
           {%- endif -%}
     - name: Extract Terraform token id + secret
       ansible.builtin.set_fact:
@@ -164,7 +164,7 @@
             {{ _terraform_token_json.value | default(_terraform_token_json.data.value | default('')) }}
           {%- elif _terraform_token_json is sequence -%}
             {{ (_terraform_token_json|first).value | default(((_terraform_token_json|first).data.value) | default('')) }}
-          {%- else -%} 
+          {%- else -%}
           {%- endif -%}
     # .env output
     - name: Write packer.env with tokens (CLI-only)

@@ -14,7 +14,7 @@ config:
   dns_servers: [1.1.1.1, 8.8.8.8]
 nics:
   - bridge: vmbr3 # srv
-    trunks: 
+    trunks:
       - id: 31 # extern
         ipv4: 10.10.31.2/24
         gateway: 10.10.31.1

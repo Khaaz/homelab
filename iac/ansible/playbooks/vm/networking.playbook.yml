@@ -5,7 +5,7 @@
   vars:
     controller_repo_root: "{{ playbook_dir }}/../../../.."
     app_name: "{{ lookup('env', 'APP_NAME') | default('', true) }}"
-    
+
     nftable_conf_src: "{{ controller_repo_root }}/apps/{{ app_name }}/infra/nftable.conf"
     nftable_dest: "/etc/nftables.d/firewall.nft"
 
@@ -56,4 +56,3 @@
       when:
         - nft_update.changed
         - docker_service.stat.exists
-

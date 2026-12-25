@@ -143,7 +143,7 @@ TODO:
 
 Other tools todo:
 
-- media-sharing: selfhostable transfer file: https://github.com/robinkarlberg/transfer.zip-web
+- media-sharing: selfhostable transfer file: <https://github.com/robinkarlberg/transfer.zip-web>
 - link sharing
 - url shortener
 - shopping list
@@ -151,9 +151,7 @@ Other tools todo:
 
 Links:
 
-- dashboard: https://trymotherboard.com/?utm_source=tldrfounders
-
-
+- dashboard: <https://trymotherboard.com/?utm_source=tldrfounders>
 
 Notes:
 open a port (tcp): nc -lnvp <port>

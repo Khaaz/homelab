@@ -63,7 +63,7 @@ services:
       # setup
       - INTERNAL_DOMAIN=${INTERNAL_DOMAIN:?err}
       - USERS=${AUTHELIA_USERS:?err}
-  
+
   # Authelia - Multi-factor authentication portal
   # @doc.name: Authelia
   # @doc.description: Single sign-on, ForwardAuth, and OIDC identity provider

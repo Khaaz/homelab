@@ -9,6 +9,7 @@ Single authentication gate via SWAG (`reverse-proxy`) and Authelia (`4.39.28`) f
 ## 1. Request Authentication Flow
 
 Every web-facing service uses one of two patterns:
+
 1. **Native OIDC** with Authelia (`homarr`, `jellyfin`, `yamtrack`).
 2. **Authelia ForwardAuth** (`auth_request`) with built-in app authentication disabled (`dozzle`, `adguard`, `*arr`, `seerr`, `maintainerr`, `qbittorrent`, `ddns-updater`, `sandbox`).
 

@@ -9,4 +9,3 @@
     - name: Log reboot completion
       ansible.builtin.debug:
         msg: "Reboot complete and host is reachable"
-

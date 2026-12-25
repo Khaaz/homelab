@@ -83,7 +83,7 @@ services:
           # - NC / CLD
           - PORT_UI_NEXTCLOUD=${PORT_UI_NEXTCLOUD:?err}
           - PORT_UI_EURO_OFFICE=${PORT_UI_EURO_OFFICE:?err}
-  
+
   # Minica - Generate self signed certificat
   # @doc.name: Minica (Internal CA)
   # @doc.description: Internal root CA and wildcard certificate generator

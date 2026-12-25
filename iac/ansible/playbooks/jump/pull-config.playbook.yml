@@ -111,7 +111,7 @@
       ansible.builtin.fetch:
         src: "/tmp/ssh.tar.gz"
         dest: "{{ controller_repo_root }}/config/ssh.tar.gz"
-        flat: yes
+        flat: true
       when: st_target_ssh.stat.isdir
 
     - name: Unarchive on controller

@@ -1,23 +1,18 @@
 extends: default
 
 rules:
-  # Keep structural / correctness checks strict
-  key-duplicates: enable
-  anchors: enable
-  empty-values: disable
-
-  # Relax noisy formatting rules across existing repo YAML
-  line-length: disable
-  comments: disable
-  comments-indentation: disable
-  trailing-spaces: disable
+  # Docker Compose & GitHub Actions omit '---', while Ansible playbooks include it
   document-start: disable
-  indentation: disable
-  empty-lines: disable
-  new-line-at-end-of-file: disable
-  truthy: disable
-  colons: disable
-  brackets: disable
-  braces: disable
-  hyphens: disable
-  quoted-strings: disable
+  # Long lines are common in Compose labels, Ansible expressions, and URLs
+  line-length: disable
+  # Require explicit true/false booleans; allow GitHub Actions 'on:' key
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  # Allow single-space inline comments (e.g. `ram_size: 2048 # MB`)
+  comments:
+    min-spaces-from-content: 1
+  # Enforce 2-space indentation while allowing both Compose & Ansible sequence styles
+  indentation:
+    spaces: 2
+    indent-sequences: whatever

@@ -42,10 +42,10 @@ Entry point for the homelab. Provides the public reverse proxy using SWAG (nginx
 
 A `_setup` directory can be added in each app in the stack to help automating the setup of the app.
 
-Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup. 
+Configuration templates stored in `_setup` are automatically applied the first time the container is started, ensuring a consistent initial setup.
 
 - SQL files in `_setup/sql` are executed against the database (if any)
-- Template files in `_setup/templates` are parsed and filled with environment variable values. 
+- Template files in `_setup/templates` are parsed and filled with environment variable values.
 
 These operations are handled via the `post_start` hook in the Docker Compose configuration, using scripts located in `src/app-bootstrap` at the root of the monorepo.
 
@@ -83,14 +83,18 @@ A setup directory look like this:
 ### Initial setup
 
 1. Copy the networking environment template:
+
    ```bash
    cp src/config/networking.env.template src/config/networking.env
    ```
+
    Adjust the environment variables, see next section.
 2. Copy the main environment template:
+
    ```bash
    cp src/config/.env.template src/config/.env
    ```
+
    Adjust the environment variables, see next section.
 
 ### Environment files
@@ -112,7 +116,7 @@ A setup directory look like this:
 | AUTHELIA_JWT_SECRET      | Secret key for Authelia JWT                                       | a_very_important_secret|
 | AUTHELIA_ENCRYPTION_KEY  | Encryption key for Authelia DB (min 20 chars)                     | randomstring           |
 | AUTHELIA_USER_NAME       | Authelia admin username                                           | admin                  |
-| AUTHELIA_USER_EMAIL      | Authelia admin email                                              | admin@gmail.com        |
+| AUTHELIA_USER_EMAIL      | Authelia admin email                                              | <admin@gmail.com>        |
 | AUTHELIA_USER_PASSWORD   | Authelia admin password hash (see instructions in template)       | $argon2id$...          |
 
 You may override any other environment variable as needed in either file.
@@ -187,7 +191,7 @@ This will launch all containers and apply configuration templates from `_setup` 
 - [Unbound Documentation](https://nlnetlabs.nl/projects/unbound/)
 - [ddns-updater](https://github.com/qdm12/ddns-updater#readme)
 - [minica](https://github.com/jsha/minica)
-- https://en.wikipedia.org/wiki/Comparison_of_DNS_server_software
+- <https://en.wikipedia.org/wiki/Comparison_of_DNS_server_software>
 
 ### Troubleshooting
 

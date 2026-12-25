@@ -53,18 +53,22 @@ Many services create their SQLite database or config directories only during con
 ## 4. Day-2 Operations & Full Recovery
 
 ### Fast Single-VM / Service Redeploy
+
 Without running the full Ansible playbook:
+
 - **Full setup (with secrets & `jump` sync)**: `./environment/homelab setup [--skip-jump] <vm>` (`provision/4-2.setup_vm.sh` -> `vm/setup.playbook.yml`).
 - **App-only Ansible redeploy (no `jump` sync, no `.env*` secrets)**: `./environment/homelab redeploy <vm> [service]` (`environment/ops/redeploy_app.sh` -> `apps/jump/redeploy_app.sh` -> `vm/redeploy.playbook.yml`). Pulls tracked repo files (`apps/<vm>/`, `src/app-bootstrap/`, `src/compose/`), pulls Docker image(s), and force-recreates `[service]` (or the full stack).
 - **Simple container restart (no Ansible, no git pull, no secrets)**: `./environment/homelab restart <vm> [service]` (`environment/ops/restart_app.sh` -> `apps/jump/restart_app.sh`). Runs `compose.sh --proxmox restart [service]`.
 
 ### Useful Container Inspection Commands
+
 ```sh
 # Compact container status table without wide PORTS wrapping (e.g., gluetun)
 docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Image}}"
 ```
 
 ### Full Bare-Metal Wipe & Recovery
+
 1. Wipe or boot the Debian `13.8.0` preseed ISO (or reset USB boot via `/root/bin/reset_server.sh`).
 2. Re-run stages `1 -> 6` from Section 1.
 3. Because `apps/nas/infra/init.sh` skips `mkfs.ext4` when `blkid` detects an existing filesystem, `/data` on the 8 TB HDD (`/data/{apps,media,cloud,backups,share}`) remains intact and is re-exported immediately after `nas` provisions.

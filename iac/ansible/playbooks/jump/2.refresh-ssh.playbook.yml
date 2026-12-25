@@ -8,11 +8,11 @@
     # Controller (Ansible runner) repo root
     controller_repo_root: "{{ inventory_dir }}/../.."
 
-    # opt - refresh ssh: 
-    # - level 1 "none": do nothing 
-    # - level 2 "new": only copy if they are not present in the target env (default) 
-    # - level 3 "full": copy all ssh keys 
-    # - level 4 "generate": run the environment/init/generate_ssh_keys.sh --auto 
+    # opt - refresh ssh:
+    # - level 1 "none": do nothing
+    # - level 2 "new": only copy if they are not present in the target env (default)
+    # - level 3 "full": copy all ssh keys
+    # - level 4 "generate": run the environment/init/generate_ssh_keys.sh --auto
     # - level 5 "reset": run the environment/init/generate_ssh_keys.sh --auto --reset
     refresh_ssh: "{{ lookup('env','REFRESH_SSH') | default('new', true) }}" # none|new|full|generate|reset
 
@@ -74,8 +74,8 @@
       ansible.builtin.find:
         paths: "{{ work_dir }}/config/ssh/"
         file_type: file
-        recurse: yes
-        use_regex: yes
+        recurse: true
+        use_regex: true
         patterns: ".*_key$"
       register: ssh_key_files
       when:
@@ -98,4 +98,4 @@
         path: "{{ work_dir }}"
         owner: admin
         group: admin
-        recurse: yes
+        recurse: true

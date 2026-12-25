@@ -16,7 +16,7 @@ services:
     environment:
       - UNBOUND_IP=${DNS_DOCKER_SUBNET:?err}.11
       # - ADGUARD_ADMIN_PASSWORD_ENCRYPTED=${ADGUARD_ADMIN_PASSWORD_ENCRYPTED:?err} # bcrypt encrypted
-  
+
   # Adguard - DNS server with ad filtering
   # @doc.name: AdGuard Home
   # @doc.description: Network-wide DNS ad and tracker blocking server

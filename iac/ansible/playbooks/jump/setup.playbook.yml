@@ -30,9 +30,9 @@
         repo: "{{ git_repo_url }}"
         dest: "{{ work_dir }}"
         version: "HEAD"
-        update: yes
-        force: no
-        accept_hostkey: yes
+        update: true
+        force: false
+        accept_hostkey: true
       environment:
         GIT_LFS_SKIP_SMUDGE: "1"
 
@@ -54,7 +54,7 @@
         path: "{{ work_dir }}"
         owner: admin
         group: admin
-        recurse: yes
+        recurse: true
 
 - import_playbook: "./1.refresh-config.playbook.yml"
 - import_playbook: "./2.refresh-ssh.playbook.yml"
