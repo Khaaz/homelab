@@ -6,7 +6,7 @@ services:
   # @doc.icon: gluetun
   # @doc.category: VPN
   gluetun:
-    image: qmcgaw/gluetun:v3.41.3
+    image: qmcgaw/gluetun:v3.41.4
     container_name: gluetun
     restart: unless-stopped
     cap_add:
