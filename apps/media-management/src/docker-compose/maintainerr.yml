@@ -6,7 +6,7 @@ services:
   # @doc.icon: maintainerr
   # @doc.category: Media Cleanup
   maintainerr:
-    image: ghcr.io/maintainerr/maintainerr:3.34.0
+    image: ghcr.io/maintainerr/maintainerr:3.36.0
     container_name: maintainerr
     restart: unless-stopped
     networks:
