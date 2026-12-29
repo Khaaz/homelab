@@ -36,7 +36,7 @@ services:
   # @doc.icon: cross-seed
   # @doc.category: Downloads
   cross-seed:
-    image: ghcr.io/cross-seed/cross-seed:6.13.10
+    image: ghcr.io/cross-seed/cross-seed:6.13.11
     container_name: cross-seed
     restart: unless-stopped
     networks:
